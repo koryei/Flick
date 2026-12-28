@@ -51,6 +51,8 @@ export function copyButton(label, getText, { className = "button", iconName = "c
   let timer;
   const say = (message, name, detail = message) => {
     text.textContent = message;
+    // From the first click on, a new icon fades in (styles.css). Nothing animates on page load.
+    button.dataset.swapped = "";
     mark.replaceChildren(icon(name));
     toast(detail);
     clearTimeout(timer);

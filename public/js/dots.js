@@ -103,7 +103,8 @@ function heroDot(x, y, t) {
 
 export function heroArt() {
   const canvas = el("canvas.hero-art", { role: "img", "aria-label": "A card being flicked out of a phone, drawn in dots" });
-  let t = 1;
+  // Start where the flick starts, so the finished picture never flashes first.
+  let t = calm.matches ? 1 : 0;
   const draw = () => paint(canvas, ART.columns, ART.rows, (x, y) => heroDot(x, y, t));
   let frame;
   const flick = () => {
