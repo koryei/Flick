@@ -6,7 +6,7 @@ Browsing https://design.koryei.tech needs no account. The REST API and MCP serve
 
 ## Setup
 
-1. Get an API key. Flick has no CLI. You cannot create the key or sign in for the user: ask the user to sign in with GitHub at https://design.koryei.tech/account and click "Create key". The key is shown once and starts with `koryei-`. Keep it in an environment variable named `FLICK_KEY` or directly in the MCP client's local config. Never put the key in committed files or print it in chat output.
+1. Get an API key. Flick has no CLI. You cannot create the key or sign in for the user: ask the user to sign in with GitHub at https://design.koryei.tech/account and click "Create key". The key is shown once and starts with `koryei-` (`aarav-` for accounts first created on design.aarav.wtf). Keep it in an environment variable named `FLICK_KEY` or directly in the MCP client's local config. Never put the key in committed files or print it in chat output.
 
 2. Connect the MCP server for an AI client. Server: `https://mcp.design.koryei.tech` (stateless Streamable HTTP, POST JSON-RPC 2.0). Send the key as `Authorization: Bearer YOUR_KEY`.
 
