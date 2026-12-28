@@ -17,9 +17,10 @@
     "run_worker_first": ["/api", "/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*"]
   },
   // Do NOT deploy until D1 database_id is filled in and DNS zones are ready.
-  // To add design.aarav.wtf later, append it here and set GITHUB_CLIENT_ID_AARAV / SECRET.
+  // Sign-in on design.aarav.wtf needs GITHUB_CLIENT_ID_AARAV / SECRET_AARAV.
   "routes": [
-    { "pattern": "design.koryei.tech", "custom_domain": true }
+    { "pattern": "design.koryei.tech", "custom_domain": true },
+    { "pattern": "design.aarav.wtf", "custom_domain": true }
   ],
   "vars": {
     "SITE_URL": "https://design.koryei.tech",

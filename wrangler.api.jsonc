@@ -9,10 +9,11 @@
   // Dedicated Worker WITHOUT static assets binding so GET/POST "/" on
   // api.design.koryei.tech and mcp.design.koryei.tech always reach the API/MCP handlers.
   // Shares the exact same D1 database and rate-limit bindings as wrangler.jsonc.
-  // To add aarav.wtf later, append api.design.aarav.wtf and mcp.design.aarav.wtf here.
   "routes": [
     { "pattern": "api.design.koryei.tech", "custom_domain": true },
-    { "pattern": "mcp.design.koryei.tech", "custom_domain": true }
+    { "pattern": "mcp.design.koryei.tech", "custom_domain": true },
+    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true }
   ],
   "vars": {
     "SITE_URL": "https://design.koryei.tech",
