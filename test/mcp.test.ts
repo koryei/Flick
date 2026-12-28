@@ -190,4 +190,21 @@ describe("Remote MCP server", () => {
     const limited = await handleMcpRequest(mcpPost({ jsonrpc: "2.0", id: 9, method: "ping" }), deps);
     assert.equal(limited.status, 429);
   });
+
+  it("answers primitive JSON bodies with Invalid Request instead of crashing", async () => {
+    const ctx = createTestContext();
+    const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
+    const invalidRequest = { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC request." } };
+
+    for (const body of [42, "hi", true]) {
+      const res = await handleMcpRequest(mcpPost(body), deps);
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), invalidRequest);
+    }
+
+    // One bad batch item must not discard the valid calls beside it.
+    const batch = await handleMcpRequest(mcpPost([42, { jsonrpc: "2.0", id: 1, method: "ping" }]), deps);
+    assert.equal(batch.status, 200);
+    assert.deepEqual(await batch.json(), [invalidRequest, { jsonrpc: "2.0", id: 1, result: {} }]);
+  });
 });

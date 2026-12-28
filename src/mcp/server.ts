@@ -301,7 +301,7 @@ async function handleRpcMessage(
   if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return {
       jsonrpc: "2.0",
-      id: msg && "id" in msg ? (msg.id ?? null) : null,
+      id: msg && typeof msg === "object" && "id" in msg ? (msg.id ?? null) : null,
       error: { code: -32600, message: "Invalid JSON-RPC request." },
     };
   }
