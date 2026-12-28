@@ -1,4 +1,4 @@
-/** Account page: GitHub sign-in, API keys and daily usage. */
+/** Account page: GitHub sign-in, connected apps, API keys and daily usage. */
 import { copyButton, el, number } from "./dom.js";
 import { dotMeter } from "./dots.js";
 import { move } from "./motion.js";
@@ -27,7 +27,7 @@ async function call(path, method = "GET") {
 const notice = (text, kind = "error") => el(`p.notice.is-${kind}`, { role: kind === "error" ? "alert" : "status" }, text);
 
 function signedOut(message) {
-  return pageHead({ colour: "butter", scene: "account", title: "Sign in to get an API key", lead: "Free. 500 requests a day. You can browse without one." },
+  return pageHead({ colour: "butter", scene: "account", title: "Sign in to use Flick with AI", lead: "Free. 500 requests a day. You can browse without signing in." },
     message && notice(message),
     el("div.opening-links", {}, signInButton()),
     el("p.opening-note", {}, "GitHub shares your public profile. Your private code stays private."));
@@ -88,6 +88,30 @@ function keyRow(key, act) {
   return row;
 }
 
+/** An AI tool that signed in through the browser. Disconnect stops it at once. */
+function connectionRow(app, act) {
+  const row = el("li.key");
+  const rest = () => row.replaceChildren(
+    el("span", {}, el("span", {}, app.name), el("span.quiet", {}, `Connected ${day(app.connectedAt)} · returns to ${app.returnHost}`)),
+    el("button.button", { type: "button", onclick: ask, "aria-label": `Disconnect ${app.name}, connected ${day(app.connectedAt)}` }, "Disconnect"));
+  const ask = () => {
+    const keep = el("button.button", { type: "button", onclick: () => { rest(); row.querySelector("button").focus(); } }, "Keep it");
+    row.replaceChildren(el("span", {}, el("span", {}, app.name), el("span.quiet", {}, "It will have to sign in again.")),
+      el("span.actions", {}, keep, el("button.button.is-danger", { type: "button", onclick: (e) => act(e.target, () => call(`/api/me/connections/${encodeURIComponent(app.id)}`, "DELETE")) }, "Disconnect")));
+    keep.focus();
+  };
+  rest();
+  return row;
+}
+
+function connectionsPanel(connections, act) {
+  return el("section.panel", {},
+    el("h2", {}, "Connected apps"),
+    connections.length ? el("ul.keys", {}, connections.map((app) => connectionRow(app, act)))
+      : el("p.quiet", {}, "None yet. Add Flick to your AI tool and sign in from there. No key needed."),
+    el("p.quiet", {}, el("a", { href: "/connect" }, "How to connect"), "."));
+}
+
 function newKeyPanel(key) {
   return el("div.new-key", { role: "status" },
     el("h3", {}, "Your new key"),
@@ -101,7 +125,7 @@ export const mcpUrlFor = (hostname = location.hostname) =>
   hostname.toLowerCase().endsWith("aarav.wtf") ? "https://mcp.design.aarav.wtf" : "https://mcp.design.koryei.tech";
 export const mcpConfig = (key) => JSON.stringify({ mcpServers: { flick: { url: mcpUrlFor(), headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
 
-function signedIn({ user, keys, usage }, { act, newKey, message }) {
+function signedIn({ user, keys, connections, usage }, { act, newKey, message }) {
   const name = user.name || user.login;
   return el("div.account", {},
     el("header.account-head.is-butter", {}, sceneArt("account"),
@@ -111,13 +135,15 @@ function signedIn({ user, keys, usage }, { act, newKey, message }) {
     message && notice(message),
     el("div.account-columns", {},
       usagePanel(usage, act),
-      el("section.panel", {},
-        el("div.section-head", {}, el("h2", {}, "API keys"),
-          el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/keys", "POST")) }, "Create key")),
-        newKey && newKeyPanel(newKey),
-        keys.length ? el("ul.keys", {}, keys.map((key) => keyRow(key, act)))
-          : el("p.quiet", {}, "No keys yet. Create one to connect your AI or scripts."),
-        el("p.quiet", {}, "Not sure where the key goes? ", el("a", { href: "/connect" }, "See how to connect"), "."))));
+      el("div.account-stack", {},
+        connectionsPanel(connections, act),
+        el("section.panel", {},
+          el("div.section-head", {}, el("h2", {}, "API keys"),
+            el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/keys", "POST")) }, "Create key")),
+          newKey && newKeyPanel(newKey),
+          keys.length ? el("ul.keys", {}, keys.map((key) => keyRow(key, act)))
+            : el("p.quiet", {}, "No keys yet. Keys are for scripts, and tools that can’t open a browser."),
+          el("p.quiet", {}, "Not sure where the key goes? ", el("a", { href: "/connect#scripts" }, "See how to use a key"), ".")))));
 }
 
 export function accountPage({ params }) {
