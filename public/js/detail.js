@@ -42,7 +42,7 @@ function buildPlayer(recording) {
   };
   const showTime = () => {
     scrub.value = video.currentTime;
-    scrub.style.setProperty("--progress", video.currentTime / length());
+    scrub.parentElement?.style.setProperty("--progress", video.currentTime / length());
     scrub.setAttribute("aria-valuetext", `${video.currentTime.toFixed(1)} seconds`);
     time.textContent = `${seconds(video.currentTime)} / ${seconds(length())}`;
   };
@@ -67,7 +67,7 @@ function buildPlayer(recording) {
     if (!calm.matches) video.play().catch(() => {});
   };
   return { stage, toggle, step, start,
-    controls: el("div.controls", {}, play, button("Back one frame", "left", () => step(-1)), button("Forward one frame", "right", () => step(1)), scrub, time, speed) };
+    controls: el("div.controls", {}, play, button("Back one frame", "left", () => step(-1)), button("Forward one frame", "right", () => step(1)), el("div.scrub-line", {}, scrub), time, speed) };
 }
 
 function tagRows(recording, catalog) {

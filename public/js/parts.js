@@ -3,7 +3,7 @@ import { el, icon, number, plural, seconds } from "./dom.js";
 import { copyGuideButton } from "./guide.js";
 import { mediaUrl, previewOnHover } from "./media.js";
 
-export const recordingsLink = (params) => `/recordings?${new URLSearchParams(params)}`;
+export const recordingsLink = (params) => `/?${new URLSearchParams(params)}`;
 
 export function openLink(recording) {
   const url = new URL(location.href);
@@ -44,10 +44,6 @@ export function recordingCard(recording, app, options = {}) {
 
 export const recordingGrid = (recordings, apps, options) =>
   el("div.grid", {}, recordings.map((r) => recordingCard(r, apps.get(r.appSlug), options)));
-
-export function sectionHead(title, linkText, href) {
-  return el("div.section-head", {}, el("h2", {}, title), linkText && el("a.text-link", { href }, linkText));
-}
 
 /** Cover + name + count, used wherever a flow or element is shown as a picture. */
 export function coverCard({ name, count, cover, href }) {

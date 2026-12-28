@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Flick</title>
     <meta name="description" content="Browse screen recordings of app interactions by app, category, flow and element, and copy the DESIGN.md notes for each one. Recordings by Open UI, used with permission.">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#fff5ee">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <script src="/js/theme.js"></script>
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="preload" href="/fonts/instrument-sans/latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/newsreader/latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/data/index.json" as="fetch" crossorigin>
     <link rel="stylesheet" href="/tokens.css">
     <link rel="stylesheet" href="/styles.css">
@@ -20,14 +20,14 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Flick, home"><img class="for-light" src="/logo/flick-wordmark-light.svg" alt="" width="64" height="30"><img class="for-dark" src="/logo/flick-wordmark-dark.svg" alt="" width="64" height="30"></a>
+      <a class="wordmark" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Flick</a>
       <nav class="site-nav" aria-label="Library">
-        <a href="/recordings">Recordings</a>
+        <a href="/">Recordings</a>
         <a href="/apps">Apps</a>
         <a href="/flows">Flows</a>
         <a href="/elements">Elements</a>
       </nav>
-      <form class="site-search" role="search" action="/recordings">
+      <form class="site-search" role="search" action="/">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5"/></svg>
         <input id="search" name="q" type="search" placeholder="Search “swipe”, “paywall”, “streak”" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <kbd aria-hidden="true">/</kbd>
@@ -48,9 +48,16 @@
     </main>
 
     <footer class="site-footer">
-      <p>Recordings and DESIGN.md notes come from <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a>, used with permission. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here. App interfaces belong to their owners.</p>
-      <p>Want something removed? Email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>.</p>
-      <nav aria-label="Footer"><a href="/categories">Categories</a><a href="/about">About and credits</a><a href="/connect">API and MCP</a><a href="/about#privacy">Privacy</a></nav>
+      <div class="footer-top">
+        <div class="footer-credit">
+          <p>Recordings and DESIGN.md notes come from <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a>, used with permission. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here.</p>
+          <p>App interfaces belong to their owners. To have something removed, email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>.</p>
+        </div>
+        <nav aria-label="Browse"><h2>Browse</h2><a href="/">Recordings</a><a href="/apps">Apps</a><a href="/categories">Categories</a><a href="/flows">Flows</a><a href="/elements">Elements</a></nav>
+        <nav aria-label="Tools"><h2>Tools</h2><a href="/connect">MCP and API</a><a href="/connect#limits">Limits</a><a href="/account">Account</a></nav>
+        <nav aria-label="About Flick"><h2>Flick</h2><a href="/about">About and credits</a><a href="/about#removal">Removals</a><a href="/about#privacy">Privacy</a></nav>
+      </div>
+      <div id="dot-name"></div>
     </footer>
 
     <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"></dialog>
@@ -66,9 +73,12 @@
     <div id="announcer" class="visually-hidden" aria-live="polite"></div>
 
     <template id="connect-page">
-      <article class="document">
+      <header class="page-head is-butter">
         <h1 tabindex="-1">Let your agent search the library</h1>
         <p class="lead">Connect an AI tool or a script, and it can find recordings and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
+      </header>
+      <div class="document-columns">
+      <article class="document">
         <h2>Claude Code</h2>
         <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
         <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
@@ -94,15 +104,25 @@
           <div><dt>/v1/tags</dt><dd>Every tag, with counts</dd></div>
         </dl>
         <p><a href="/openapi.json">Full API description (OpenAPI)</a></p>
-        <h2>Limits</h2>
-        <p>You get 500 requests a day across the API and MCP server. If you need more, your account page can raise that to 1,000 a day for 7 days, once a month. Short bursts are limited to about 60 API or 30 MCP requests a minute.</p>
       </article>
+      <aside class="document-side" aria-labelledby="limits">
+        <!-- These numbers are set in the auth code (src/auth/quota.ts and src/config.ts). Change both together. -->
+        <h2 id="limits">Limits</h2>
+        <div class="limit-cards">
+          <section class="limit-card is-cream"><h3>Every day</h3><span data-dots="50"></span><p class="limit-number">500</p><p>requests across the API and MCP server. Resets at midnight UTC.</p></section>
+          <section class="limit-card is-night"><h3>When you need more</h3><span data-dots="100"></span><p class="limit-number">1,000</p><p>a day for 7 days. Ask on your account page, once a month.</p></section>
+        </div>
+        <p>Each dot is 10 requests. Short bursts are held to about 60 API or 30 MCP requests a minute.</p>
+      </aside>
+      </div>
     </template>
 
     <template id="about-page">
-      <article class="document">
+      <header class="page-head is-pink">
         <h1 tabindex="-1">About and credits</h1>
         <p class="lead">Flick is a free way to browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>.</p>
+      </header>
+      <article class="document">
         <h2>Credit</h2>
         <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. This site uses them with permission. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
         <p>Flick is a separate project and isn’t run by Open UI.</p>

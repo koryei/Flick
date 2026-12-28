@@ -10,7 +10,7 @@
   const apply = () => {
     const theme = choice ?? (device.matches ? "dark" : "light");
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#100e0d" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#141115" : "#fff5ee");
     document.getElementById("theme-button")?.setAttribute("aria-label", `Use ${theme === "dark" ? "light" : "dark"} theme`);
   };
   apply();

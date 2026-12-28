@@ -3,8 +3,9 @@ import { accountPage, SIGNING_IN } from "./account.js";
 import { createCatalog } from "./catalog.js";
 import { hideDetail, showDetail, wireDetail } from "./detail.js";
 import { copyButton, el } from "./dom.js";
+import { dotMeter, dotName } from "./dots.js";
 import { forgetTiles, setSource } from "./media.js";
-import { appPage, appsPage, categoriesPage, elementsPage, flowsPage, homePage, notFound } from "./pages.js";
+import { appPage, appsPage, categoriesPage, elementsPage, flowsPage, notFound } from "./pages.js";
 import { recordingsPage } from "./recordings.js";
 
 const SITE = "Flick";
@@ -16,11 +17,11 @@ const fromTemplate = (id) => () => {
   for (const block of page.querySelectorAll("[data-copy]")) {
     block.append(copyButton(block.dataset.copy, () => block.querySelector("code").textContent));
   }
+  for (const holder of page.querySelectorAll("[data-dots]")) holder.replaceWith(dotMeter(100, Number(holder.dataset.dots)));
   return page;
 };
 const PAGES = {
-  "/": { title: "See how real apps move", view: homePage, needsCatalog: true },
-  "/recordings": { title: "Recordings", view: recordingsPage, needsCatalog: true },
+  "/": { title: "Copy the motion from real apps", view: recordingsPage, needsCatalog: true },
   "/apps": { title: "Apps", view: appsPage, needsCatalog: true },
   "/categories": { title: "Categories", view: categoriesPage, needsCatalog: true },
   "/flows": { title: "Flows", view: flowsPage, needsCatalog: true },
@@ -68,7 +69,7 @@ export function navigate(href, { replace = false, stay = false } = {}) {
 
 function drawPage(page, { stay }) {
   const focusKey = document.activeElement?.dataset?.focus;
-  const scrollers = [".rail", "#filter-sheet-body"].map((s) => [s, document.querySelector(s)?.scrollTop ?? 0]);
+  const scrollers = [".rail .filters", "#filter-sheet-body"].map((s) => [s, document.querySelector(s)?.scrollTop ?? 0]);
   const context = { catalog, slug: page.slug, params: new URLSearchParams(location.search), setParams, setSequence: (codes) => { sequence = codes; }, history: { visible: history.state?.visible, save: saveState } };
   sequence = null;
   forgetTiles();
@@ -90,7 +91,7 @@ function render({ stay = false } = {}) {
   if (key !== shownPage) {
     drawPage(page, { stay });
     shownPage = key;
-    if (document.activeElement !== searchBox) searchBox.value = page.path === "/recordings" ? params.get("q") ?? "" : "";
+    if (document.activeElement !== searchBox) searchBox.value = page.path === "/" ? params.get("q") ?? "" : "";
     for (const link of document.querySelectorAll(".site-nav a, .site-links a")) {
       const target = link.getAttribute("href");
       const current = page.path === target || (target === "/apps" && page.slug);
@@ -118,7 +119,7 @@ function resolveOldLinks() {
   const code = url.searchParams.get("code");
   const profile = catalog?.profileByCode.get(code);
   const appName = url.pathname === "/" && url.searchParams.get("app");
-  const app = profile ?? (appName && [...(catalog?.apps.values() ?? [])].find((a) => a.name === appName || a.slug === appName));
+  const app = profile ?? (appName && [...(catalog?.apps.values() ?? [])].find((a) => a.name === appName && a.slug !== appName));
   if (app) history.replaceState(history.state, "", `/apps/${app.slug}`);
 
   let returning = false;
@@ -150,8 +151,8 @@ function wirePage() {
   let typing;
   const search = () => {
     const q = searchBox.value.trim();
-    if (location.pathname === "/recordings") setParams({ q }, { replace: true });
-    else if (q) navigate(`/recordings?${new URLSearchParams({ q })}`);
+    if (location.pathname === "/") setParams({ q }, { replace: true });
+    else if (q) navigate(`/?${new URLSearchParams({ q })}`);
   };
   searchBox.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(search, 120); });
   searchBox.form.addEventListener("submit", (event) => { event.preventDefault(); clearTimeout(typing); search(); searchBox.blur(); });
@@ -196,5 +197,8 @@ async function start() {
 }
 
 wirePage();
+// The catalogue used to live at /recordings.
+if (location.pathname === "/recordings") history.replaceState(history.state, "", `/${location.search}`);
+document.getElementById("dot-name").append(dotName());
 if (!matchPage(location.pathname).needsCatalog) render();
 start();

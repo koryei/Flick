@@ -1,5 +1,6 @@
 /** Account page: GitHub sign-in, API keys and daily usage. */
 import { copyButton, el, number } from "./dom.js";
+import { dotMeter } from "./dots.js";
 
 export const SIGNING_IN = "signing-in";
 const MESSAGES = {
@@ -34,6 +35,7 @@ function signedOut(message) {
 
 function usagePanel(usage, act) {
   const { used, limit, bonusUntil, canRequestMore } = usage;
+  const DOTS = 100;
   const share = Math.min(used / limit, 1);
   const now = new Date();
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
@@ -47,9 +49,9 @@ function usagePanel(usage, act) {
       el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/bonus", "POST")) }, "Request more"));
   } else extra = el("p.quiet", {}, `You’ve used this month’s extra requests. You can ask again on ${day(nextMonth)}.`);
 
-  return el("section.panel", {}, el("h2", {}, "Today’s requests"),
+  return el("section.panel.usage", {}, el("h2", {}, "Today’s requests"),
     el("p.usage-number", {}, el("strong", {}, number(used)), ` of ${number(limit)} used`),
-    el(`div.meter${share >= 0.9 ? ".is-high" : ""}`, { role: "progressbar", "aria-label": "Requests used today", "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(used, limit), style: `--share:${share}` }, el("span")),
+    el("div", { role: "progressbar", "aria-label": "Requests used today", "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(used, limit) }, dotMeter(DOTS, used > 0 ? Math.max(Math.round(share * DOTS), 1) : 0)),
     el("p.quiet", {}, used >= limit ? `You’ve reached today’s limit. It resets at ${resetTime} your time.` : `Resets at ${resetTime} your time.`),
     extra);
 }
@@ -113,7 +115,7 @@ export function accountPage({ params }) {
       if (error.status === 401) return draw(signedOut(MESSAGES[params.get("auth_error")]));
       draw(el("div.account.is-narrow", {}, el("h1", { tabIndex: -1 }, "Your account didn’t load"),
         el("p.lead", {}, `${error.message} You can still browse the whole library.`),
-        el("div.actions", {}, el("button.button.is-primary", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/recordings" }, "Browse recordings"))));
+        el("div.actions", {}, el("button.button.is-primary", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/" }, "Browse recordings"))));
     }
   };
   /** Runs one change, then reloads the account so the page shows what the server now has. */

@@ -1,7 +1,9 @@
 /** The filterable list of recordings. Its state lives in the address, so any view can be shared. */
 import { FILTER_KEYS, SORTS, featured, query, toWords } from "./catalog.js";
 import { announce, el, icon, number, plural } from "./dom.js";
-import { appIcon, chip, countLabel, emptyState, recordingGrid, recordingCard } from "./parts.js";
+import { dotPicture, halftone, heroArt } from "./dots.js";
+import { appIcon, chip, countLabel, emptyState, openLink, poster, recordingGrid, recordingCard, recordingsLink } from "./parts.js";
+import { slugify } from "./taxonomy.js";
 
 const PER_PAGE = 48;
 const SHORT_LIST = 6;
@@ -36,14 +38,24 @@ function filterGroup({ key, filters, counts, names, toggle, redraw }) {
 const heading = (filters, names, q) => {
   if (q) return `“${q}”`;
   const active = FILTER_KEYS.flatMap((key) => filters[key].map((slug) => names[key].get(slug) ?? slug));
-  return active.length === 1 ? active[0] : active.length ? "Recordings" : "All recordings";
+  return active.length === 1 ? active[0] : "Recordings";
 };
 
-/** Hand-picked recordings, one per gesture. */
-export function featuredRow(catalog) {
-  return el("section.featured", {}, el("h2", {}, "Featured gestures"),
-    el("div.featured-row", {}, featured(catalog).map(({ recording, gesture }) =>
-      recordingCard(recording, catalog.apps.get(recording.appSlug), { label: gesture, eager: true }))));
+const HEADLINE = "Copy the motion from real apps";
+const CARDS_BEFORE_GESTURES = 8;
+
+/** Hand-picked recordings, one per gesture, on coloured cards that also open that gesture's list. */
+function gestureCards(catalog) {
+  return el("section.gestures", { "aria-label": "Browse by gesture" }, featured(catalog).map(({ recording, gesture }) => {
+    const slug = slugify(gesture);
+    // The taxonomy may file "Pinch" under a wider group such as "Pinch & Pan".
+    const group = [...recording.values.gesture].find((value) => value.includes(slug)) ?? slug;
+    const count = catalog.recordings.filter((r) => r.values.gesture.has(group)).length;
+    return el("article.gesture", {},
+      el("a.gesture-link", { href: recordingsLink({ gesture: group }) }, dotPicture(slug),
+        el("span.gesture-name", {}, gesture), el("span.gesture-count", {}, plural(count, "recording"))),
+      el("a.gesture-shot", { href: openLink(recording), "data-open": recording.code, "aria-label": recording.title }, poster(recording)));
+  }));
 }
 
 export function recordingsPage({ catalog, params, setParams, history, setSequence }) {
@@ -54,6 +66,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   let visible = history.visible ?? PER_PAGE;
   setSequence(items.map((r) => r.code));
 
+  const isHome = !q && !FILTER_KEYS.some((key) => filters[key].length);
   const activeCount = FILTER_KEYS.reduce((n, key) => n + filters[key].length, 0);
   const toggle = (key, slug) => {
     const next = filters[key].includes(slug) ? filters[key].filter((s) => s !== slug) : [...filters[key], slug];
@@ -84,6 +97,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   wide.onchange = place;
 
   const grid = recordingGrid(items.slice(0, visible), catalog.apps);
+  if (isHome) grid.children[CARDS_BEFORE_GESTURES]?.before(gestureCards(catalog));
   const more = el("div.more");
   const drawMore = () => {
     more.replaceChildren();
@@ -112,10 +126,10 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
     el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
     topFlows.map(([slug, count]) => el("button.quick", { type: "button", onclick: () => toggle("flow", slug) }, catalog.names.flow.get(slug), countLabel(count))));
 
-  const results = el("div.results", {}, rail,
+  const results = el("div.window", {}, rail,
     el("div.results-main", {}, quickBar,
       el("header.results-head", {},
-        el("div", {}, el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("span.quiet", {}, plural(items.length, "recording"))),
+        el("div", {}, isHome ? el("h2", {}, "All recordings") : el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("span.quiet", {}, plural(items.length, "recording"))),
         el("div.results-tools", {},
           el("label.select", {}, el("span.visually-hidden", {}, "Sort by"),
             el("select", { onchange: (e) => setParams({ sort: e.target.value }) },
@@ -130,5 +144,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
       items.length ? [grid, more] : emptyState("Nothing moves like that yet",
         activeCount ? "Try removing a filter." : "Try an app name, or a word like carousel, toast or swipe.",
         el("button.button.is-primary", { type: "button", onclick: clear }, "Clear search and filters"))));
-  return q || activeCount ? results : el("div", {}, featuredRow(catalog), results);
+  return el("div", {},
+    isHome && el("header.hero", {}, el("h1", { tabIndex: -1 }, HEADLINE), heroArt()),
+    el("div.shelf-block", {}, el("div.halftone-side", {}, halftone()), results, el("div.halftone-side", {}, halftone())));
 }
