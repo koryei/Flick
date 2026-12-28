@@ -41,7 +41,7 @@ describe("Remote MCP server", () => {
     assert.deepEqual((await pingRes.json()).result, {});
   });
 
-  it("lists all 7 tools with Open UI credit in every tool description", async () => {
+  it("lists all 8 tools with Open UI credit in every tool description", async () => {
     const ctx = createTestContext();
     const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
 
@@ -52,6 +52,7 @@ describe("Remote MCP server", () => {
       "search_interactions",
       "get_interaction",
       "get_design_guide",
+      "get_app_kit",
       "list_apps",
       "list_tags",
       "list_taxonomy",
@@ -94,6 +95,11 @@ describe("Remote MCP server", () => {
 
     const guideByApp = await callTool("get_design_guide", { app: "Bevel" });
     assert.equal(guideByApp.app, "Bevel");
+
+    const kit = await callTool("get_app_kit", { app: "Bevel" });
+    assert.equal(kit.app.name, "Bevel");
+    assert.equal(kit.recording_count, 1);
+    assert.equal(kit.groups[0].entries[0].reference_code, "1641945550");
 
     const apps = await callTool("list_apps", { query: "chat" });
     assert.equal(apps.total, 1);

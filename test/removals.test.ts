@@ -48,6 +48,7 @@ describe("REMOVALS.txt workflow", () => {
     assert.equal(await library.getEntry("1641945550"), null);
     assert.equal(await library.getEntry("4425726747"), null);
     assert.equal(await library.getApp("bevel"), null);
+    assert.equal(await library.getAppKit("bevel"), null);
     assert.equal(await guides.getGuideByCode("1641945550"), null);
 
     const search = await library.searchEntries({ limit: 20 });
@@ -55,6 +56,16 @@ describe("REMOVALS.txt workflow", () => {
 
     const apps = await library.listApps({ limit: 20 });
     assert.ok(!apps.items.some((a) => a.slug === "bevel"));
+  });
+
+  it("hides removed entries from app kits", async () => {
+    const removals = parseRemovals("1182766116\n");
+    const repo = new MemoryRepository(SAMPLE_ENTRIES);
+    const library = new LibraryService(repo, createConfig(), removals);
+    const kit = await library.getAppKit("chatgpt");
+    assert.ok(kit);
+    assert.equal(kit.recording_count, 0);
+    assert.deepEqual(kit.groups, []);
   });
 
   it("skips removed entries and apps when generating seed.sql", () => {
