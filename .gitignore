@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build & local state
+dist/
+.wrangler/
+.mf/
+.taste-skill/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Generated test screenshots / temporary outputs
+/screenshots/
+*.log
+.DS_Store
+
+# Large generated D1 seed (regenerate with npm run sync)
+# Keep public/data/index.json and db/schema.sql committed; seed.sql is optional to regenerate
+db/seed.sql

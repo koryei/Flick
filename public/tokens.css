@@ -1,0 +1,115 @@
+/*
+ * Flick's look in one place: colour, type, shape and movement.
+ * styles.css holds layout only and reads every value from here.
+ * js/theme.js picks light or dark. js/dots.js reads the colours for its artwork.
+ */
+@import url("/fonts/instrument-sans/font.css");
+@import url("/fonts/newsreader/font.css");
+
+:root {
+  color-scheme: light;
+
+  /* Type: a light serif for headlines and names, Instrument for everything read or clicked */
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --display-weight: 300;
+  --display-tracking: -.035em;
+
+  /* The palette. These stay the same in both themes. */
+  --cue: #ff4b1f;                   /* hot orange: main blocks, main action, playback */
+  --cue-shade: #d93a10;             /* dots drawn on orange */
+  --cue-hover: #ff6b46;
+  --pink: #ffb0e2;
+  --butter: #ffdf5e;
+  --night: #1b181c;
+  --night-raised: #2b262d;
+  --night-line: #3f3942;
+  --on-night-soft: #b5abb4;
+  --cream: #fff5ee;
+
+  /* Page and text */
+  --page: #fff5ee;
+  --surface: #fffaf7;
+  --surface-hover: #fcece2;
+  --ink: #1b181c;
+  --ink-soft: #6a5d60;
+  --ink-hover: #3a343c;
+  --on-ink: #fff5ee;
+  --line: #eedfd6;
+  --line-strong: #cfbcb2;
+  --underline: #bfa89d;
+  --control-edge: #93817b;
+
+  /* Quiet backgrounds for controls */
+  --fill: #f9e8dd;
+  --fill-hover: #f4dccd;
+
+  /* The block behind the catalogue, and the dots rising beside it */
+  --shelf: #ffb0e2;
+  --halftone: #ff4b1f;
+
+  /* Behind recordings. Posters have a white backdrop, and "multiply" lets the tile show through it. */
+  --tile: #f8ece4;
+  --tile-hover: #f5e2d6;
+  --poster-blend: multiply;
+  --on-tile: #5b5053;
+  --cue-on-tile: #f03e12;
+  --track: rgb(27 24 28 / .2);
+
+  /* Main buttons */
+  --action: #ff4b1f;
+  --action-hover: #ff6b46;
+  --on-action: #1b181c;
+
+  --cue-deep: #b02c04;              /* orange text and focus rings on light backgrounds */
+  --selection: #ffdf5e;
+  --success-tint: #ffe0f3;
+  --segment-on: #1b181c;
+  --on-segment: #fff5ee;
+
+  /* Problems: a cool crimson, so it is not mistaken for the orange */
+  --danger: #a80f45;
+  --on-danger: #fff;
+  --danger-tint: #fde3ea;
+  --danger-ink: #7c0b2c;
+
+  /* Code */
+  --code-surface: #1b181c;
+  --on-code: #fff5ee;
+
+  /* Shape and depth */
+  --radius: 12px;
+  --radius-large: 16px;
+  --radius-control: 8px;
+  --radius-small: 8px;
+  --icon-edge: rgb(27 24 28 / .1);
+  --shadow-small: 0 1px 3px rgb(60 24 16 / .16);
+  --shadow-float: 0 12px 32px rgb(60 20 40 / .18);
+  --scrim: rgb(27 24 28 / .6);
+
+  /* Movement and spacing */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --gutter: max(clamp(16px, 2.5vw, 36px), (100vw - 1680px) / 2);
+  --header: 68px;
+
+  /* Small drawn icons */
+  --icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  --icon-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4L18.5 8'/%3E%3C/svg%3E");
+}
+
+/* Dark theme. The orange block stays hot; tiles are dimmed so a grid does not glare. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141115; --surface: #1f1b21; --surface-hover: #2b262d;
+  --ink: #fff5ee; --ink-soft: #b5abb4; --ink-hover: #e8dcd6; --on-ink: #1b181c;
+  --line: #322c35; --line-strong: #57505a; --underline: #766d78; --control-edge: #857b87;
+  --fill: #2b262d; --fill-hover: #3a343d;
+  --shelf: #3a1a30;
+  --tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
+  --cue-deep: #ff8b6b; --selection: #7a3a1f; --success-tint: #3a1a30;
+  --segment-on: #fff5ee; --on-segment: #1b181c;
+  --danger: #ff7d9c; --on-danger: #1b181c; --danger-tint: #3a1420; --danger-ink: #ffc4d2;
+  --code-surface: #0d0b0e;
+  --icon-edge: rgb(255 255 255 / .12); --scrim: rgb(0 0 0 / .7); --shadow-float: 0 12px 32px rgb(0 0 0 / .5);
+}

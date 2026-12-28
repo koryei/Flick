@@ -1,0 +1,9 @@
+# Entries to exclude from Flick.
+#
+# To ask for a removal, open a pull request adding one line below:
+# - an app slug (for example: example-app), to remove every entry for that app
+# - a 10-digit reference code (for example: 1234567890), to remove one entry
+#
+# Blank lines and lines starting with # are ignored.
+# Sync (npm run sync), taxonomy/seed builds (npm run taxonomy), and the API
+# all skip every slug or reference code listed here.

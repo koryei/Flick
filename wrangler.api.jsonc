@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flick-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // Dedicated Worker WITHOUT static assets binding so GET/POST "/" on
+  // api.design.koryei.tech and mcp.design.koryei.tech always reach the API/MCP handlers.
+  // Shares the exact same D1 database and rate-limit bindings as wrangler.jsonc.
+  "routes": [
+    { "pattern": "api.design.koryei.tech", "custom_domain": true },
+    { "pattern": "mcp.design.koryei.tech", "custom_domain": true },
+    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://design.koryei.tech",
+    "API_URL": "https://api.design.koryei.tech",
+    "MCP_URL": "https://mcp.design.koryei.tech",
+    "REMOVAL_CONTACT": "https://github.com/koryei/Flick/blob/main/REMOVALS.txt",
+    "SOURCE_REPO": "21ar/open-ui",
+    "SOURCE_WEBSITE": "https://openui.lol/"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flick",
+      "database_id": "3d395c72-755d-4ad7-a53c-fb2a925bf871"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "2001",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "MCP_RATE_LIMITER",
+      "namespace_id": "2002",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ]
+}

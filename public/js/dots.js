@@ -1,0 +1,227 @@
+/**
+ * Flick's dot artwork, drawn here from simple shapes on a grid: the hero
+ * picture, the halftone edges, the footer name, gesture icons and meters.
+ * Colours come from tokens.css, so the art follows the theme.
+ */
+import { el } from "./dom.js";
+
+const SVG = "http://www.w3.org/2000/svg";
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (n, low = 0, high = 1) => Math.min(Math.max(n, low), high);
+const easeOut = (t) => 1 - (1 - t) ** 3;
+
+/** An even scatter of thresholds: a shade of 0.5 fills half the dots, without visible rows. */
+const SCATTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16);
+const fills = (shade, x, y) => shade > SCATTER[(y & 3) * 4 + (x & 3)];
+
+/** Distance from a point to a rounded, turned rectangle. Negative means inside. */
+function box(x, y, { cx, cy, w, h, r = 0, turn = 0 }) {
+  const dx = x - cx, dy = y - cy, c = Math.cos(turn), s = Math.sin(turn);
+  const qx = Math.abs(dx * c + dy * s) - w / 2 + r, qy = Math.abs(dy * c - dx * s) - h / 2 + r;
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+}
+const inside = (x, y, { cx, cy, turn = 0 }) => {
+  const dx = x - cx, dy = y - cy, c = Math.cos(turn), s = Math.sin(turn);
+  return [dx * c + dy * s, dy * c - dx * s];
+};
+
+/** Paints a canvas dot by dot. `pick(column, row)` returns [colour token, size 0–1] or nothing. */
+function paint(canvas, columns, rows, pick) {
+  const width = canvas.clientWidth;
+  if (!width) return;
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  const cell = width / columns;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(cell * rows * scale);
+  const pen = canvas.getContext("2d");
+  pen.scale(scale, scale);
+  const style = getComputedStyle(canvas);
+  const colours = new Map();
+  const colour = (token) => {
+    if (!colours.has(token)) colours.set(token, style.getPropertyValue(`--${token}`).trim());
+    return colours.get(token);
+  };
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < columns; x += 1) {
+      const dot = pick(x, y);
+      if (!dot) continue;
+      pen.fillStyle = colour(dot[0]);
+      pen.beginPath();
+      pen.arc((x + 0.5) * cell, (y + 0.5) * cell, cell * 0.43 * (dot[1] ?? 1), 0, Math.PI * 2);
+      pen.fill();
+    }
+  }
+}
+
+/** Redraws when the canvas changes size or the theme changes, and stops once it leaves the page. */
+function keepDrawn(canvas, draw) {
+  const redraw = () => { if (canvas.isConnected) draw(); };
+  new ResizeObserver(redraw).observe(canvas);
+  new MutationObserver(redraw).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return canvas;
+}
+
+/* ---- The hero picture: a card flicked out of a phone ---- */
+
+const ART = { columns: 84, rows: 52 };
+const PHONE = { cx: 30, cy: 34, w: 28, h: 56, r: 6, turn: -0.12 };
+const cardAt = (t) => ({ cx: 30 + 37 * t, cy: 32 - 15 * Math.sin(t * Math.PI * 0.62), w: 21, h: 14, r: 2.6, turn: -0.12 + 0.4 * t });
+
+function heroDot(x, y, t) {
+  const now = cardAt(t);
+  // The card in flight, lit from the top left.
+  if (box(x, y, now) < 0) {
+    const [u, v] = inside(x, y, now);
+    if (u < -3.5 && v < 1.5 && Math.hypot(u + 5.6, v + 1.4) < 2.4) return ["cue"];
+    if ((Math.abs(v + 2) < 0.8 && u > -1.5 && u < 6.5) || (Math.abs(v - 0.9) < 0.8 && u > -1.5 && u < 3.5)) return ["night"];
+    return ["butter"];
+  }
+  if (box(x - 1.6, y - 1.8, now) < 0) return ["night"];
+  // Where it has been: older positions hold fewer dots.
+  for (let i = 1; i <= 6; i += 1) {
+    const past = t - i * 0.12;
+    if (past < 0.05) break;
+    if (box(x, y, cardAt(past)) < 0) return fills(0.86 - i * 0.13, x, y) ? ["pink"] : (box(x, y, PHONE) < -2 ? ["night"] : null);
+  }
+  const edge = box(x, y, PHONE);
+  if (edge < 0) {
+    const [u, v] = inside(x, y, PHONE);
+    if (edge > -2) return u + v * 0.4 < 7 || fills(0.3, x, y) ? ["pink"] : ["night"];
+    if (Math.abs(v + 20) < 1 && Math.abs(u) < 3.5) return ["pink"];
+    // Rows in the list. The gap is where the card was.
+    const row = Math.floor((v + 14) / 9), within = (v + 14) - row * 9;
+    if (v > -14 && row !== 1 && within < 5) {
+      if (u > -9 && u < -4) return ["cue"];
+      if (u > -2 && u < (row % 2 ? 6 : 9) && (within < 1.6 || (within > 3 && u < 4))) return ["pink"];
+    }
+    return ["night"];
+  }
+  if (box(x - 2.2, y - 1.4, PHONE) < 0) return ["night"];
+  // Background dots thicken towards the right.
+  return ["cue-shade", clamp((x - 16) / 90) * 0.62];
+}
+
+export function heroArt() {
+  const canvas = el("canvas.hero-art", { role: "img", "aria-label": "A card being flicked out of a phone, drawn in dots" });
+  // Start where the flick starts, so the finished picture never flashes first.
+  let t = calm.matches ? 1 : 0;
+  const draw = () => paint(canvas, ART.columns, ART.rows, (x, y) => heroDot(x, y, t));
+  let frame;
+  const flick = () => {
+    cancelAnimationFrame(frame);
+    const began = performance.now();
+    const tick = (time) => {
+      if (!canvas.isConnected) return;
+      const progress = clamp((time - began) / 900);
+      t = easeOut(progress);
+      draw();
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  if (!calm.matches) {
+    canvas.addEventListener("pointerenter", flick);
+    setTimeout(flick, 250);
+  }
+  return keepDrawn(canvas, draw);
+}
+
+/* ---- Halftone edge: dots that grow towards the bottom ---- */
+
+const HALFTONE_CELL = 11;
+const HALFTONE_ROWS = 48;
+export function halftone() {
+  const canvas = el("canvas.halftone", { "aria-hidden": "true" });
+  return keepDrawn(canvas, () => {
+    const columns = Math.max(Math.round(canvas.clientWidth / HALFTONE_CELL), 1);
+    paint(canvas, columns, HALFTONE_ROWS, (x, y) => ["halftone", clamp((y / HALFTONE_ROWS) ** 1.3)]);
+    // Rests on the bottom edge of the window while the catalogue scrolls past.
+    canvas.style.top = `calc(100vh - ${(canvas.clientWidth / columns) * HALFTONE_ROWS}px)`;
+  });
+}
+
+/* ---- The footer name ---- */
+
+export function dotName() {
+  const canvas = el("canvas.dot-name", { role: "img", "aria-label": "Flick" });
+  let shape = null;
+  const draw = () => {
+    const columns = canvas.clientWidth < 700 ? 84 : 150;
+    if (shape?.columns !== columns) shape = traceName(columns);
+    paint(canvas, columns, shape.rows, (x, y) => (shape.drop(x, y) ? ["pink"] : shape.letter(x, y) ? ["cue"] : null));
+  };
+  document.fonts.load('300 100px "Newsreader"').then(draw, draw);
+  return keepDrawn(canvas, draw);
+}
+
+/** Writes the word at grid size, then reads back which dots the letters cover. */
+function traceName(columns) {
+  const fine = 4;
+  const sheet = new OffscreenCanvas(columns * fine, columns * fine);
+  const pen = sheet.getContext("2d", { willReadFrequently: true });
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-display");
+  const setSize = (size) => { pen.font = `400 ${size}px ${family}`; };
+  setSize(100);
+  const word = "fl\u0131ck";
+  const box100 = pen.measureText(word);
+  const size = (100 * columns * fine * 0.985) / (box100.actualBoundingBoxRight + box100.actualBoundingBoxLeft);
+  setSize(size);
+  const measured = pen.measureText(word);
+  const top = Math.ceil(measured.actualBoundingBoxAscent) + fine * 2;
+  const rows = Math.ceil((top + measured.actualBoundingBoxDescent) / fine) + 1;
+  pen.fillText(word, measured.actualBoundingBoxLeft, top);
+  const { data, width } = pen.getImageData(0, 0, sheet.width, rows * fine);
+  const letter = (x, y) => {
+    let covered = 0;
+    for (let v = 0; v < fine; v += 1) for (let u = 0; u < fine; u += 1) covered += data[((y * fine + v) * width + x * fine + u) * 4 + 3] > 120;
+    return covered >= (fine * fine) * 0.42;
+  };
+  // The dot of the i, already flicked: a drop flying up and to the right.
+  const before = pen.measureText("fl").width / fine, stem = pen.measureText("\u0131").width / fine;
+  const height = top / fine, r = columns * 0.024;
+  const tail = [before + stem * 0.52, height * 0.29], head = [before + stem * 1.25, height * 0.13];
+  const drop = (x, y) => {
+    const dx = head[0] - tail[0], dy = head[1] - tail[1];
+    const along = clamp(((x - tail[0]) * dx + (y - tail[1]) * dy) / (dx * dx + dy * dy));
+    return Math.hypot(x - tail[0] - dx * along, y - tail[1] - dy * along) < r * (0.35 + 0.65 * along);
+  };
+  return { columns, rows, letter, drop };
+}
+
+/* ---- Small dot pictures and meters ---- */
+
+const PICTURES = {
+  "long-press": ["...o.o...", "..o...o..", "....#....", "....#....", "..#.###..", "..######.", "...#####.", "...####..", "...####.."],
+  swipe: ["......#..", ".......#.", "#########", ".......#.", "......#..", ".........", "o.o.ooo..", ".........", "........."],
+  drag: ["....#....", "...###...", "....#....", ".#..o..#.", "###ooo###", ".#..o..#.", "....#....", "...###...", "....#...."],
+  scroll: ["....#....", "...###...", "..#.#.#..", "....o....", "....o....", "....o....", "..#.#.#..", "...###...", "....#...."],
+  scrub: [".........", "....o....", "...ooo...", "....o....", "#########", "....o....", "...ooo...", "....o....", "........."],
+  pinch: ["###......", "##.......", "#.#......", "...o.....", "....o....", ".....o...", "......#.#", ".......##", "......###"],
+  pull: ["#########", ".........", "....o....", "....o....", "....#....", "..#.#.#..", "...###...", "....#....", "........."],
+  gyroscope: ["...###...", "..#...#..", ".#..o..#.", "#...o...#", "#.ooooo.#", "#...o...#", ".#..o..#.", "..#...#..", "...###..."],
+  hold: ["..#####..", ".#.....#.", "#..ooo..#", "#.ooooo.#", "#.ooooo.#", "#.ooooo.#", "#..ooo..#", ".#.....#.", "..#####.."],
+};
+
+export function dotPicture(name) {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 90 90");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("dot-picture");
+  const rows = PICTURES[name];
+  if (!rows) return svg;
+  rows.forEach((line, y) => [...line].forEach((mark, x) => {
+    if (mark === ".") return;
+    const dot = document.createElementNS(SVG, "circle");
+    dot.setAttribute("cx", x * 10 + 5);
+    dot.setAttribute("cy", y * 10 + 5);
+    dot.setAttribute("r", 4.4);
+    if (mark === "o") dot.classList.add("is-bright");
+    svg.append(dot);
+  }));
+  return svg;
+}
+
+/** A grid of dots with some filled in, for limits and usage. The number is always written beside it. */
+export function dotMeter(total, filled) {
+  return el("span.dot-meter", { "aria-hidden": "true" }, Array.from({ length: total }, (_, i) => el(i < filled ? "i.is-on" : "i")));
+}
