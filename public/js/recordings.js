@@ -27,13 +27,36 @@ function filterGroup({ key, filters, counts, names, apps, toggle, redraw }) {
   const isOpen = opened.get(key) ?? (OPEN_AT_FIRST.has(key) || chosen.size > 0);
 
   return el("details.filter", { open: isOpen, ontoggle: (e) => opened.set(key, e.target.open) },
-    el("summary", {}, LABELS[key], chosen.size > 0 && el("span.filter-on", {}, String(chosen.size)), icon("right")),
+    el("summary", { "data-focus": `${key}:summary` }, LABELS[key], chosen.size > 0 && el("span.filter-on", {}, String(chosen.size)), icon("right")),
     el("fieldset", {}, el("legend.visually-hidden", {}, LABELS[key]),
       shown.map(({ slug, count }) => el("label.option", {},
         el("input", { type: "checkbox", checked: chosen.has(slug), "data-focus": `${key}:${slug}`, onchange: () => toggle(key, slug) }),
         key === "app" && apps.has(slug) && appIcon(apps.get(slug), "small"),
         el("span", {}, names[key].get(slug) ?? slug), countLabel(count))),
       options.length > shown.length && el("button.text-link", { type: "button", "data-focus": `${key}:more`, onclick: () => { expanded.add(key); redraw(); } }, `Show all ${number(options.length)}`)));
+}
+
+/**
+ * Removing a chip redraws the page, which destroys the chip that had keyboard focus.
+ * Focus the chip that took its place (or the last one left). With no chips left, go to the
+ * filter that was just switched off, then its group heading, then the phone's Filters button.
+ */
+function removeChip(chip, remove, key, slug) {
+  const index = [...chip.parentElement.querySelectorAll(".chip")].indexOf(chip);
+  remove();
+  const chips = document.querySelectorAll(".chips .chip");
+  const inRail = (name) => document.querySelector(`.rail [data-focus="${CSS.escape(name)}"]`);
+  const targets = [
+    chips[Math.min(index, chips.length - 1)],
+    key ? inRail(`${key}:${slug}`) : null,
+    key ? inRail(`${key}:summary`) : document.querySelector(".rail summary"),
+    document.querySelector(".filter-button"),
+  ];
+  // Hidden controls refuse focus, so stop at the first one that accepts it.
+  for (const target of targets) {
+    target?.focus({ preventScroll: true });
+    if (target && document.activeElement === target) return;
+  }
 }
 
 const heading = (filters, names, q) => {
@@ -146,8 +169,8 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
               Object.entries({ ...SORTS, suggested: q ? "Best match" : SORTS.suggested }).map(([key, label]) =>
                 el("option", { value: key === "suggested" ? "" : key, selected: sort === key }, label)))))),
       (activeCount > 0 || q) && el("div.chips", {},
-        q && chip(`“${q}”`, () => setParams({ q: null })),
-        FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, () => toggle(key, slug), key === "app" && catalog.apps.has(slug) && appIcon(catalog.apps.get(slug), "small")))),
+        q && chip(`“${q}”`, (e) => removeChip(e.currentTarget, () => setParams({ q: null }))),
+        FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, (e) => removeChip(e.currentTarget, () => toggle(key, slug), key, slug), key === "app" && catalog.apps.has(slug) && appIcon(catalog.apps.get(slug), "small")))),
         activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
       matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
         el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
