@@ -62,6 +62,21 @@ Add this to `~/.copilot/mcp-config.json`:
 VS Code asks you to sign in when it connects.
 
 </Tab>
+<Tab title="Grok Build">
+
+Grok Build was Cursor. Add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "flick": { "url": "https://mcp.design.koryei.tech" }
+  }
+}
+```
+
+Then open Settings, find MCP and sign in next to flick. It opens your browser.
+
+</Tab>
 <Tab title="Mistral Vibe">
 
 Run this in your terminal. It opens your browser.
@@ -158,8 +173,8 @@ http_headers = { "Authorization" = "Bearer YOUR_KEY" }
 }
 ```
 
-Antigravity calls the address `serverUrl`. Grok Build (was Cursor) reads the last example
-from `~/.cursor/mcp.json`.
+Antigravity calls the address `serverUrl`. Grok Build reads the last example from
+`~/.cursor/mcp.json`.
 
 > [!CAUTION]
 > Your key is a password. Don't commit it or paste it into a chat.

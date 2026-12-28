@@ -24,6 +24,8 @@ Codex: this opens the browser and waits until the user presses Allow, so let it 
 codex mcp add flick --url https://mcp.design.koryei.tech
 ```
 
+Grok Build (was Cursor): add `{"mcpServers": {"flick": {"url": "https://mcp.design.koryei.tech"}}}` to `~/.cursor/mcp.json`, then ask the user to open Settings, find MCP and sign in next to flick.
+
 Mistral Vibe: this opens the browser and waits. To try again later, type `/mcp login flick` in Vibe.
 
 ```sh

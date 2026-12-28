@@ -31,4 +31,4 @@ reviewed, merged or deployed.
 - The MCP protocol itself is still the 2025-06-18 version. Only sign-in follows
   the newer revision.
 - VS Code and Antigravity were not run; their published details were replayed.
-- Grok Build's browser login was not checked, so it is documented with a key.
+- Grok Build's browser login works: confirmed with the real app and a real GitHub sign-in.
