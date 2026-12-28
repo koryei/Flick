@@ -108,7 +108,7 @@ curl -H "Authorization: Bearer $FLICK_KEY" \
   "https://api.design.koryei.tech/v1/apps?q=bevel"
 ```
 
-Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
+Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. Searches combine up to 6 distinct filters; when more matches existed than were counted, the response includes `total_capped: true` and `total` is a floor. The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
 
 ## How it runs, and why it fits the free tier
 
