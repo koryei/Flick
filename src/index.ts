@@ -7,6 +7,8 @@ import { errorResponse } from "./http/cors.ts";
 import { BadRequestError } from "./lib/entry-filters.ts";
 import { createBindingRateLimiter, createMemoryRateLimiter } from "./lib/rate-limit.ts";
 import { handleMcpRequest } from "./mcp/server.ts";
+import { OAuthRepository } from "./oauth/repository.ts";
+import { handleOAuthRequest, isOAuthPath } from "./oauth/routes.ts";
 import { D1Repository } from "./repositories/d1-repository.ts";
 import { GuideService } from "./services/guide-service.ts";
 import { LibraryService } from "./services/library-service.ts";
@@ -37,7 +39,10 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   const isAccount = !isApiHost && !isMcpHost && isAccountPath(url.pathname);
 
-  if (isApiHost || isMcpHost || isApiPath || isMcpPath || isAccount) {
+  // Before the key check: these are how a tool gets signed in, so they need no key.
+  const isOAuth = isOAuthPath(url.pathname);
+
+  if (isApiHost || isMcpHost || isApiPath || isMcpPath || isAccount || isOAuth) {
     if (!env.DB) {
       return errorResponse(
         503,
@@ -52,9 +57,21 @@ async function route(request: Request, env: Env): Promise<Response> {
       ? createBindingRateLimiter(env.API_RATE_LIMITER, config.apiRateLimit.limit, config.apiRateLimit.periodSeconds)
       : fallbackApiLimiter;
 
+    if (isOAuth) {
+      return handleOAuthRequest(request, {
+        repo: new OAuthRepository(env.DB),
+        accounts: authRepo,
+        docsUrl: docsUrlFor(host),
+        rateLimiter: apiLimiter,
+        fetcher: (input, init) => fetch(input, init),
+        now: Date.now,
+      });
+    }
+
     if (isAccount) {
       return handleAccountRequest(request, {
         repo: authRepo,
+        oauth: new OAuthRepository(env.DB),
         env,
         rateLimiter: apiLimiter,
         fetcher: (input, init) => fetch(input, init),

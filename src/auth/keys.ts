@@ -2,7 +2,7 @@
 import { hashToken, randomToken } from "./crypto.ts";
 import type { Domain } from "./domains.ts";
 import { dailyLimit, nextUtcMidnight, utcDay } from "./quota.ts";
-import type { AuthRepository, User } from "./repository.ts";
+import type { AuthRepository, Charge, User } from "./repository.ts";
 
 export const KEY_PATTERN = /^(aarav|koryei)-[A-Za-z0-9_-]{43}$/;
 
@@ -20,9 +20,12 @@ export async function createApiKey(repo: AuthRepository, user: User, now: number
   return saved ? key : null;
 }
 
+export function readBearer(request: Request): string | null {
+  return request.headers.get("Authorization")?.match(/^Bearer\s+(\S+)\s*$/i)?.[1] ?? null;
+}
+
 export function readApiKey(request: Request): string | null {
-  const bearer = request.headers.get("Authorization")?.match(/^Bearer\s+(\S+)\s*$/i)?.[1];
-  return bearer ?? request.headers.get("X-API-Key")?.trim() ?? null;
+  return readBearer(request) ?? request.headers.get("X-API-Key")?.trim() ?? null;
 }
 
 export type ChargeResult =
@@ -30,25 +33,38 @@ export type ChargeResult =
   | { status: "over_quota"; limit: number; used: number; resetAt: number }
   | { status: "invalid_key" };
 
-export async function chargeRequest(
-  repo: AuthRepository,
-  key: string,
-  cost: number,
-  now: number
-): Promise<ChargeResult> {
-  // Obviously malformed keys are refused without touching the database.
-  if (!KEY_PATTERN.test(key)) return { status: "invalid_key" };
+/** Something a request can be counted against: an API key or a browser-login token. */
+export interface Credential {
+  charge(cost: number, day: string, now: number): Promise<Charge | null>;
+  owner(now: number): Promise<User | null>;
+}
 
+export async function keyCredential(repo: AuthRepository, key: string): Promise<Credential> {
   const hash = await hashToken(key);
+  return {
+    charge: (cost, day, now) => repo.chargeKey(hash, cost, day, now),
+    owner: () => repo.findKeyUser(hash),
+  };
+}
+
+export async function accessTokenCredential(repo: AuthRepository, token: string, resource: string): Promise<Credential> {
+  const hash = await hashToken(token);
+  return {
+    charge: (cost, day, now) => repo.chargeAccessToken(hash, resource, cost, day, now),
+    owner: (now) => repo.findAccessTokenUser(hash, resource, now),
+  };
+}
+
+export async function chargeRequest(credential: Credential, cost: number, now: number): Promise<ChargeResult> {
   const day = utcDay(now);
   const resetAt = nextUtcMidnight(now);
-  const charged = await repo.chargeKey(hash, cost, day, now);
+  const charged = await credential.charge(cost, day, now);
   if (charged) {
     return { status: "ok", used: charged.usage_count, limit: dailyLimit(charged.bonus_until, now), resetAt };
   }
 
-  // Refused: find out whether the key is unknown or the day's allowance is spent.
-  const user = await repo.findKeyUser(hash);
+  // Refused: find out whether the credential is unknown or the day's allowance is spent.
+  const user = await credential.owner(now);
   if (!user) return { status: "invalid_key" };
   const used = user.usage_day >= day ? user.usage_count : 0;
   return { status: "over_quota", used, limit: dailyLimit(user.bonus_until, now), resetAt };

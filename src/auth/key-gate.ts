@@ -1,10 +1,12 @@
-/** Middleware in front of the REST API and MCP server: no valid key, no data. */
+/** Middleware in front of the REST API and MCP server: no valid key or login, no data. */
 import { errorResponse } from "../http/cors.ts";
 import { getClientKey, type RateLimiter } from "../lib/rate-limit.ts";
 import { MAX_BODY_BYTES } from "../mcp/server.ts";
+import { issuerFor, requestResource, resourceMetadataUrl } from "../oauth/addresses.ts";
+import { ACCESS_PATTERN, ACCESS_PREFIX } from "../oauth/service.ts";
 import type { AppConfig } from "../types.ts";
 import { siteUrlFor } from "./domains.ts";
-import { chargeRequest, KEY_PATTERN, readApiKey } from "./keys.ts";
+import { accessTokenCredential, chargeRequest, KEY_PATTERN, keyCredential, readApiKey, readBearer } from "./keys.ts";
 import type { AuthRepository } from "./repository.ts";
 
 export interface GateDeps {
@@ -64,6 +66,24 @@ function makePrivate(response: Response, quotaHeaders: Record<string, string>): 
   return new Response(response.body, { status: response.status, headers });
 }
 
+interface McpLogin {
+  /** The MCP address being called. A token only works on the address it was issued for. */
+  resource: string;
+  metadataUrl: string;
+}
+
+/** Browser login covers the MCP server only; the REST API takes keys. */
+function mcpLogin(url: URL): McpLogin | null {
+  const resource = requestResource(url);
+  return issuerFor(url)?.resources.includes(resource) ? { resource, metadataUrl: resourceMetadataUrl(resource) } : null;
+}
+
+/** RFC 9728: the 401 tells a tool where to read how to sign in. */
+function challenge(login: McpLogin | null, error?: "invalid_token"): Record<string, string> {
+  const details = [error && `error="${error}"`, login && `resource_metadata="${login.metadataUrl}"`].filter(Boolean);
+  return { "WWW-Authenticate": details.length ? `Bearer ${details.join(", ")}` : "Bearer" };
+}
+
 export async function withApiKey(
   request: Request,
   isMcp: boolean,
@@ -76,24 +96,35 @@ export async function withApiKey(
   const checked: RateLimiter = { check: async () => rate };
   if (!rate.allowed || isPublic(request, isMcp)) return handler(request, checked);
 
-  const siteUrl = siteUrlFor(new URL(request.url), deps.config.siteUrl);
-  const key = readApiKey(request);
-  if (!key) {
-    return refuse(isMcp, deps, 401, "missing_api_key", `An API key is required. Get one at ${siteUrl} and send it as "Authorization: Bearer <key>".`, {
-      "WWW-Authenticate": "Bearer",
-    });
+  const url = new URL(request.url);
+  const siteUrl = siteUrlFor(url, deps.config.siteUrl);
+  const login = isMcp ? mcpLogin(url) : null;
+  // A login token is only for the MCP server, and only read from the Authorization header.
+  const bearerToken = isMcp ? readBearer(request) : null;
+  const accessToken = bearerToken?.startsWith(ACCESS_PREFIX) ? bearerToken : null;
+  const key = accessToken ? null : readApiKey(request);
+  if (!accessToken && !key) {
+    const how = login
+      ? `Sign in through your app's browser login, or send an API key from ${siteUrl} as "Authorization: Bearer <key>".`
+      : `An API key is required. Get one at ${siteUrl} and send it as "Authorization: Bearer <key>".`;
+    return refuse(isMcp, deps, 401, "missing_api_key", how, challenge(login));
   }
+
+  const invalid = () =>
+    accessToken
+      ? refuse(isMcp, deps, 401, "invalid_token", "This sign-in has expired or was disconnected.", challenge(login, "invalid_token"))
+      : refuse(isMcp, deps, 401, "invalid_api_key", "This API key is not valid or was revoked.", challenge(login, "invalid_token"));
+  // Anything malformed is refused without touching the database.
+  const wellFormed = accessToken ? ACCESS_PATTERN.test(accessToken) && login !== null : KEY_PATTERN.test(key!);
+  if (!wellFormed) return invalid();
 
   const now = deps.now();
-  if (!KEY_PATTERN.test(key)) {
-    return refuse(isMcp, deps, 401, "invalid_api_key", "This API key is not valid or was revoked.", {
-      "WWW-Authenticate": 'Bearer error="invalid_token"',
-    });
-  }
-
   let result;
   try {
-    result = await chargeRequest(deps.repo, key, await requestCost(request, isMcp), now);
+    const credential = accessToken
+      ? await accessTokenCredential(deps.repo, accessToken, login!.resource)
+      : await keyCredential(deps.repo, key!);
+    result = await chargeRequest(credential, await requestCost(request, isMcp), now);
   } catch (err) {
     // If usage cannot be counted (for example the free database allowance ran
     // out), refuse rather than serve uncounted traffic.
@@ -101,11 +132,7 @@ export async function withApiKey(
     return refuse(isMcp, deps, 503, "quota_unavailable", "Usage could not be checked. Try again later.");
   }
 
-  if (result.status === "invalid_key") {
-    return refuse(isMcp, deps, 401, "invalid_api_key", "This API key is not valid or was revoked.", {
-      "WWW-Authenticate": 'Bearer error="invalid_token"',
-    });
-  }
+  if (result.status === "invalid_key") return invalid();
 
   const resetsAt = new Date(result.resetAt).toISOString();
   const quotaHeaders = {

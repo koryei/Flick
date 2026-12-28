@@ -117,30 +117,56 @@ export class AuthRepository {
   }
 
   /**
-   * Checks the key and counts the request in ONE statement. The database runs
-   * writes one at a time, so parallel requests cannot slip past the limit, and
-   * a refused request writes nothing. Returns null if refused for any reason.
+   * Checks the credential and counts the request in ONE statement. The database
+   * runs writes one at a time, so parallel requests cannot slip past the limit,
+   * and a refused request writes nothing. Returns null if refused for any reason.
+   * `owner` is a query for the user id; its values start at ?4.
    */
-  async chargeKey(keyHash: string, cost: number, day: string, now: number): Promise<Charge | null> {
+  private async charge(owner: string, ownerValues: unknown[], cost: number, day: string, now: number): Promise<Charge | null> {
     // A later stored day wins, so a slightly-behind clock cannot reset the counter.
     return this.db
       .prepare(
         `UPDATE users SET
            usage_count = CASE WHEN usage_day >= ?1 THEN usage_count + ?2 ELSE ?2 END,
            usage_day = MAX(usage_day, ?1)
-         WHERE id = (SELECT user_id FROM api_keys WHERE key_hash = ?3)
+         WHERE id = (${owner})
            AND (CASE WHEN usage_day >= ?1 THEN usage_count ELSE 0 END) + ?2
-               <= (CASE WHEN bonus_until > ?4 THEN ${BONUS_LIMIT} ELSE ${DAILY_LIMIT} END)
+               <= (CASE WHEN bonus_until > ?3 THEN ${BONUS_LIMIT} ELSE ${DAILY_LIMIT} END)
          RETURNING usage_count, bonus_until`
       )
-      .bind(day, cost, keyHash, now)
+      .bind(day, cost, now, ...ownerValues)
       .first<Charge>();
+  }
+
+  chargeKey(keyHash: string, cost: number, day: string, now: number): Promise<Charge | null> {
+    return this.charge("SELECT user_id FROM api_keys WHERE key_hash = ?4", [keyHash], cost, day, now);
+  }
+
+  /** A browser-login token counts only on the MCP address it was issued for, and only until it expires. */
+  chargeAccessToken(tokenHash: string, resource: string, cost: number, day: string, now: number): Promise<Charge | null> {
+    return this.charge(
+      "SELECT user_id FROM oauth_grants WHERE access_hash = ?4 AND resource = ?5 AND access_expires_at > ?3",
+      [tokenHash, resource],
+      cost,
+      day,
+      now
+    );
   }
 
   async findKeyUser(keyHash: string): Promise<User | null> {
     return this.db
       .prepare(`SELECT ${USER_COLUMNS} FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ?1`)
       .bind(keyHash)
+      .first<User>();
+  }
+
+  async findAccessTokenUser(tokenHash: string, resource: string, now: number): Promise<User | null> {
+    return this.db
+      .prepare(
+        `SELECT ${USER_COLUMNS} FROM oauth_grants g JOIN users u ON u.id = g.user_id
+         WHERE g.access_hash = ?1 AND g.resource = ?2 AND g.access_expires_at > ?3`
+      )
+      .bind(tokenHash, resource, now)
       .first<User>();
   }
 

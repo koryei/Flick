@@ -17,7 +17,8 @@
   device.addEventListener("change", apply);
   document.addEventListener("DOMContentLoaded", () => {
     apply();
-    document.getElementById("theme-button").addEventListener("click", (event) => {
+    // The sign-in approval page loads this file too, and has no button.
+    document.getElementById("theme-button")?.addEventListener("click", (event) => {
       choice = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("theme", choice); } catch { /* Private browsing: the choice lasts until reload. */ }
       const { x, y, width, height } = event.currentTarget.getBoundingClientRect();

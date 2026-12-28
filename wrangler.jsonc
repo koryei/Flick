@@ -3,6 +3,9 @@
   "name": "flick-site",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Browser login reads a small file from the connecting tool's own website. This
+  // makes every such fetch go over the public internet, never to anything internal.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "observability": {
     "enabled": true
   },
@@ -14,7 +17,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*", "/docs", "/docs/*"]
+    "run_worker_first": ["/api", "/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*", "/oauth/*", "/.well-known/*", "/docs", "/docs/*"]
   },
   // Do NOT deploy until D1 database_id is filled in and DNS zones are ready.
   // Sign-in on design.aarav.wtf needs GITHUB_CLIENT_ID_AARAV / SECRET_AARAV.
