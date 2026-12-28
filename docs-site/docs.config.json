@@ -10,7 +10,7 @@
     "primary": { "label": "Get a key", "href": "https://design.koryei.tech/account" }
   },
   "footer": {
-    "text": "References come from Open UI by 21ar, used with permission.",
+    "text": "Full credit to Open UI by 21ar for every reference.",
     "links": [
       { "label": "Open UI", "href": "https://openui.lol/" },
       { "label": "Source", "href": "https://github.com/koryei/Flick" },

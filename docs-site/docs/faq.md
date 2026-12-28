@@ -11,7 +11,7 @@ Yes. Browsing needs no account. Keys are free.
 ## Who made the references?
 
 [Open UI](https://openui.lol/) and its creator, [21ar](https://github.com/21ar/open-ui),
-recorded them and wrote the notes. Flick uses them with permission. Flick is a separate
+recorded them and wrote the notes. Full credit to them for every reference here. Flick is a separate
 project and isn't run by Open UI.
 
 ## Can I use these in my app?
