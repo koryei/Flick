@@ -106,6 +106,41 @@ describe("Remote MCP server", () => {
     assert.equal(cats.categories.length, 2);
   });
 
+  it("returns a normal tool error for more than 6 filters without failing the batch", async () => {
+    const ctx = createTestContext();
+    const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
+    const tooManyFilters = {
+      app: "Bevel",
+      kind: "shots",
+      category: "Health & Fitness",
+      app_category: "health-fitness",
+      user_flow: "onboarding",
+      screen_type: "paywall-checkout",
+      tags: ["Swipe"],
+    };
+
+    const batch = await handleMcpRequest(
+      mcpPost([
+        {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "search_interactions", arguments: tooManyFilters },
+        },
+        { jsonrpc: "2.0", id: 2, method: "ping" },
+      ]),
+      deps
+    );
+    assert.equal(batch.status, 200);
+    const responses = await batch.json();
+    assert.equal(responses.length, 2);
+    assert.equal(responses[0].result.isError, true);
+    const errorBody = JSON.parse(responses[0].result.content[0].text);
+    assert.match(errorBody.error, /at most 6 filters/);
+    assert.equal(errorBody.credit.source, "Open UI");
+    assert.deepEqual(responses[1].result, {});
+  });
+
   it("handles resources, batches, GET info, SSE 405, errors, and rate limits", async () => {
     const ctx = createTestContext({ mcpLimit: 5 });
     const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };

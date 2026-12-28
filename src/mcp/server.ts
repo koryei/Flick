@@ -1,5 +1,6 @@
 import { APP_VERSION, buildCredit } from "../config.ts";
 import { CORS_HEADERS, preflightResponse, securityHeaders } from "../http/cors.ts";
+import { BadRequestError } from "../lib/entry-filters.ts";
 import { getClientKey, type RateLimiter } from "../lib/rate-limit.ts";
 import type { GuideService } from "../services/guide-service.ts";
 import type { LibraryService } from "../services/library-service.ts";
@@ -155,23 +156,30 @@ async function runTool(
   switch (name) {
     case "search_interactions": {
       const tags = stringList(args.tags);
-      const result = await deps.library.searchEntries({
-        q: typeof args.query === "string" ? args.query : undefined,
-        app: typeof args.app === "string" ? args.app : undefined,
-        kind: typeof args.kind === "string" ? args.kind : undefined,
-        category: typeof args.category === "string" ? args.category : undefined,
-        tag: tags,
-        app_category: typeof args.app_category === "string" ? args.app_category : undefined,
-        user_flow: typeof args.user_flow === "string" ? args.user_flow : undefined,
-        screen_type: typeof args.screen_type === "string" ? args.screen_type : undefined,
-        ui_element: stringList(args.ui_elements),
-        interaction_type: stringList(args.interaction_types),
-        has_video: typeof args.has_video === "boolean" ? args.has_video : undefined,
-        sort: typeof args.sort === "string" ? args.sort : undefined,
-        limit: typeof args.limit === "number" ? Math.min(args.limit, 50) : 12,
-        offset: typeof args.offset === "number" ? args.offset : 0,
-      });
-      return toolResponse(result as unknown as Record<string, unknown>, deps.config);
+      try {
+        const result = await deps.library.searchEntries({
+          q: typeof args.query === "string" ? args.query : undefined,
+          app: typeof args.app === "string" ? args.app : undefined,
+          kind: typeof args.kind === "string" ? args.kind : undefined,
+          category: typeof args.category === "string" ? args.category : undefined,
+          tag: tags,
+          app_category: typeof args.app_category === "string" ? args.app_category : undefined,
+          user_flow: typeof args.user_flow === "string" ? args.user_flow : undefined,
+          screen_type: typeof args.screen_type === "string" ? args.screen_type : undefined,
+          ui_element: stringList(args.ui_elements),
+          interaction_type: stringList(args.interaction_types),
+          has_video: typeof args.has_video === "boolean" ? args.has_video : undefined,
+          sort: typeof args.sort === "string" ? args.sort : undefined,
+          limit: typeof args.limit === "number" ? Math.min(args.limit, 50) : 12,
+          offset: typeof args.offset === "number" ? args.offset : 0,
+        });
+        return toolResponse(result as unknown as Record<string, unknown>, deps.config);
+      } catch (err) {
+        if (err instanceof BadRequestError) {
+          return toolResponse({ error: err.message }, deps.config, true);
+        }
+        throw err;
+      }
     }
 
     case "get_interaction": {
