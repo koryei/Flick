@@ -1,43 +1,26 @@
 # API and AI setup
 
-Browsing [design.koryei.tech](https://design.koryei.tech) needs no account. Scripts and AI tools need a free key.
-
-## Get a key
-
-[Sign in with GitHub](https://design.koryei.tech/account) and press **Create key**. Keys start with `koryei-`.
-
-## Limits
-
-- **500 requests a day**, shared by the REST API and MCP server. Resets at midnight UTC.
-- Once a month, you can get **1,000 a day for 7 days** from the account page.
-- About 60 REST or 30 MCP requests a minute.
-
-More detail is in [Sign-in, API keys and quotas](AUTH.md).
+Browsing [design.koryei.tech](https://design.koryei.tech) needs no account. AI tools sign in through your browser. Scripts use a free key.
 
 ## Connect an AI tool (MCP)
-Point your client at `https://mcp.design.koryei.tech` (stateless Streamable HTTP, JSON-RPC 2.0).
 
-Claude Code:
+Add the address `https://mcp.design.koryei.tech` with no key. Your browser opens, you sign in with GitHub and press **Allow**.
+
 ```sh
-claude mcp add --transport http flick https://mcp.design.koryei.tech \
-  --header "Authorization: Bearer YOUR_KEY"
+# Claude Code
+claude mcp add --transport http flick https://mcp.design.koryei.tech
+claude mcp login flick
+
+# Codex
+codex mcp add flick --url https://mcp.design.koryei.tech
+
+# Mistral Vibe
+vibe mcp add flick --url https://mcp.design.koryei.tech
 ```
 
-Other MCP clients:
-```json
-{
-  "mcpServers": {
-    "flick": {
-      "url": "https://mcp.design.koryei.tech",
-      "headers": {
-        "Authorization": "Bearer YOUR_KEY"
-      }
-    }
-  }
-}
-```
+VS Code, Antigravity and other tools are on the [connect page](https://design.koryei.tech/connect). Disconnect a tool any time on your [account page](https://design.koryei.tech/account).
 
-Your AI tool gets these:
+The server is stateless Streamable HTTP (JSON-RPC 2.0). Your AI tool gets these:
 - `search_interactions`
 - `get_interaction`
 - `get_design_guide`
@@ -48,6 +31,23 @@ Your AI tool gets these:
 - `list_categories`
 
 MCP batches may call `get_app_kit` once; extra calls return a normal tool error. A kit comes back once as compact JSON text.
+
+## Keys, for scripts
+
+[Sign in with GitHub](https://design.koryei.tech/account) and press **Create key**. Keys start with `koryei-`. A key also works with the MCP server, sent as a header:
+
+```sh
+claude mcp add --transport http flick https://mcp.design.koryei.tech \
+  --header "Authorization: Bearer YOUR_KEY"
+```
+
+## Limits
+
+- **500 requests a day**, shared by the REST API, MCP server, keys and connected tools. Resets at midnight UTC.
+- Once a month, you can get **1,000 a day for 7 days** from the account page.
+- About 60 REST or 30 MCP requests a minute.
+
+More detail is in [Sign-in, API keys and quotas](AUTH.md).
 
 ## REST API
 Base URL: `https://api.design.koryei.tech` (`https://design.koryei.tech/api/v1/*` works too). Send your key as `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
@@ -81,5 +81,5 @@ Answers are marked `Cache-Control: private`, so shared caches don’t keep them.
 - Videos, images and notes load from GitHub, so GitHub can see those requests.
 - GitHub sign-in requests zero OAuth scopes and stores only your GitHub numeric ID, login, display name, and avatar URL.
 - Flick also counts how many requests you make each day.
-- Session tokens and API keys are stored only as SHA-256 hashes.
+- Session tokens, API keys, and connected apps' codes and tokens are stored only as SHA-256 hashes.
 - Indexed descriptions and `DESIGN.md` guides are treated strictly as untrusted reference data in both the UI and MCP responses.

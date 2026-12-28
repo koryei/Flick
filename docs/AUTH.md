@@ -1,11 +1,12 @@
-# Sign-in, API keys and quotas
+# Sign-in, browser login, API keys and quotas
 
 ## What people can do
 
 1. Sign in with GitHub on `design.koryei.tech`.
-2. Create up to 10 API keys. A key is shown once; only a one-way fingerprint and
+2. Connect an AI tool through the browser (see [Browser login](#browser-login-for-ai-tools)).
+3. Create up to 10 API keys for scripts. A key is shown once; only a one-way fingerprint and
    its last 4 characters are stored. Revoking a key takes effect immediately.
-3. Call the REST API or MCP server with `Authorization: Bearer <key>` (or `X-API-Key`).
+4. Call the REST API or MCP server with `Authorization: Bearer <key>` (or `X-API-Key`).
 
 Keys are prefixed with the domain the account was first created on: `koryei-`
 for `design.koryei.tech` and `aarav-` for `design.aarav.wtf`. The same GitHub
@@ -19,13 +20,54 @@ account is one user across domains, with one shared quota.
 | After "Request more" | 1000 a day for 7 UTC days, counting today |
 | "Request more" | once per calendar month (UTC) |
 | Keys per user | 10 |
+| Connected apps per user | 20 |
+| App sign-ins and token refreshes per user per UTC day | 200 |
 | Burst limit per IP address (unchanged) | 60 a minute for REST, 30 for MCP |
 
-Every request with a valid key counts, including ones that end in an error. MCP
+Every request with a valid key or app login counts, including ones that end in an error. MCP
 set-up messages (`initialize`, `tools/list`) count too, and each message in a
 batch counts separately. An MCP batch may include at most one `get_app_kit` call;
 extra calls return a tool error and still count. Going over returns HTTP 429 with
 `Retry-After` and `X-Quota-Reset`. A refused request is not counted.
+
+## Browser login for AI tools
+
+This follows the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+(revision 2026-07-28). In plain words:
+
+1. The tool calls the MCP server without a key. The answer is "401, sign in here".
+2. The tool opens the person's browser on the website (`/oauth/authorize`).
+3. The person signs in with GitHub and presses **Allow** on a page that names the
+   tool and shows where they will be sent back.
+4. The tool receives a one-time code and swaps it for tokens it stores itself.
+
+| Address | On | What it is |
+| --- | --- | --- |
+| `/.well-known/oauth-protected-resource` (and `/mcp`) | MCP, API and website hosts | Says which sign-in server covers this address (RFC 9728) |
+| `/.well-known/oauth-authorization-server` | website | Lists the addresses below (RFC 8414) |
+| `/oauth/authorize` | website | The **Allow** page |
+| `/oauth/token` | website | Swaps a code or refresh token for new tokens |
+| `/oauth/register` | website | Dynamic registration (RFC 7591), used by tools without a published description |
+| `/oauth/revoke` | website | Lets a tool sign itself out (RFC 7009) |
+
+Each domain is its own sign-in server: a token from `aarav.wtf` does not work on
+`koryei.tech`, or the other way round. A token also works only on the exact MCP
+address it was asked for, and never on the REST API.
+
+**How tools identify themselves.** A tool either gives the web address of a small
+file describing it (Client ID Metadata Document, used by Claude Code, Codex, VS
+Code and Antigravity), or registers first (Mistral Vibe by default). Registration
+stores nothing: the details are packed into the client ID, so strangers cannot
+use up the free database by calling it.
+
+**How long things last.** Code: 5 minutes, one use. Access token: 1 hour.
+Refresh token: 30 days from its last use, and replaced every time. If an old
+refresh token or a used code appears again, the app is disconnected.
+
+**Why not a library?** Cloudflare's `workers-oauth-provider` is well maintained,
+but it keeps everything in Workers KV, where the free plan allows about 1,000
+writes a day for the whole account. Public registration could use them all. The
+code in `src/oauth/` is small and covered by `test/oauth.test.ts`.
 
 ## One-time setup (owner)
 
@@ -73,6 +115,14 @@ and are never dropped, so accounts and API keys survive every re-sync.
 npm run cf:d1:remote
 ```
 
+**Adding browser login to a database that is already live:** run only the new
+file. It adds two tables and one index, and changes nothing that exists. Do not
+run `cf:d1:remote` for this, because it also rebuilds the whole index.
+
+```bash
+npx wrangler d1 execute flick --remote --file=db/oauth.sql
+```
+
 ### Trying sign-in locally
 
 Make an OAuth app with callback `http://localhost:8787/auth/github/callback`,
@@ -93,7 +143,9 @@ Cloudflare redirect rules for `koryei.tech` or `aarav.wtf`.
 - Cookies are `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`. Sessions last 30 days.
 - Requests that change data must carry an `Origin` header matching the website.
 - The account endpoints send no CORS headers, so other websites cannot read them.
-- Keys and session tokens are stored only as SHA-256 fingerprints.
+- Keys, session tokens, and app codes and tokens are stored only as SHA-256 fingerprints.
+- The **Allow** page cannot be framed, and its form needs a matching `Origin` header and a token only that page has.
+- Redirect addresses must match exactly. Only the port may differ, and only for an app on the person's own computer.
 - If usage cannot be counted, the request is refused (503) rather than served.
 - Keys control the API and MCP server only. The website's `public/data/*.json`
   files are still downloadable by anyone, because the site itself reads them.

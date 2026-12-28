@@ -40,17 +40,21 @@ Want a whole app? Open its page and press **Download kit**. You get a zip of its
 
 ## Use it with your AI
 
-1. [Sign in with GitHub](https://design.koryei.tech/account) and press **Create key**.
-2. For Claude Code, run this with your key:
+No key to copy. You sign in in your browser.
+
+1. Add Flick to your tool. For Claude Code:
 
 ```sh
-claude mcp add --transport http flick https://mcp.design.koryei.tech \
-  --header "Authorization: Bearer YOUR_KEY"
+claude mcp add --transport http flick https://mcp.design.koryei.tech
+claude mcp login flick
 ```
 
+2. Your browser opens. Sign in with GitHub and press **Allow**.
 3. Ask: “Show me three pull gestures and their notes.”
 
-You get 500 requests a day, free. For other tools and the REST API, see [API and AI setup](docs/API.md).
+Or just tell your agent: “Read design.koryei.tech/llms.txt and set up Flick.”
+
+You get 500 requests a day, free. For other tools, keys for scripts and the REST API, see [API and AI setup](docs/API.md).
 
 ## Removals
 
@@ -65,7 +69,7 @@ Full credit to **[Open UI](https://openui.lol/)** for every reference here. The 
 
 ## Privacy
 
-Browsing needs no account. If you sign in, Flick stores a little about you. [See exactly what](docs/API.md#privacy-and-safety).
+Browsing needs no account. If you sign in, Flick stores a little about you, including the apps you connected. [See exactly what](docs/API.md#privacy-and-safety).
 
 ## Run it yourself
 

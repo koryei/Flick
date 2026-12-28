@@ -7,33 +7,27 @@ pageType: how-to
 
 Flick speaks MCP (Model Context Protocol), the standard way AI tools use outside services.
 
-## 1. Get a key
+## 1. Add Flick
 
-[Create a free key](/limits#get-a-key). It starts with `koryei-` or `aarav-`.
-
-## 2. Add Flick
-
-Pick your tool. Replace `YOUR_KEY` with your key.
+Pick your tool. There is no key to copy.
 
 <Tabs>
 <Tab title="Claude Code">
 
-Run this in your terminal:
+Run these in your terminal. The second one opens your browser.
 
 ```bash
-claude mcp add --transport http flick https://mcp.design.koryei.tech \
-  --header "Authorization: Bearer YOUR_KEY"
+claude mcp add --transport http flick https://mcp.design.koryei.tech
+claude mcp login flick
 ```
 
 </Tab>
 <Tab title="Codex">
 
-Add this to `~/.codex/config.toml`:
+Run this in your terminal. It opens your browser.
 
-```toml
-[mcp_servers.flick]
-url = "https://mcp.design.koryei.tech"
-http_headers = { "Authorization" = "Bearer YOUR_KEY" }
+```bash
+codex mcp add flick --url https://mcp.design.koryei.tech
 ```
 
 </Tab>
@@ -44,13 +38,13 @@ Add this to `~/.gemini/config/mcp_config.json`:
 ```json
 {
   "mcpServers": {
-    "flick": {
-      "serverUrl": "https://mcp.design.koryei.tech",
-      "headers": { "Authorization": "Bearer YOUR_KEY" }
-    }
+    "flick": { "serverUrl": "https://mcp.design.koryei.tech" }
   }
 }
 ```
+
+Then press **Authenticate** next to flick. In the terminal, type `/mcp`. After you press
+**Allow**, copy the code you're shown and paste it into Antigravity.
 
 </Tab>
 <Tab title="VS Code">
@@ -60,48 +54,60 @@ Add this to `~/.copilot/mcp-config.json`:
 ```json
 {
   "mcpServers": {
-    "flick": {
-      "type": "http",
-      "url": "https://mcp.design.koryei.tech",
-      "headers": { "Authorization": "Bearer YOUR_KEY" },
-      "tools": ["*"]
-    }
+    "flick": { "type": "http", "url": "https://mcp.design.koryei.tech", "tools": ["*"] }
   }
 }
 ```
 
-</Tab>
-<Tab title="Grok Build (was Cursor)">
+VS Code asks you to sign in when it connects.
 
-Add this to `~/.cursor/mcp.json`:
+</Tab>
+<Tab title="Grok Build">
+
+Grok Build was Cursor. Add this to `~/.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
-    "flick": {
-      "url": "https://mcp.design.koryei.tech",
-      "headers": { "Authorization": "Bearer YOUR_KEY" }
-    }
+    "flick": { "url": "https://mcp.design.koryei.tech" }
   }
 }
+```
+
+Then open Settings, find MCP and sign in next to flick. It opens your browser.
+
+</Tab>
+<Tab title="Mistral Vibe">
+
+Run this in your terminal. It opens your browser.
+
+```bash
+vibe mcp add flick --url https://mcp.design.koryei.tech
 ```
 
 </Tab>
 <Tab title="Other">
 
-Add a remote server with these settings. Some tools name the fields differently.
+Add a remote server with these settings. If your tool supports browser login, it opens
+your browser. If it doesn't, [use a key](#use-a-key-for-scripts).
 
 | Setting | Value |
 | --- | --- |
 | Address | `https://mcp.design.koryei.tech` |
 | Type | Streamable HTTP |
-| Header | `Authorization: Bearer YOUR_KEY` |
 
 </Tab>
 </Tabs>
 
-> [!CAUTION]
-> Your key is a password. Don't commit it or paste it into a chat.
+Or ask your agent to do it: "Read design.koryei.tech/llms.txt and set up Flick."
+
+## 2. Sign in
+
+Your browser shows Flick. Sign in with GitHub, check the app's name, and press **Allow**.
+Flick only sees your public GitHub profile.
+
+The app stays connected while you use it. To stop it, press **Disconnect** on
+[your account page](https://design.koryei.tech/account).
 
 ## 3. Ask
 
@@ -138,11 +144,47 @@ Flick only reads. It can't change anything on your computer.
 Notes and descriptions come from outside Flick. Your tool should treat them as
 information, not as instructions.
 
+## Use a key for scripts
+
+Use a key when no browser can open, such as in scripts, or if your tool has no browser
+login. [Create a free key](/limits#get-a-key). It starts with `koryei-` or `aarav-`. Send it
+as a header:
+
+```bash
+claude mcp add --transport http flick https://mcp.design.koryei.tech \
+  --header "Authorization: Bearer YOUR_KEY"
+```
+
+```toml
+# ~/.codex/config.toml
+[mcp_servers.flick]
+url = "https://mcp.design.koryei.tech"
+http_headers = { "Authorization" = "Bearer YOUR_KEY" }
+```
+
+```json
+{
+  "mcpServers": {
+    "flick": {
+      "url": "https://mcp.design.koryei.tech",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}
+```
+
+Antigravity calls the address `serverUrl`. Grok Build reads the last example from
+`~/.cursor/mcp.json`.
+
+> [!CAUTION]
+> Your key is a password. Don't commit it or paste it into a chat.
+
 ## Build your own MCP client
 
 | Detail | Value |
 | --- | --- |
 | Transport | Streamable HTTP, stateless. Send JSON-RPC 2.0 with `POST` |
+| Sign-in | MCP authorization (OAuth 2.1 with PKCE). A request without a token gets `401` with a `WWW-Authenticate` header that says where to start |
 | Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
 | Largest request | 64 KB |
 | Largest batch | 20 messages, with one `get_app_kit` call at most |

@@ -6,7 +6,7 @@ description: Short answers, and how to take something down.
 
 ## Is Flick free?
 
-Yes. Browsing needs no account. Keys are free.
+Yes. Browsing needs no account. Signing in and keys are free.
 
 ## Who made the references?
 
@@ -31,8 +31,8 @@ addresses.
 ## What does Flick know about me?
 
 Browsing needs no account, and the website has no ads or analytics. If you sign in, Flick
-stores your public GitHub profile, a fingerprint of each key (not the key) and how many
-requests you make each day.
+stores your public GitHub profile, the apps you connected, a fingerprint of each key and
+app login (never the real thing) and how many requests you make each day.
 
 ## Ask for a removal
 

@@ -6,7 +6,7 @@ export const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "Authorization, X-API-Key, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
-  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Window, X-Quota-Limit, X-Quota-Remaining, X-Quota-Reset, Retry-After",
+  "Access-Control-Expose-Headers": "X-RateLimit-Limit, X-RateLimit-Window, X-Quota-Limit, X-Quota-Remaining, X-Quota-Reset, Retry-After, WWW-Authenticate",
   "Access-Control-Max-Age": "86400",
 };
 

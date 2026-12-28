@@ -48,6 +48,7 @@ describe("Remote MCP server", () => {
     const res = await handleMcpRequest(mcpPost({ jsonrpc: "2.0", id: 3, method: "tools/list" }), deps);
     const body = await res.json();
     const names = body.result.tools.map((t: { name: string }) => t.name);
+    assert.ok(body.result.tools.every((t: { annotations?: { readOnlyHint?: boolean } }) => t.annotations?.readOnlyHint === true));
     assert.deepEqual(names, [
       "search_interactions",
       "get_interaction",

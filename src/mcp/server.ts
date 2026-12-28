@@ -345,7 +345,8 @@ async function handleRpcMessage(
       return {
         jsonrpc: "2.0",
         id: msg.id ?? null,
-        result: { tools: MCP_TOOLS },
+        // Every tool only reads. Saying so stops apps listing them as tools that change things.
+        result: { tools: MCP_TOOLS.map((tool) => ({ ...tool, annotations: { readOnlyHint: true } })) },
       };
 
     case "tools/call": {

@@ -1,6 +1,7 @@
 /** The browser-facing endpoints: sign-in, sign-out, keys and the bonus. */
 import type { RateLimiter } from "../lib/rate-limit.ts";
 import { getClientKey } from "../lib/rate-limit.ts";
+import type { OAuthRepository } from "../oauth/repository.ts";
 import { clearCookie, OAUTH_COOKIE, readCookie, SESSION_COOKIE, setCookie } from "./cookies.ts";
 import { hashToken, pkceChallenge, randomToken } from "./crypto.ts";
 import { resolveSite, type Site } from "./domains.ts";
@@ -8,12 +9,14 @@ import { authorizeUrl, credentialsFor, fetchGitHubProfile, type OAuthEnv } from 
 import { createApiKey } from "./keys.ts";
 import { bonusEnd, dailyLimit, MAX_KEYS_PER_USER, utcDay, utcMonth } from "./quota.ts";
 import type { AuthRepository, User } from "./repository.ts";
+import { isReturnPath } from "./return-path.ts";
 
 const SESSION_SECONDS = 30 * 86_400;
 const OAUTH_SECONDS = 600;
 
 export interface AccountDeps {
   repo: AuthRepository;
+  oauth: OAuthRepository;
   env: OAuthEnv;
   rateLimiter: RateLimiter;
   fetcher: typeof fetch;
@@ -43,7 +46,19 @@ function redirect(location: string, cookies: string[]): Response {
   return reply(302, null, headers);
 }
 
-async function startLogin(site: Site, deps: AccountDeps): Promise<Response> {
+/** Where to go after sign-in, carried in the sign-in cookie. Base64 keeps "." and ";" out of it. */
+const packPath = (path: string) => btoa(path).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+function unpackPath(packed: string | undefined): string {
+  try {
+    const path = atob((packed ?? "").replace(/-/g, "+").replace(/_/g, "/"));
+    return isReturnPath(path) ? path : "/";
+  } catch {
+    return "/";
+  }
+}
+
+async function startLogin(request: Request, site: Site, deps: AccountDeps): Promise<Response> {
   const credentials = credentialsFor(deps.env, site.domain);
   if (!credentials) return fail(503, "sign_in_unavailable", "GitHub sign-in is not configured.");
 
@@ -55,12 +70,14 @@ async function startLogin(site: Site, deps: AccountDeps): Promise<Response> {
     state,
     await pkceChallenge(verifier)
   );
-  return redirect(location, [setCookie(OAUTH_COOKIE, `${state}.${verifier}`, OAUTH_SECONDS)]);
+  const returnTo = new URL(request.url).searchParams.get("return_to") ?? "";
+  const cookie = [state, verifier, ...(isReturnPath(returnTo) ? [packPath(returnTo)] : [])].join(".");
+  return redirect(location, [setCookie(OAUTH_COOKIE, cookie, OAUTH_SECONDS)]);
 }
 
 async function finishLogin(request: Request, site: Site, deps: AccountDeps): Promise<Response> {
   const params = new URL(request.url).searchParams;
-  const [state, verifier] = (readCookie(request, OAUTH_COOKIE) ?? "").split(".");
+  const [state, verifier, returnTo] = (readCookie(request, OAUTH_COOKIE) ?? "").split(".");
   const code = params.get("code");
 
   // The state must match the cookie set in this same browser, which stops
@@ -90,12 +107,16 @@ async function finishLogin(request: Request, site: Site, deps: AccountDeps): Pro
   const userId = await deps.repo.upsertUser(profile, site.domain, now);
   const token = randomToken();
   await deps.repo.createSession(await hashToken(token), userId, now + SESSION_SECONDS * 1000, now);
-  return redirect(`${site.origin}/`, [setCookie(SESSION_COOKIE, token, SESSION_SECONDS), clearCookie(OAUTH_COOKIE)]);
+  return redirect(`${site.origin}${unpackPath(returnTo)}`, [
+    setCookie(SESSION_COOKIE, token, SESSION_SECONDS),
+    clearCookie(OAUTH_COOKIE),
+  ]);
 }
 
 async function describeAccount(user: User, deps: AccountDeps): Promise<Response> {
   const now = deps.now();
   const keys = await deps.repo.listKeys(user.id);
+  const connections = await deps.oauth.listConnections(user.id, now);
   return reply(200, {
     user: {
       id: user.id,
@@ -109,6 +130,12 @@ async function describeAccount(user: User, deps: AccountDeps): Promise<Response>
       prefix: key.prefix,
       last4: key.last4,
       createdAt: new Date(key.created_at).toISOString(),
+    })),
+    connections: connections.map((connection) => ({
+      id: connection.id,
+      name: connection.client_name,
+      returnHost: connection.return_host,
+      connectedAt: new Date(connection.created_at).toISOString(),
     })),
     usage: {
       used: user.usage_day >= utcDay(now) ? user.usage_count : 0,
@@ -139,7 +166,7 @@ async function routeAccountRequest(request: Request, deps: AccountDeps): Promise
   const { pathname } = url;
   const method = request.method;
 
-  if (method === "GET" && pathname === "/auth/github/login") return startLogin(site, deps);
+  if (method === "GET" && pathname === "/auth/github/login") return startLogin(request, site, deps);
   if (method === "GET" && pathname === "/auth/github/callback") return finishLogin(request, site, deps);
 
   // CSRF protection: anything that changes data must come from our own pages.
@@ -172,6 +199,13 @@ async function routeAccountRequest(request: Request, deps: AccountDeps): Promise
   const keyId = pathname.match(/^\/api\/me\/keys\/([A-Za-z0-9-]{1,64})$/)?.[1];
   if (method === "DELETE" && keyId) {
     return (await deps.repo.deleteKey(user.id, keyId)) ? reply(204, null) : fail(404, "not_found", "No such key.");
+  }
+
+  const connectionId = pathname.match(/^\/api\/me\/connections\/([A-Za-z0-9-]{1,64})$/)?.[1];
+  if (method === "DELETE" && connectionId) {
+    return (await deps.oauth.deleteConnection(user.id, connectionId))
+      ? reply(204, null)
+      : fail(404, "not_found", "No such connected app.");
   }
 
   if (method === "POST" && pathname === "/api/me/bonus") {
