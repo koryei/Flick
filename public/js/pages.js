@@ -13,8 +13,8 @@ export const appsOfType = (catalog, type) => [...catalog.apps.values()].filter((
 const HEADS = {
   apps: { colour: "pink", scene: "apps", title: "Apps" },
   categories: { colour: "butter", scene: "categories", title: "Categories" },
-  flows: { colour: "cue", scene: "flows", title: "Flows", lead: "What people do in an app, from first open to paying." },
-  elements: { colour: "night", scene: "elements", title: "Elements", lead: "How buttons, sheets and cards move when you touch them." },
+  flows: { colour: "cue", scene: "flows", title: "Flows", lead: "What people do, from first open to paying." },
+  elements: { colour: "night", scene: "elements", title: "Elements", lead: "How buttons, sheets and cards move." },
 };
 
 const waitingTiles = (count) => el("div.skeleton", { "aria-hidden": "true" }, Array.from({ length: count }, () => el("span.tile.is-loading")));
@@ -24,7 +24,7 @@ export function loadingPage(name) {
   return el("div", { "aria-busy": "true" }, HEADS[name] ? pageHead(HEADS[name], el("div.opening-links")) : el("div.app-head", { "aria-hidden": "true" }, el("span.app-icon.is-giant"),
       el("div.lines", {}, el("i"), el("i"), el("i")),
       el("div.app-shots", {}, Array.from({ length: 3 }, () => el("span.pick", {}, el("span.tile.is-loading"))))),
-    el("span.visually-hidden", { role: "status" }, "Loading the library"), waitingTiles(12));
+    el("span.visually-hidden", { role: "status" }, "Loading"), waitingTiles(12));
 }
 
 export function categoriesPage({ catalog }) {
@@ -34,7 +34,7 @@ export function categoriesPage({ catalog }) {
     el("div.category-list", { id: "list" }, options.map((c) =>
       el("section.category-block", {},
         el("div", {}, el("h2", {}, c.name),
-          el("a.text-link", { href: recordingsLink({ category: c.slug }) }, `See ${plural(c.items.length, "recording")}`),
+          el("a.text-link", { href: recordingsLink({ category: c.slug }) }, `See ${plural(c.items.length, "reference")}`),
           el("p.quiet", {}, plural(c.apps.length, "app"))),
         el("div.icon-shelf", {}, c.apps.slice(0, 8).map((app) =>
           el("a.icon-link", { href: `/apps/${app.slug}` }, appIcon(app, "huge"), el("span", {}, app.name))))))));
@@ -93,10 +93,10 @@ export function appsPage({ catalog, params, setParams, history }) {
       (!term || a.name.toLowerCase().includes(term)) && (!category || a.category === catalog.names.category.get(category)));
     list.replaceChildren(matches.length
       ? el("div.app-grid", {}, matches.slice(0, visible).map(appRow))
-      : emptyState("No apps match", find ? `No name here contains “${find}”.` : "Nothing in this category yet.",
+      : emptyState("No apps found", find ? `No name has “${find}” in it.` : "Nothing here yet.",
         el("button.button", { type: "button", onclick: clearFind }, "Clear filters")));
     if (matches.length > visible) {
-      list.append(el("div.more", {}, el("button.button", { type: "button", onclick: () => { visible += APPS_PER_PAGE; history.save({ visible }); draw(); } }, "Show more apps")));
+      list.append(el("div.more", {}, el("button.button", { type: "button", onclick: () => { visible += APPS_PER_PAGE; history.save({ visible }); draw(); } }, "More apps")));
     }
   };
   draw();
@@ -118,7 +118,7 @@ export function appsPage({ catalog, params, setParams, history }) {
 
 export function appPage({ catalog, slug }) {
   const app = catalog.apps.get(slug);
-  if (!app) return notFound("App not found", "This app isn’t in the library. It may have been renamed or removed.");
+  if (!app) return notFound("App not found", "It may have been renamed or removed.");
 
   const groups = appFlowGroups(catalog, app);
   const recordings = [...app.recordings].sort((a, b) => hasClearPreview(b) - hasClearPreview(a));
@@ -128,9 +128,9 @@ export function appPage({ catalog, slug }) {
   return el("div", {},
     el("header.app-head", {}, appIcon(app, "giant"),
       el("div", {}, el("h1", { tabIndex: -1 }, app.name),
-        el("p.app-facts", {}, app.category && el("a", { href: recordingsLink({ category: catalogSlug(catalog, app.category) }) }, app.category), el("span", {}, plural(app.recordings.length, "recording"))),
+        el("p.app-facts", {}, app.category && el("a", { href: recordingsLink({ category: catalogSlug(catalog, app.category) }) }, app.category), app.recordings.length > 0 && el("span", {}, plural(app.recordings.length, "reference"))),
         app.about && el("p.lead", {}, app.about),
-        el("div.actions", {}, kit.button, app.recordings.length > 1 && el("a.button", { href: recordingsLink({ app: app.slug }) }, "Filter recordings")),
+        el("div.actions", {}, kit.button, app.recordings.length > 1 && el("a.button", { href: recordingsLink({ app: app.slug }) }, "Filter references")),
         kit.status),
       el("div.app-shots", {}, pickCovers(recordings, 3).map((r) => el("a.pick", { href: openLink(r), "data-open": r.code, "aria-label": r.title }, poster(r, { eager: true }))))),
     worthGrouping
@@ -142,5 +142,5 @@ export function appPage({ catalog, slug }) {
 
 const catalogSlug = (catalog, name) => [...catalog.names.category].find(([, n]) => n === name)?.[0] ?? "";
 
-export const notFound = (title = "Page not found", body = "The address may be mistyped, or the page has moved.") =>
-  el("div", {}, pageHead({ colour: "butter", scene: "lost", title, lead: body }, el("div.opening-links", {}, el("a.button", { href: "/" }, "Browse recordings"))));
+export const notFound = (title = "Page not found", body = "The link may be wrong or old.") =>
+  el("div", {}, pageHead({ colour: "butter", scene: "lost", title, lead: body }, el("div.opening-links", {}, el("a.button", { href: "/" }, "See references"))));
