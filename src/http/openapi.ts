@@ -101,6 +101,18 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
           },
         },
       },
+      "/v1/apps/{slug}/kit": {
+        get: {
+          summary: "Get every recording for one app, grouped by user flow, with media and DESIGN.md links",
+          description:
+            "Returns the app details, its recordings grouped by user flow (each with GitHub poster, video and guide links), and the app-level guide link. Up to 200 recordings per app; total_capped is true when more exist.",
+          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+          responses: {
+            "200": { description: "App details, flow groups of entries, and Open UI credit." },
+            "404": { description: "App not found." },
+          },
+        },
+      },
       "/v1/tags": {
         get: {
           summary: "List interaction tags with counts",

@@ -4,6 +4,7 @@ import { buildGithubBlobUrl, buildLibraryMediaPath, buildRawGithubUrl } from "..
 import {
   TAXONOMY_SCHEMA_VERSION,
   TAXONOMY_VOCABULARIES,
+  getTaxonomyTerm,
   resolveTaxonomySlug,
   taxonomySlugify,
   type TaxonomyDimension,
@@ -11,11 +12,13 @@ import {
 import type { IndexRepository } from "../repositories/interface.ts";
 import type {
   AppConfig,
+  AppKit,
   AppRecord,
   CategoryCount,
   EntryQuery,
   EntryRecord,
   KindCount,
+  KitGroup,
   PagedResult,
   PublicApp,
   PublicEntry,
@@ -26,6 +29,9 @@ import type {
 
 const VALID_KINDS = new Set(["shots", "motion", "appsites", "apps"]);
 const VALID_SORTS = new Set<SortOrder>(["newest", "title", "app", "duration"]);
+
+/** Most recordings any app has today is well below this, so one bounded read covers a kit. */
+export const KIT_ENTRY_LIMIT = 200;
 
 export function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   // A missing value means "use the default"; Number(null) would read it as 0.
@@ -200,6 +206,47 @@ export class LibraryService {
         ...entries,
         items: entries.items.filter((e) => !isRemoved(this.removals, e)).map((e) => this.toPublicEntry(e)),
       },
+    };
+  }
+
+  /** Every recording for one app, grouped by user flow, in one bounded read. */
+  async getAppKit(slug: string): Promise<AppKit | null> {
+    const clean = slug.trim().slice(0, 100);
+    if (!clean || this.removals.has(clean.toLowerCase())) return null;
+    const app = await this.repo.getAppBySlug(clean);
+    if (!app || this.removals.has(app.slug.toLowerCase())) return null;
+    const page = await this.repo.getEntriesByAppSlug(app.slug, KIT_ENTRY_LIMIT, 0);
+    const entries = page.items
+      .filter((e) => e.kind !== "apps" && !isRemoved(this.removals, e))
+      .sort(
+        (a, b) =>
+          (b.date_ms ?? 0) - (a.date_ms ?? 0) ||
+          (a.reference_code < b.reference_code ? -1 : a.reference_code > b.reference_code ? 1 : 0)
+      );
+    const byFlow = new Map<string, EntryRecord[]>();
+    for (const entry of entries) {
+      const flow = entry.user_flow?.trim() || "";
+      byFlow.set(flow, [...(byFlow.get(flow) ?? []), entry]);
+    }
+    const groups: KitGroup[] = [...byFlow.entries()]
+      .map(([flow, items]) => ({
+        flow: flow || null,
+        flow_label: flow ? getTaxonomyTerm("user_flows", flow)?.label ?? flow : "Everything else",
+        entries: items,
+      }))
+      .sort(
+        (a, b) =>
+          Number(a.flow === null) - Number(b.flow === null) ||
+          b.entries.length - a.entries.length ||
+          a.flow_label.localeCompare(b.flow_label)
+      )
+      .map((group) => ({ ...group, entries: group.entries.map((entry) => this.toPublicEntry(entry)) }));
+
+    return {
+      app: this.toPublicApp(app),
+      groups,
+      recording_count: entries.length,
+      ...(page.total > KIT_ENTRY_LIMIT ? { total_capped: true } : {}),
     };
   }
 

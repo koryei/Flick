@@ -69,6 +69,7 @@ export async function handleApiRequest(request: Request, deps: ApiDeps): Promise
           "/v1/entries/:code/guide",
           "/v1/apps",
           "/v1/apps/:slug",
+          "/v1/apps/:slug/kit",
           "/v1/tags",
           "/v1/categories",
           "/v1/taxonomy",
@@ -182,6 +183,16 @@ export async function handleApiRequest(request: Request, deps: ApiDeps): Promise
       offset: url.searchParams.get("offset"),
     });
     return jsonResponse({ ...result }, deps.config, { extraHeaders: rlHeaders });
+  }
+
+  const kitMatch = path.match(/^\/v1\/apps\/([^/]+)\/kit$/);
+  if (kitMatch) {
+    const slug = decodeURIComponent(kitMatch[1]);
+    const found = await deps.library.getAppKit(slug);
+    if (!found) {
+      return errorResponse(404, "not_found", `No app found matching "${slug}".`, deps.config, rlHeaders);
+    }
+    return jsonResponse({ ...found }, deps.config, { extraHeaders: rlHeaders });
   }
 
   const appMatch = path.match(/^\/v1\/apps\/([^/]+)$/);
