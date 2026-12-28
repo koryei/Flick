@@ -167,15 +167,18 @@ export function query(catalog, { q = "", sort = "", filters = {} }) {
   else items.sort(COMPARE[sort] ?? COMPARE.suggested);
 
   // Each group's counts ignore its own selection, so they show what choosing another option would add.
+  // A search that matches nothing would leave no options at all, so count the whole library instead.
+  // The page then clears the search when a filter is chosen, which keeps these counts true.
+  const searchMissed = words.length > 0 && found.length === 0;
   const counts = {};
   for (const key of FILTER_KEYS) {
     counts[key] = new Map();
-    for (const r of found) {
+    for (const r of searchMissed ? catalog.recordings : found) {
       if (!passes(r, filters, key)) continue;
       for (const value of r.values[key]) counts[key].set(value, (counts[key].get(value) ?? 0) + 1);
     }
   }
-  return { items, counts };
+  return { items, counts, searchMissed };
 }
 
 /** Groups of { slug, name, items } for a tag facet, in the order set by the taxonomy. */

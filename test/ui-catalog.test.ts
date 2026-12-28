@@ -34,6 +34,14 @@ test("search ranks an exact app name first and understands everyday words", () =
   assert.equal(query(catalog, { q: "qqqzzz" }).items.length, 0);
 });
 
+test("a search that matches nothing still offers every filter, counted as if the search were cleared", () => {
+  const missed = query(catalog, { q: "qqqzzz" });
+  assert.equal(missed.items.length, 0);
+  assert.equal(missed.searchMissed, true);
+  assert.deepEqual(missed.counts, query(catalog, {}).counts);
+  assert.equal(query(catalog, { q: "duolingo" }).searchMissed, false);
+});
+
 test("groups supplied by the data win over the built-in tag list", () => {
   const groups = groupTags({ tags: ["Button", "Splash"], flows: ["Checkout"] });
   assert.deepEqual(groups.flow, ["Checkout"]);

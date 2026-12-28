@@ -72,22 +72,24 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   const q = params.get("q") ?? "";
   const sort = SORTS[params.get("sort")] ? params.get("sort") : "";
   const filters = readFilters(params);
-  const { items, counts } = query(catalog, { q, sort, filters });
+  const { items, counts, searchMissed } = query(catalog, { q, sort, filters });
   let visible = history.visible ?? PER_PAGE;
   setSequence(items.map((r) => r.code));
 
   const isHome = !q && !FILTER_KEYS.some((key) => filters[key].length);
   const activeCount = FILTER_KEYS.reduce((n, key) => n + filters[key].length, 0);
   const toggle = (key, slug) => {
-    const next = filters[key].includes(slug) ? filters[key].filter((s) => s !== slug) : [...filters[key], slug];
-    setParams({ [key]: next.join(",") });
+    const adding = !filters[key].includes(slug);
+    const next = adding ? [...filters[key], slug] : filters[key].filter((s) => s !== slug);
+    setParams({ [key]: next.join(","), ...(adding && searchMissed && { q: null }) });
   };
   const clear = () => setParams(Object.fromEntries([...FILTER_KEYS, "q"].map((key) => [key, null])));
 
   const panel = el("div.filters");
   const drawPanel = () => {
     const focused = document.activeElement?.dataset?.focus;
-    panel.replaceChildren(...FILTER_KEYS.map((key) => filterGroup({ key, filters, counts, names: catalog.names, apps: catalog.apps, toggle, redraw: drawPanel })).filter(Boolean));
+    const note = searchMissed ? [el("p.quiet.filters-note", {}, "Your search found nothing. Choosing a filter clears it.")] : [];
+    panel.replaceChildren(...note, ...FILTER_KEYS.map((key) => filterGroup({ key, filters, counts, names: catalog.names, apps: catalog.apps, toggle, redraw: drawPanel })).filter(Boolean));
     if (focused) (panel.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? panel.querySelector("button, input"))?.focus();
   };
   drawPanel();
@@ -131,7 +133,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   if (q || activeCount) announce(`${plural(items.length, "recording")} found`);
 
   // Phones get the common flows as one-tap chips next to the Filters button.
-  const topFlows = [...counts.flow].sort((a, b) => b[1] - a[1]).filter(([slug]) => !filters.flow.includes(slug)).slice(0, 8);
+  const topFlows = searchMissed ? [] : [...counts.flow].sort((a, b) => b[1] - a[1]).filter(([slug]) => !filters.flow.includes(slug)).slice(0, 8);
   const quickBar = el("div.quick-bar", {},
     el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
     topFlows.map(([slug, count]) => el("button.quick", { type: "button", onclick: () => toggle("flow", slug) }, catalog.names.flow.get(slug), countLabel(count))));

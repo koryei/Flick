@@ -251,6 +251,7 @@ a:hover > .tile { background: var(--tile-hover); }
 .results-head > div:first-child { min-width: 0; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .results-tools { display: flex; gap: 10px; }
 .rail { display: none; }
+.filters-note { margin: 0; padding: 8px 0; font-size: 14px; }
 .filter summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
 .filter summary::-webkit-details-marker { display: none; }
 .filter summary .icon { margin-left: auto; width: 17px; height: 17px; color: var(--ink-soft); transition: transform .2s var(--ease); }
