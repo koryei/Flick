@@ -17,7 +17,8 @@ const MEDIA_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v", ".png", ".jpg", ".j
 const TEXT_EXTS = new Set([".html", ".js", ".mjs", ".ts", ".css", ".md", ".json", ".jsonc", ".sql"]);
 
 const BANNED_PHRASES = [
-  { pattern: /\balternative\b/i, label: "alternative" },
+  // Never pitched against Open UI. Comparing with Mobbin is the owner's own wording.
+  { pattern: /(?<!mobbin )\balternative\b/i, label: "alternative" },
   { pattern: /\breplacement\b/i, label: "replacement" },
   { pattern: /\bfree version\b/i, label: "free version" },
   { pattern: /\binstead of open\s*ui\b/i, label: "instead of Open UI" },
