@@ -37,14 +37,19 @@ http_headers = { "Authorization" = "Bearer YOUR_KEY" }
 ```
 
 </Tab>
-<Tab title="Gemini CLI">
+<Tab title="Antigravity">
 
-Run this in your terminal:
+Add this to `~/.gemini/config/mcp_config.json`:
 
-```bash
-gemini mcp add -s user --transport http \
-  --header "Authorization: Bearer YOUR_KEY" \
-  flick https://mcp.design.koryei.tech
+```json
+{
+  "mcpServers": {
+    "flick": {
+      "serverUrl": "https://mcp.design.koryei.tech",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}
 ```
 
 </Tab>

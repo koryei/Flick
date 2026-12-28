@@ -11,7 +11,7 @@ Each file in `public/logos/` is the owner's own artwork, unchanged. They show wh
 | `apple.svg` | Apple Inc. (trademark) | [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons) | Only as the icon of the app entry named Apple. Apple limits use of its logo; remove it if Apple asks |
 | `claude-code.svg` | Anthropic (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Claude Code setup steps |
 | `codex.svg` | OpenAI (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Codex setup steps |
-| `gemini-cli.svg` | Google (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Gemini CLI setup steps |
+| `antigravity.svg` | Google (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Antigravity setup steps |
 | `grok.svg` | xAI (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Grok Build setup steps |
 
 Anthropic, OpenAI, Google and xAI limit how their logos are used. We show these four only to name each tool, and remove any of them if its owner asks.
