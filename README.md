@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>Design references from world-class apps. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
+  <strong>World-class design for your next app. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
 </p>
 
 <p align="center">

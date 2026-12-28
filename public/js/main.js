@@ -17,7 +17,7 @@ const main = document.getElementById("main");
 const searchBox = document.getElementById("search");
 
 const PAGES = {
-  "/": { title: "Design references from world-class apps", view: recordingsPage, needsCatalog: true },
+  "/": { title: "World-class design for your next app", view: recordingsPage, needsCatalog: true },
   "/apps": { title: "Apps", view: appsPage, needsCatalog: true },
   "/categories": { title: "Categories", view: categoriesPage, needsCatalog: true },
   "/flows": { title: "Flows", view: flowsPage, needsCatalog: true },
