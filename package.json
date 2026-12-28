@@ -1,0 +1,21 @@
+{
+  "name": "cue-index",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free searchable index, REST API, and remote MCP server for UI interaction references from 21ar/open-ui (with credit to Open UI).",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-index.mjs",
+    "check:compliance": "node scripts/check-compliance.mjs",
+    "test": "node --test test/*.test.ts",
+    "dev:local": "node scripts/dev-server.mjs",
+    "typecheck": "tsc --noEmit",
+    "cf:dev": "wrangler dev --local",
+    "cf:d1:local": "wrangler d1 execute cue-index --local --file=db/schema.sql && wrangler d1 execute cue-index --local --file=db/seed.sql",
+    "cf:d1:remote": "wrangler d1 execute cue-index --remote --file=db/schema.sql && wrangler d1 execute cue-index --remote --file=db/seed.sql",
+    "cf:deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cue-index",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // Serve the website directly from Workers Static Assets (free & unlimited).
+  // Only invoke the Worker for API, MCP, and redirect hostnames.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json"]
+  },
+  // Custom domains — do NOT deploy until DNS zones are ready and user approves.
+  "routes": [
+    { "pattern": "design.aarav.wtf", "custom_domain": true },
+    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "design.koryei.tech", "custom_domain": true },
+    { "pattern": "api.design.koryei.tech", "custom_domain": true },
+    { "pattern": "mcp.design.koryei.tech", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://design.aarav.wtf",
+    "API_URL": "https://api.design.aarav.wtf",
+    "MCP_URL": "https://mcp.design.aarav.wtf",
+    "REMOVAL_CONTACT": "removal@aarav.wtf",
+    "SOURCE_REPO": "21ar/open-ui",
+    "SOURCE_WEBSITE": "https://openui.lol/"
+  },
+  // Cloudflare D1 free tier (500 MB/DB, 5M row reads/day, 100k row writes/day).
+  // Replace database_id after running: npx wrangler d1 create cue-index
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cue-index",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  // Workers Rate Limiting bindings (available on Workers Free plan, per-PoP approximate).
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "2001",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "MCP_RATE_LIMITER",
+      "namespace_id": "2002",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ]
+}
