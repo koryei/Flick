@@ -37,6 +37,9 @@ Open the site and filter 2,475 interaction recordings and 503 app overviews. No 
   <img alt="Flick recording detail modal with DESIGN.md notes" src="docs/screenshots/detail-light.png" width="100%">
 </p>
 
+### Download an app kit
+Every app page has a **Download kit** button. Your browser builds a zip from the static catalogue and the files on Open UI's GitHub: `KIT.md` lists the recordings grouped by flow with video and DESIGN.md links, alongside the notes, poster images and a numbered contact sheet. Videos stay on GitHub. If a file fails to load, the kit still saves and `KIT.md` lists what was missing. It needs no account and makes no API request.
+
 ### Sorted by flow, screen, element and motion
 A script tags every entry from a fixed word list (`src/lib/taxonomy-vocab.ts`), so the same input always gets the same tags. The list has 18 user flows, 24 screen types, 32 UI elements, 28 interaction types, and 22 app categories.
 
@@ -86,6 +89,7 @@ Your AI tool gets these:
 - `search_interactions`
 - `get_interaction`
 - `get_design_guide`
+- `get_app_kit`
 - `list_apps`
 - `list_tags`
 - `list_taxonomy`
@@ -106,9 +110,12 @@ curl -H "Authorization: Bearer $FLICK_KEY" \
 
 curl -H "Authorization: Bearer $FLICK_KEY" \
   "https://api.design.koryei.tech/v1/apps?q=bevel"
+
+curl -H "Authorization: Bearer $FLICK_KEY" \
+  "https://api.design.koryei.tech/v1/apps/bevel/kit"
 ```
 
-Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. Searches combine up to 6 distinct filters; when more matches existed than were counted, the response includes `total_capped: true` and `total` is a floor. The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
+Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. Searches combine up to 6 distinct filters; when more matches existed than were counted, the response includes `total_capped: true` and `total` is a floor. `GET /v1/apps/{slug}/kit` returns an app's recordings grouped by flow, with media and guide links, in one request (up to 200 recordings per app). The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
 
 ## How it runs, and why it fits the free tier
 
@@ -127,7 +134,7 @@ Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
 | D1 SQLite database size | 9.59 MB | 500 MB |
 | D1 row writes on full reseed | ~89,945 | 100,000 / day |
 | Worker bundle (raw / gzip) | 111.10 KiB / 29.04 KiB | 3 MiB compressed |
-| Static `public/` directory | 29 files, 4.01 MB raw | Unlimited static requests |
+| Static `public/` directory | 34 files, 4.24 MB raw | Unlimited static requests |
 | `public/data/index.json` (raw / gzip) | 2,510.1 KB / 648.0 KB | 25 MiB per file |
 | `public/data/taxonomy.json` (raw / gzip) | 1,052.9 KB / 114.3 KB | 25 MiB per file |
 | `public/data/facets.json` (raw / gzip) | 135.4 KB / 21.3 KB | 25 MiB per file |
