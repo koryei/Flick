@@ -39,6 +39,11 @@ const MCP_TOOLS = [
           items: { type: "string" },
           description: "List of interaction tags that must all match.",
         },
+        app_category: { type: "string", description: "Canonical app category slug (see list_taxonomy)." },
+        user_flow: { type: "string", description: "User flow slug, for example onboarding." },
+        screen_type: { type: "string", description: "Screen type slug, for example paywall-checkout." },
+        ui_elements: { type: "array", items: { type: "string" }, description: "UI element slugs that must all be present." },
+        interaction_types: { type: "array", items: { type: "string" }, description: "Interaction slugs that must all be present." },
         has_video: { type: "boolean", description: "Set true to include only entries with video recordings." },
         sort: { type: "string", enum: ["newest", "title", "app", "duration"] },
         limit: { type: "integer", minimum: 1, maximum: 50, default: 12 },
@@ -102,6 +107,12 @@ const MCP_TOOLS = [
     },
   },
   {
+    name: "list_taxonomy",
+    description:
+      "List the values accepted by the app_category, user_flow, screen_type, ui_elements and interaction_types filters, with counts. Labels are machine-assigned and can be wrong. Source: Open UI (https://openui.lol/, https://github.com/21ar/open-ui).",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "list_categories",
     description:
       "List app categories and entry kinds with counts. Source: Open UI (https://openui.lol/, https://github.com/21ar/open-ui).",
@@ -132,6 +143,10 @@ function negotiateProtocol(requested?: unknown): string {
   return SUPPORTED_PROTOCOLS[0];
 }
 
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
 async function runTool(
   name: string,
   args: Record<string, unknown>,
@@ -139,15 +154,18 @@ async function runTool(
 ): Promise<ReturnType<typeof toolResponse>> {
   switch (name) {
     case "search_interactions": {
-      const tags = Array.isArray(args.tags)
-        ? args.tags.filter((t): t is string => typeof t === "string")
-        : [];
+      const tags = stringList(args.tags);
       const result = await deps.library.searchEntries({
         q: typeof args.query === "string" ? args.query : undefined,
         app: typeof args.app === "string" ? args.app : undefined,
         kind: typeof args.kind === "string" ? args.kind : undefined,
         category: typeof args.category === "string" ? args.category : undefined,
         tag: tags,
+        app_category: typeof args.app_category === "string" ? args.app_category : undefined,
+        user_flow: typeof args.user_flow === "string" ? args.user_flow : undefined,
+        screen_type: typeof args.screen_type === "string" ? args.screen_type : undefined,
+        ui_element: stringList(args.ui_elements),
+        interaction_type: stringList(args.interaction_types),
         has_video: typeof args.has_video === "boolean" ? args.has_video : undefined,
         sort: typeof args.sort === "string" ? args.sort : undefined,
         limit: typeof args.limit === "number" ? Math.min(args.limit, 50) : 12,
@@ -208,6 +226,10 @@ async function runTool(
         limit: typeof args.limit === "number" ? Math.min(args.limit, 250) : 80,
       });
       return toolResponse(result, deps.config);
+    }
+
+    case "list_taxonomy": {
+      return toolResponse(await deps.library.listTaxonomy(), deps.config);
     }
 
     case "list_categories": {

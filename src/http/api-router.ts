@@ -71,6 +71,7 @@ export async function handleApiRequest(request: Request, deps: ApiDeps): Promise
           "/v1/apps/:slug",
           "/v1/tags",
           "/v1/categories",
+          "/v1/taxonomy",
           "/openapi.json",
         ],
       },
@@ -117,6 +118,11 @@ export async function handleApiRequest(request: Request, deps: ApiDeps): Promise
       tag: url.searchParams.getAll("tag"),
       has_video: url.searchParams.get("has_video"),
       sort: url.searchParams.get("sort"),
+      app_category: url.searchParams.get("app_category"),
+      user_flow: url.searchParams.get("user_flow"),
+      screen_type: url.searchParams.get("screen_type"),
+      ui_element: url.searchParams.getAll("ui_element"),
+      interaction_type: url.searchParams.getAll("interaction_type"),
       limit: url.searchParams.get("limit"),
       offset: url.searchParams.get("offset"),
     });
@@ -196,6 +202,11 @@ export async function handleApiRequest(request: Request, deps: ApiDeps): Promise
       q: url.searchParams.get("q"),
       limit: url.searchParams.get("limit"),
     });
+    return jsonResponse({ ...result }, deps.config, { extraHeaders: rlHeaders });
+  }
+
+  if (path === "/v1/taxonomy") {
+    const result = await deps.library.listTaxonomy();
     return jsonResponse({ ...result }, deps.config, { extraHeaders: rlHeaders });
   }
 

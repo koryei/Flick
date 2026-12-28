@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-index.mjs",
+    "taxonomy": "node scripts/build-taxonomy.mjs",
     "check:compliance": "node scripts/check-compliance.mjs",
     "test": "node --test test/*.test.ts",
     "dev:local": "node scripts/dev-server.mjs",

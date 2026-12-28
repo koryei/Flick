@@ -7,6 +7,7 @@ import type {
   PagedResult,
   StatsSummary,
   TagCount,
+  TaxonomyCount,
 } from "../types.ts";
 
 export interface IndexRepository {
@@ -19,4 +20,5 @@ export interface IndexRepository {
   listTags(params: { q?: string; limit: number }): Promise<{ items: TagCount[]; total: number }>;
   listCategories(): Promise<{ categories: CategoryCount[]; kinds: KindCount[] }>;
   getStats(): Promise<StatsSummary>;
+  listTaxonomyCounts(): Promise<TaxonomyCount[]>;
 }

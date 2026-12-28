@@ -1,14 +1,18 @@
+import { toFacetFilters } from "../lib/entry-filters.ts";
+import { taxonomySlugify } from "../lib/taxonomy-vocab.ts";
 import type {
   AppRecord,
   CategoryCount,
   EntryKind,
   EntryQuery,
   EntryRecord,
+  EntryTaxonomy,
   KindCount,
   PagedResult,
   RawIndexEntry,
   StatsSummary,
   TagCount,
+  TaxonomyCount,
 } from "../types.ts";
 import type { IndexRepository } from "./interface.ts";
 
@@ -21,7 +25,30 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "") || "item";
 }
 
-function normalizeEntry(raw: RawIndexEntry): EntryRecord {
+const UNCLASSIFIED: EntryTaxonomy = {
+  app_category: null,
+  user_flow: null,
+  screen_type: null,
+  ui_elements: [],
+  interaction_types: [],
+};
+
+function facetValues(e: EntryRecord): Record<string, Array<string | null>> {
+  return {
+    kind: [e.kind],
+    app: [e.app_slug],
+    category: [e.category],
+    app_category: [e.app_category],
+    user_flow: [e.user_flow],
+    screen_type: [e.screen_type],
+    tag: e.tags,
+    ui_element: e.ui_elements,
+    interaction_type: e.interaction_types,
+    has_video: [e.has_video ? "1" : "0"],
+  };
+}
+
+function normalizeEntry(raw: RawIndexEntry, taxonomy: EntryTaxonomy = UNCLASSIFIED): EntryRecord {
   const kind = (raw.k === "motion" || raw.k === "appsites" || raw.k === "apps" ? raw.k : "shots") as EntryKind;
   return {
     reference_code: raw.code,
@@ -40,6 +67,11 @@ function normalizeEntry(raw: RawIndexEntry): EntryRecord {
     duration_seconds: raw.s ?? null,
     date_ms: raw.dt ?? null,
     has_video: Boolean(raw.v),
+    app_category: taxonomy.app_category,
+    user_flow: taxonomy.user_flow,
+    screen_type: taxonomy.screen_type,
+    ui_elements: taxonomy.ui_elements,
+    interaction_types: taxonomy.interaction_types,
   };
 }
 
@@ -54,8 +86,8 @@ export class MemoryRepository implements IndexRepository {
   private readonly kinds: KindCount[];
   private readonly stats: StatsSummary;
 
-  constructor(rawEntries: RawIndexEntry[]) {
-    this.entries = rawEntries.map(normalizeEntry);
+  constructor(rawEntries: RawIndexEntry[], taxonomy: Record<string, EntryTaxonomy> = {}) {
+    this.entries = rawEntries.map((raw) => normalizeEntry(raw, taxonomy[raw.code]));
 
     const appMap = new Map<string, { slug: string; name: string; entry_count: number; video_count: number; categories: Set<string>; guide_path: string | null }>();
     const tagMap = new Map<string, number>();
@@ -137,25 +169,12 @@ export class MemoryRepository implements IndexRepository {
       .trim()
       .split(/\s+/)
       .filter(Boolean);
-    const appFilter = query.app ? query.app.toLowerCase().trim() : null;
-    const appSlugFilter = appFilter ? slugify(appFilter) : null;
-    const kindFilter = query.kind ? query.kind.toLowerCase().trim() : null;
-    const catFilter = query.category ? query.category.toLowerCase().trim() : null;
-    const tagFilters = (query.tags || []).map((t) => t.toLowerCase().trim()).filter(Boolean);
+    const filters = toFacetFilters(query);
 
     const matched = this.entries.filter((e) => {
-      if (kindFilter && e.kind !== kindFilter) return false;
-      if (appFilter && e.app.toLowerCase() !== appFilter && e.app_slug !== appSlugFilter) return false;
-      if (catFilter && (!e.category || (e.category.toLowerCase() !== catFilter && slugify(e.category) !== slugify(catFilter)))) {
+      const values = facetValues(e);
+      if (!filters.every(([facet, wanted]) => values[facet].some((v) => v && taxonomySlugify(v) === wanted))) {
         return false;
-      }
-      if (typeof query.has_video === "boolean" && e.has_video !== query.has_video) return false;
-      if (tagFilters.length > 0) {
-        const lowerTags = new Set(e.tags.map((t) => t.toLowerCase()));
-        const slugTags = new Set(e.tags.map((t) => slugify(t)));
-        for (const wanted of tagFilters) {
-          if (!lowerTags.has(wanted) && !slugTags.has(slugify(wanted))) return false;
-        }
       }
       if (terms.length > 0) {
         const hay = this.searchText.get(e.reference_code) || "";
@@ -254,5 +273,21 @@ export class MemoryRepository implements IndexRepository {
 
   async getStats(): Promise<StatsSummary> {
     return this.stats;
+  }
+
+  async listTaxonomyCounts(): Promise<TaxonomyCount[]> {
+    const counts = new Map<string, TaxonomyCount>();
+    for (const entry of this.entries) {
+      const values = facetValues(entry);
+      for (const facet of ["app_category", "user_flow", "screen_type", "ui_element", "interaction_type"]) {
+        for (const value of values[facet]) {
+          if (!value) continue;
+          const row = counts.get(`${facet}:${value}`) ?? { facet, value, count: 0 };
+          row.count += 1;
+          counts.set(`${facet}:${value}`, row);
+        }
+      }
+    }
+    return [...counts.values()];
   }
 }

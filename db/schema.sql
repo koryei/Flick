@@ -2,6 +2,8 @@
 -- Stores ONLY text metadata and GitHub relative paths; NO videos or images.
 
 DROP TABLE IF EXISTS entry_tags;
+DROP TABLE IF EXISTS entry_facets;
+DROP TABLE IF EXISTS facet_counts;
 DROP TABLE IF EXISTS entries_fts;
 DROP TABLE IF EXISTS entries;
 DROP TABLE IF EXISTS apps;
@@ -18,7 +20,6 @@ CREATE TABLE entries (
   kind TEXT NOT NULL,                 -- shots | motion | appsites | apps
   app TEXT NOT NULL,
   app_slug TEXT NOT NULL,
-  source_id TEXT NOT NULL,
   title TEXT NOT NULL,
   category TEXT,
   description TEXT NOT NULL,
@@ -31,14 +32,18 @@ CREATE TABLE entries (
   duration_seconds REAL,
   date_ms INTEGER,
   has_video INTEGER NOT NULL DEFAULT 0,
-  search_text TEXT NOT NULL
+  sort_key INTEGER NOT NULL,          -- negated date_ms, so ascending order is newest first
+  app_category TEXT,
+  user_flow TEXT,
+  screen_type TEXT,
+  ui_elements_json TEXT NOT NULL,
+  interaction_types_json TEXT NOT NULL
 );
 
-CREATE INDEX idx_entries_kind ON entries (kind);
-CREATE INDEX idx_entries_app_slug ON entries (app_slug);
-CREATE INDEX idx_entries_category ON entries (category);
-CREATE INDEX idx_entries_date ON entries (date_ms DESC);
-CREATE INDEX idx_entries_has_video ON entries (has_video);
+-- Indexes for the common orders. The app and duration sorts are rare and scan
+-- instead, which keeps a full reseed under D1's free daily write limit.
+CREATE INDEX idx_entries_newest ON entries (sort_key, reference_code);
+CREATE INDEX idx_entries_title ON entries (title);
 
 CREATE TABLE apps (
   slug TEXT PRIMARY KEY,
@@ -46,6 +51,7 @@ CREATE TABLE apps (
   entry_count INTEGER NOT NULL DEFAULT 0,
   video_count INTEGER NOT NULL DEFAULT 0,
   categories_json TEXT NOT NULL,
+  app_category TEXT,
   guide_path TEXT,
   featured INTEGER NOT NULL DEFAULT 0
 );
@@ -60,12 +66,24 @@ CREATE TABLE tags (
 
 CREATE INDEX idx_tags_count ON tags (entry_count DESC, name ASC);
 
-CREATE TABLE entry_tags (
+-- Every filterable value of every entry. The primary key is both the filter
+-- index (walked newest first) and the "does this entry also match" lookup.
+CREATE TABLE entry_facets (
+  facet TEXT NOT NULL,
+  value TEXT NOT NULL,
+  sort_key INTEGER NOT NULL,
   reference_code TEXT NOT NULL,
-  tag TEXT NOT NULL,
-  PRIMARY KEY (tag, reference_code),
-  FOREIGN KEY (reference_code) REFERENCES entries (reference_code) ON DELETE CASCADE
-);
+  PRIMARY KEY (facet, value, sort_key, reference_code)
+) WITHOUT ROWID;
+
+-- Totals worked out at build time, so the API never has to count rows.
+CREATE TABLE facet_counts (
+  facet TEXT NOT NULL,
+  value TEXT NOT NULL,
+  label TEXT NOT NULL,
+  entry_count INTEGER NOT NULL,
+  PRIMARY KEY (facet, value)
+) WITHOUT ROWID;
 
 CREATE VIRTUAL TABLE entries_fts USING fts5(
   reference_code UNINDEXED,

@@ -35,6 +35,11 @@ export interface EntryRecord {
   duration_seconds: number | null;
   date_ms: number | null;
   has_video: boolean;
+  app_category: string | null;
+  user_flow: string | null;
+  screen_type: string | null;
+  ui_elements: string[];
+  interaction_types: string[];
 }
 
 export interface PublicEntry extends EntryRecord {
@@ -92,6 +97,11 @@ export interface EntryQuery {
   category?: string;
   tags?: string[];
   has_video?: boolean;
+  app_category?: string;
+  user_flow?: string;
+  screen_type?: string;
+  ui_elements?: string[];
+  interaction_types?: string[];
   sort?: SortOrder;
   limit: number;
   offset: number;
@@ -102,6 +112,19 @@ export interface PagedResult<T> {
   total: number;
   limit: number;
   offset: number;
+  /** True when more entries match than were counted; total is then a floor. */
+  total_capped?: boolean;
+}
+
+export type EntryTaxonomy = Pick<
+  EntryRecord,
+  "app_category" | "user_flow" | "screen_type" | "ui_elements" | "interaction_types"
+>;
+
+export interface TaxonomyCount {
+  facet: string;
+  value: string;
+  count: number;
 }
 
 export interface CreditInfo {

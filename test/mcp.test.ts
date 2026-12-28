@@ -41,7 +41,7 @@ describe("Remote MCP server", () => {
     assert.deepEqual((await pingRes.json()).result, {});
   });
 
-  it("lists all 6 tools with Open UI credit in every tool description", async () => {
+  it("lists all 7 tools with Open UI credit in every tool description", async () => {
     const ctx = createTestContext();
     const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
 
@@ -54,6 +54,7 @@ describe("Remote MCP server", () => {
       "get_design_guide",
       "list_apps",
       "list_tags",
+      "list_taxonomy",
       "list_categories",
     ]);
     for (const tool of body.result.tools) {
