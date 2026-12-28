@@ -7,6 +7,13 @@
   "page": "https://855-how-to-quit.org/"
  },
  {
+  "slug": "agentic-ui",
+  "name": "Agentic UI",
+  "kind": "website",
+  "source": "https://agenticui.dev/assets/favicon-iscyhwWN.svg",
+  "page": "https://agenticui.dev/"
+ },
+ {
   "slug": "agentmail",
   "name": "AgentMail",
   "kind": "website",
@@ -77,6 +84,20 @@
   "page": "https://antimetal.com/"
  },
  {
+  "slug": "apex",
+  "name": "Apex",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Apex/motion/164-apex-by-gold-front/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/apex-4c459601/DESIGN.md"
+ },
+ {
+  "slug": "aptos",
+  "name": "Aptos",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20261007092338im_/https://aptosnetwork.com/icon-512x512.png",
+  "page": "https://aptosnetwork.com/"
+ },
+ {
   "slug": "arrive",
   "name": "Arrive",
   "kind": "website",
@@ -89,6 +110,13 @@
   "kind": "website",
   "source": "https://atlascard.com/favicon.svg",
   "page": "https://atlascard.com/"
+ },
+ {
+  "slug": "autopilot",
+  "name": "Autopilot",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Autopilot/motion/152-the-art-of-playing-a-supporting-role-by-microsoft-design/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/autopilot-5d473492/DESIGN.md"
  },
  {
   "slug": "avara",
@@ -119,6 +147,13 @@
   "page": "https://www.drinkbanam.com/"
  },
  {
+  "slug": "barq",
+  "name": "Barq",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/33/e2/29/33e22908-4f8e-87a3-82d4-e39c237b602b/AppIconProd-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/sa/app/barq/id6463204586"
+ },
+ {
   "slug": "bellevue-noel",
   "name": "Bellevue Noël",
   "kind": "website",
@@ -131,6 +166,13 @@
   "kind": "website",
   "source": "https://benifex.com/wp-content/uploads/2026/05/cropped-Benifex_Symbol_AlphaBkg_RGB-180x180.png",
   "page": "https://benifex.com/"
+ },
+ {
+  "slug": "bite-back",
+  "name": "Bite Back",
+  "kind": "website",
+  "source": "https://www.biteback2030.com/",
+  "page": "https://www.biteback2030.com/"
  },
  {
   "slug": "bixi",
@@ -147,6 +189,13 @@
   "page": "https://apps.apple.com/us/app/blank-street/id1525240321"
  },
  {
+  "slug": "bluejay",
+  "name": "Bluejay",
+  "kind": "website",
+  "source": "https://getbluejay.ai/_assets/framerusercontent.com/images/TCDCaRFJFIz9opibdRtiU7cq9k.jpg",
+  "page": "https://getbluejay.ai/"
+ },
+ {
   "slug": "bmg",
   "name": "BMG",
   "kind": "website",
@@ -159,6 +208,13 @@
   "kind": "website",
   "source": "https://bhu.tsoftstatic.com/Data/EditorFiles/Tema/svg/bhu-logo.svg",
   "page": "https://www.bhu.com.tr/"
+ },
+ {
+  "slug": "brandmelder",
+  "name": "Brandmelder",
+  "kind": "website",
+  "source": "https://brandmelder.org/wp-content/uploads/2026/03/cropped-Brandmelder_Profile_Picture_V2_Orange_Black-192x192.jpg",
+  "page": "https://brandmelder.org/"
  },
  {
   "slug": "bread",
@@ -259,6 +315,13 @@
   "page": "https://cobfoods.com/"
  },
  {
+  "slug": "coda",
+  "name": "Coda",
+  "kind": "website",
+  "source": "https://www.coda.co/wp-content/themes/coda2/assets/favicon-out/favicon.svg",
+  "page": "https://www.coda.co/"
+ },
+ {
   "slug": "cofounder",
   "name": "Cofounder",
   "kind": "website",
@@ -350,6 +413,13 @@
   "page": "https://www.diem.com/en-us/"
  },
  {
+  "slug": "digs",
+  "name": "Digs",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/682f210e4cd7945d474101c2/6834771daa85a0ad99913fcd_Webclip.jpg",
+  "page": "https://www.digsdogcare.com/"
+ },
+ {
   "slug": "dough-eyes",
   "name": "Dough Eyes",
   "kind": "recording-frame",
@@ -376,6 +446,13 @@
   "kind": "website",
   "source": "https://assets.dub.co/favicons/apple-touch-icon.png",
   "page": "https://dub.co/"
+ },
+ {
+  "slug": "duffle",
+  "name": "Duffle",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20231206233451im_/https://uploads-ssl.webflow.com/63202173e8b8a48ca52e4195/63202173e8b8a468932e41b3_Webclip.png",
+  "page": "https://www.duffleapp.com/"
  },
  {
   "slug": "eclipse-space",
@@ -483,11 +560,25 @@
   "page": "https://www.framer.com/"
  },
  {
+  "slug": "freegame",
+  "name": "FreeGame",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/674b620145841811bb5c9e73/674b62550e97f5a779b5f954_Webclip.png",
+  "page": "https://www.freegamemgmt.com/"
+ },
+ {
   "slug": "fulham-fc",
   "name": "Fulham FC",
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/80/b8/bf/80b8bfe5-a875-26ae-bcf7-fcf6d4b7c26b/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/official-fulham-fc-app/id1479884451?uo=4"
+ },
+ {
+  "slug": "fundable",
+  "name": "Fundable",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20260107144727im_/https://framerusercontent.com/images/k2j5ZGAylf1x5o4ivwBXf6yWGto.jpg",
+  "page": "https://www.fundable.design/"
  },
  {
   "slug": "gaidelis",
@@ -509,6 +600,13 @@
   "kind": "website",
   "source": "https://www.globe-trotter.com/cdn/shop/files/Logo_SVG.svg?v=1773208394&width=250",
   "page": "https://www.globe-trotter.com/"
+ },
+ {
+  "slug": "gob",
+  "name": "GOB",
+  "kind": "website",
+  "source": "https://gob.earth/cdn/shop/files/gob_favicon.png?v=1791676563",
+  "page": "https://gob.earth/"
  },
  {
   "slug": "google-i-o",
@@ -539,6 +637,13 @@
   "page": "https://www.gridscout.io/"
  },
  {
+  "slug": "growhappy",
+  "name": "GrowHappy",
+  "kind": "website",
+  "source": "https://letsgrowhappy.com/cdn/shop/files/GrowHappy-Logo-Horizontal-registered-large_RGB_HerloomTomato.png?v=1745366633&width=900",
+  "page": "https://letsgrowhappy.com/"
+ },
+ {
   "slug": "gusto",
   "name": "Gusto",
   "kind": "app-store",
@@ -565,6 +670,20 @@
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/de/80/06/de8006f0-b440-5221-8ab3-a3d75e992c3f/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/hily-dating-app-meet-date/id1250946975?uo=4"
+ },
+ {
+  "slug": "ignitr",
+  "name": "Ignitr",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Ignitr/motion/181-ignitr-by-bandit-branding-design-project/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/ignitr-9ee159be/DESIGN.md"
+ },
+ {
+  "slug": "immersy",
+  "name": "Immersy",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Immersy/motion/131-immersy-by-revelatio/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/immersy-90ce5435/DESIGN.md"
  },
  {
   "slug": "inbox-monster",
@@ -602,6 +721,13 @@
   "page": "https://www.ivo.ai/"
  },
  {
+  "slug": "jace",
+  "name": "Jace",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Jace/appsites/070-jace-thumbnail-hero-transition/video.mp4",
+  "page": "https://ja.mt/"
+ },
+ {
   "slug": "jesko-jets",
   "name": "Jesko Jets",
   "kind": "website",
@@ -623,6 +749,13 @@
   "page": "https://kesterblack.com.au/"
  },
  {
+  "slug": "kinetik",
+  "name": "Kinetik",
+  "kind": "website",
+  "source": "https://kinetik.care/wp-content/themes/bb-theme/build/static/favicon/web-app-manifest-512x512.png",
+  "page": "https://kinetik.care/"
+ },
+ {
   "slug": "konum",
   "name": "Konum",
   "kind": "recording-frame",
@@ -635,6 +768,13 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/L%E2%80%99Artista/motion/122-l-artista-by-hochburg/image-2.png",
   "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/l-artista-5a2507cf/DESIGN.md"
+ },
+ {
+  "slug": "la-balise",
+  "name": "La Balise",
+  "kind": "website",
+  "source": "https://labalise.fr/wp-content/uploads/2024/10/Logo-La-Balise-saint-hilaire-de-riez-3.png",
+  "page": "https://labalise.fr/"
  },
  {
   "slug": "lando-norris",
@@ -691,6 +831,13 @@
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/20/f2/8b/20f28be4-163c-8667-71a0-2d53949936fc/PassengerRelease-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/lyft/id529379082?uo=4"
+ },
+ {
+  "slug": "machinex",
+  "name": "MachineX",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/68014f3e4bb555f1669b530c/68014f3e4bb555f1669b537a_webclip.png",
+  "page": "https://www.machinex.xyz/"
  },
  {
   "slug": "magnific",
@@ -812,11 +959,25 @@
   "page": "https://www.northernpasta.co.uk/"
  },
  {
+  "slug": "nothing-to-watch",
+  "name": "Nothing to Watch",
+  "kind": "website",
+  "source": "https://nothing-to-watch.port80.ch/favicon.svg",
+  "page": "https://nothing-to-watch.port80.ch/"
+ },
+ {
   "slug": "nubank",
   "name": "Nubank",
   "kind": "website",
   "source": "https://www.datocms-assets.com/120597/1741817368-favicon.ico?auto=format&h=192&w=192",
   "page": "https://nubank.com.br/"
+ },
+ {
+  "slug": "nurture",
+  "name": "Nurture",
+  "kind": "website",
+  "source": "https://nurture.bio/favicon-512.png",
+  "page": "https://nurture.bio/"
  },
  {
   "slug": "ojala",
@@ -845,6 +1006,20 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Omnui/motion/108-omnui-by-velvele/image-0.png",
   "page": "https://omnui.com/"
+ },
+ {
+  "slug": "one-daydream",
+  "name": "One Daydream",
+  "kind": "website",
+  "source": "https://onedaydream.com.au/wp-content/uploads/2024/05/Fav-Icon-World.svg",
+  "page": "https://onedaydream.com.au/"
+ },
+ {
+  "slug": "onest",
+  "name": "Onest",
+  "kind": "website",
+  "source": "https://thisisonest.com/cdn/shop/files/Favicon-AUG-PRIEN-Gruppe.png?v=1769687090",
+  "page": "https://thisisonest.com/"
  },
  {
   "slug": "openai",
@@ -945,6 +1120,13 @@
   "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/raycash-34b5aa5e/DESIGN.md"
  },
  {
+  "slug": "reactor",
+  "name": "Reactor",
+  "kind": "website",
+  "source": "https://www.reactor.inc/icon.png?icon.137uw490aw5-5.png",
+  "page": "https://www.reactor.inc/"
+ },
+ {
   "slug": "real-food",
   "name": "Real Food",
   "kind": "website",
@@ -964,6 +1146,13 @@
   "kind": "website",
   "source": "https://replit.com/public/icons/favicon-prompt-192-rebrand.png",
   "page": "https://replit.com/"
+ },
+ {
+  "slug": "reset",
+  "name": "Reset",
+  "kind": "website",
+  "source": "https://www.reset.com/icon.png?6349843d8df588d3",
+  "page": "https://www.reset.com/"
  },
  {
   "slug": "ribbit",
@@ -1006,6 +1195,13 @@
   "kind": "website",
   "source": "https://runnit.io/assets/vendor/runnitusercontent.com/images/26k1ToeiyaP8kJchlOzd3nMQ.png",
   "page": "https://runnit.io/"
+ },
+ {
+  "slug": "ryuki-place",
+  "name": "Ryuki Place",
+  "kind": "website",
+  "source": "https://ryuki.place/images/ryu.jpg",
+  "page": "https://ryuki.place/"
  },
  {
   "slug": "sage-space",
@@ -1064,11 +1260,25 @@
   "page": "https://www.shopify.com/"
  },
  {
+  "slug": "shuffle",
+  "name": "Shuffle",
+  "kind": "website",
+  "source": "https://framerusercontent.com/images/un1LL7ebfnOqkgPUpMN8XyLiyn4.png",
+  "page": "https://getshuffle.co.uk/"
+ },
+ {
   "slug": "signor-fox",
   "name": "Signor Fox",
   "kind": "website",
   "source": "https://images.squarespace-cdn.com/content/v1/686b3a3c3fcac277e516c2f9/ed46ea5a-4017-4178-958c-1a13c7b52e32/Full+Logo+-+RGB+-+Bosco.png?format=1500w",
   "page": "https://www.signorfox.com.au/"
+ },
+ {
+  "slug": "silo",
+  "name": "Silo",
+  "kind": "website",
+  "source": "https://static.wixstatic.com/media/051d60_4bc52337c388437eb147d68b71e5433f%7Emv2.png/v1/fill/w_192%2Ch_192%2Clg_1%2Cusm_0.66_1.00_0.01/051d60_4bc52337c388437eb147d68b71e5433f%7Emv2.png",
+  "page": "https://www.usesilo.com/"
  },
  {
   "slug": "skiper-ui",
@@ -1083,6 +1293,20 @@
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/69a087b704bd54891a523a0f/69b4979474d803500cff8206_webclip%20(1).png",
   "page": "https://sky.money/"
+ },
+ {
+  "slug": "skyline",
+  "name": "Skyline",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Skyline/motion/024-skyline-by-mude/video.mp4",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/skyline-cc533875/DESIGN.md"
+ },
+ {
+  "slug": "smithy",
+  "name": "Smithy",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20260905182309im_/https://smithy.security/favicon.png",
+  "page": "https://smithy.security/"
  },
  {
   "slug": "som",
@@ -1148,6 +1372,13 @@
   "page": "https://www.sunday.ai/"
  },
  {
+  "slug": "sunflower",
+  "name": "Sunflower",
+  "kind": "website",
+  "source": "https://sunflower.me/icon.png?icon.39n7dgn3axd0s.png",
+  "page": "https://sunflower.me/"
+ },
+ {
   "slug": "super-random-studio",
   "name": "Super Random Studio",
   "kind": "website",
@@ -1162,6 +1393,13 @@
   "page": "https://superhuman.com/"
  },
  {
+  "slug": "superlocal",
+  "name": "Superlocal",
+  "kind": "website",
+  "source": "https://www.superlocaldesign.com/icon-512.png",
+  "page": "https://www.superlocaldesign.com/"
+ },
+ {
   "slug": "system",
   "name": "System",
   "kind": "website",
@@ -1174,6 +1412,13 @@
   "kind": "website",
   "source": "https://cdn.hstatic.net/themes/200001131105/1001525362/14/favicon.png?v=761",
   "page": "https://www.tabbbb.com/"
+ },
+ {
+  "slug": "talq",
+  "name": "Talq",
+  "kind": "website",
+  "source": "https://talq.ca/wp-content/uploads/favicon.png",
+  "page": "https://talq.ca/"
  },
  {
   "slug": "taste-labs",
@@ -1260,6 +1505,13 @@
   "page": "https://apps.apple.com/us/app/tony-robbins/id6740523783"
  },
  {
+  "slug": "tula-louise",
+  "name": "Tula Louise",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Tula%20Louise/motion/168-tula-louise-by-twice-shy/video.mp4",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/tula-louise-c9ad311f/DESIGN.md"
+ },
+ {
   "slug": "twelvelabs",
   "name": "TwelveLabs",
   "kind": "website",
@@ -1286,6 +1538,13 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Two%20Blocks/motion/086-two-blocks-by-thinking-room-inc/image-1.png",
   "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/two-blocks-55275793/DESIGN.md"
+ },
+ {
+  "slug": "ubisoft-anno",
+  "name": "Ubisoft Anno",
+  "kind": "website",
+  "source": "https://www.anno-union.com/favicon.ico",
+  "page": "https://www.anno-union.com/"
  },
  {
   "slug": "ui-sh",
@@ -1330,6 +1589,13 @@
   "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/uturn-a99b32d2/DESIGN.md"
  },
  {
+  "slug": "veda",
+  "name": "Veda",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/68271570945b21be587338d0/6ab3f14f375a3c99ca2bb9be_veda_favicon.png",
+  "page": "https://veda.tech/"
+ },
+ {
   "slug": "vercel",
   "name": "Vercel",
   "kind": "website",
@@ -1342,6 +1608,13 @@
   "kind": "website",
   "source": "https://verston.ee/wp-content/uploads/2024/10/verston_logo_icon.svg",
   "page": "https://verston.ee/"
+ },
+ {
+  "slug": "visit-highlands",
+  "name": "Visit Highlands",
+  "kind": "website",
+  "source": "https://www.highlandschamber.org/includes/public/assets/shared/logos/logo.svg",
+  "page": "https://www.highlandschamber.org/"
  },
  {
   "slug": "visitors",
@@ -1363,6 +1636,13 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/WebHaptics/appsites/066-webhaptics-emoji-burst-interaction/image-1.png",
   "page": "https://haptics.lochie.me/"
+ },
+ {
+  "slug": "weekend",
+  "name": "Weekend",
+  "kind": "website",
+  "source": "https://weekendbudget.com/_ploy_static/favicon-8bbef6ffbe0c9f9a95d5183b708cc077984be001bf46d84902bef492426afff5.png",
+  "page": "https://weekendbudget.com/"
  },
  {
   "slug": "west",
