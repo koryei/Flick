@@ -166,6 +166,8 @@ function buildApps(rawEntries, recordings, facetApps, icons) {
     if (raw.k === "appsites" && app.type !== "shots") app.type = "appsites";
   }
   for (const recording of recordings) apps.get(recording.appSlug).recordings.push(recording);
+  // No app is ever shown as a letter. Without a logo, it wears a still from its own newest video.
+  for (const app of apps.values()) app.icon ??= app.recordings[0]?.poster ?? "/favicon.svg";
   for (const { slug, guide_path: guide } of facetApps) if (guide && apps.has(slug)) apps.get(slug).guide = guide;
   return apps;
 }

@@ -96,3 +96,7 @@ test("titles drop the app name only when something useful is left", () => {
   assert.equal(shortTitle("Cobot Toast Expand", "Cobot"), "Toast Expand");
   assert.equal(shortTitle("QSAM by M-N Associates", "QSAM"), "QSAM by M-N Associates");
 });
+
+test("every app has a picture for its icon, so none is shown as a letter", () => {
+  assert.deepEqual([...catalog.apps.values()].filter((app: any) => !app.icon).map((app: any) => app.slug), []);
+});

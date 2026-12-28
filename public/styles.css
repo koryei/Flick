@@ -155,10 +155,6 @@ a:hover > .tile { background: var(--tile-hover); }
 .app-icon.is-huge { width: 72px; height: 72px; }
 .app-icon.is-giant { width: 104px; height: 104px; }
 .app-icon.is-small { width: 22px; height: 22px; }
-.is-small .app-letter { font-size: 12px; }
-.app-letter { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 600; font-size: 16px; color: var(--on-tile); }
-.is-large .app-letter { font-size: 22px; }
-.is-huge .app-letter, .is-giant .app-letter { font-size: 30px; }
 
 .shelf, .icon-shelf { display: grid; grid-auto-flow: column; justify-content: start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); scroll-padding-inline: var(--gutter); }
 .shelf > *, .icon-shelf > * { scroll-snap-align: start; }

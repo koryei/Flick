@@ -21,7 +21,7 @@ Their setup steps use a plain terminal or window icon instead. To add a tool log
 
 ## App logos in `public/logos/apps/`
 
-Some apps in the library have no icon in the source, so Flick used to show the first letter of their name. These files add an official logo for 108 of them. Each app with a logo is listed by its slug (the name used in its web address) in `public/logos/apps/manifest.json`, along with:
+Some apps in the library have no icon in the source. No app is shown as a letter: without a logo, it wears a still from its own newest video, loaded from Open UI like every other picture. These files add an official logo for 108 of them. Each app with a logo is listed by its slug (the name used in its web address) in `public/logos/apps/manifest.json`, along with:
 
 - `name`: the app or company name, as shown on Flick.
 - `kind`: `website` when the logo is the company's own website icon, or `app-store` when it is the icon on the App Store page of an app whose developer is the same company.
