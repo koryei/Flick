@@ -1,4 +1,5 @@
 /** Shapes and packs an app kit. Pure JS: no DOM, so tests can import it. */
+import { seconds } from "./duration.js";
 import { blobUrl, mediaPath, portableGuide, rawUrl, treeUrl } from "./github.js";
 import { textBytes } from "./zip.js";
 
@@ -31,11 +32,6 @@ export function kitEntries(numberedGroups) {
 }
 
 const cleanLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
-
-const secondsLabel = (seconds) => {
-  if (seconds == null) return "";
-  return seconds < 60 ? `${seconds.toFixed(1)}s` : `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
-};
 
 export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = false, contactSheetIncluded = false, failures = [] }) {
   const source = sourceOf(meta);
@@ -80,7 +76,7 @@ export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = fa
     for (const { number, recording } of group.recordings) {
       lines.push(`### ${number}. ${cleanLine(recording.title)}`, "");
       const facts = [];
-      const duration = secondsLabel(recording.seconds);
+      const duration = seconds(recording.seconds);
       if (duration) facts.push(duration);
       facts.push(`reference \`${recording.code}\``);
       lines.push(facts.join(" · "), "");
