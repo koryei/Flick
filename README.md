@@ -95,6 +95,8 @@ Your AI tool gets these:
 - `list_taxonomy`
 - `list_categories`
 
+MCP batches may call `get_app_kit` once; extra calls return a normal tool error. A kit comes back once as compact JSON text.
+
 ### Query the REST API
 Base URL: `https://api.design.koryei.tech` (`https://design.koryei.tech/api/v1/*` works too). Send your key as `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
 
@@ -115,7 +117,7 @@ curl -H "Authorization: Bearer $FLICK_KEY" \
   "https://api.design.koryei.tech/v1/apps/bevel/kit"
 ```
 
-Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. Searches combine up to 6 distinct filters; when more matches existed than were counted, the response includes `total_capped: true` and `total` is a floor. `GET /v1/apps/{slug}/kit` returns an app's recordings grouped by flow, with media and guide links, in one request (up to 200 recordings per app). The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
+Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. Searches combine up to 6 distinct filters; when more matches existed than were counted, the response includes `total_capped: true` and `total` is a floor. Page `offset` values are capped at 3,000. `GET /v1/apps/{slug}/kit` returns an app's recordings grouped by flow, with media and guide links, in one request (up to 200 recordings per app). The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
 
 ## How it runs, and why it fits the free tier
 

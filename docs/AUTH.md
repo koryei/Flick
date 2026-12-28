@@ -23,8 +23,9 @@ account is one user across domains, with one shared quota.
 
 Every request with a valid key counts, including ones that end in an error. MCP
 set-up messages (`initialize`, `tools/list`) count too, and each message in a
-batch counts separately. Going over returns HTTP 429 with `Retry-After` and
-`X-Quota-Reset`. A refused request is not counted.
+batch counts separately. An MCP batch may include at most one `get_app_kit` call;
+extra calls return a tool error and still count. Going over returns HTTP 429 with
+`Retry-After` and `X-Quota-Reset`. A refused request is not counted.
 
 ## One-time setup (owner)
 
@@ -110,10 +111,15 @@ Search reads are bounded. Measured with Wrangler's local D1 loaded from
 
 - An unfiltered newest page (`/v1/entries`, 24 entries) reads about 28 rows
   (100 entries: about 104).
-- A single-filter newest page reads about 52 rows for 24 entries.
+- A single-filter newest page reads about 76 rows for 24 entries.
 - A text-only search (`q=a`, limit 100) reads about 1,700 rows.
 - The heaviest search tested (text plus 6 filters, limit 100) reads about 3,200
   rows, including the request counter and page fetch.
+- A deep one-filter page (`has_video=true&limit=100&offset=2400`) reads about
+  2,600 rows, down from 4,952 before paging loaded only the requested ids.
+  Offsets are capped at 3,000, enough to page the whole 2,978-entry index at
+  the default page size.
+- An app kit for the largest app (Duolingo, 159 recordings) reads about 490 rows.
 
 The 5,000,000 row read daily cap therefore covers roughly **1,500 of the
 heaviest searches a day**; for ordinary browsing and unfiltered pages the request
