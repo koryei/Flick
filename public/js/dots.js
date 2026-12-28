@@ -142,18 +142,64 @@ export function halftone() {
 
 /* ---- The footer name ---- */
 
+/** The i has no dot here, because the dot is drawn separately and flies off. */
+const NAME = "fl\u0131ck";
+
 export function dotName() {
   const canvas = el("canvas.dot-name", { role: "img", "aria-label": "Flick" });
   let shape = null;
+  let t = calm.matches ? 1 : 0;
   const draw = () => {
     const columns = canvas.clientWidth < 700 ? 84 : 150;
     if (shape?.columns !== columns) shape = traceName(columns);
-    paint(canvas, columns, shape.rows, (x, y) => (shape.drop(x, y) ? ["pink"] : shape.letter(x, y) ? ["cue"] : null));
+    paint(canvas, columns, shape.rows, (x, y) => (shape.drop(x, y, t) ? ["pink"] : shape.letter(x, y) ? ["cue"] : null));
   };
+  // The dot of the i is flicked away as the name scrolls into view, and again when pointed at.
+  let frame;
+  const flick = () => {
+    if (calm.matches) return;
+    cancelAnimationFrame(frame);
+    const began = performance.now();
+    const tick = () => {
+      const progress = clamp((performance.now() - began - 200) / 700);
+      t = easeOut(progress);
+      draw();
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  let wasSeen = false;
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    if (isIntersecting && !wasSeen) flick();
+    wasSeen = isIntersecting;
+  }, { threshold: 0.45 }).observe(canvas);
+  canvas.addEventListener("pointerenter", flick);
   document.fonts.load('300 100px "Newsreader"').then(draw, draw);
   return keepDrawn(canvas, draw);
 }
 
+/**
+ * Lays out the letters one by one. Written as a single word, the font joins "fl"
+ * into one shape with the f's hook touching the l, so the l is moved
+ * until it sits as far from the f as the i sits from the l.
+ */
+function placeLetters(pen) {
+  const letters = [...NAME];
+  const size = letters.map((letter) => pen.measureText(letter));
+  const gap = (i, x) => x[i + 1] - size[i + 1].actualBoundingBoxLeft - (x[i] + size[i].actualBoundingBoxRight);
+  const x = [0];
+  for (let i = 1; i < letters.length; i += 1) x.push(x[i - 1] + size[i - 1].width);
+  const push = gap(1, x) - gap(0, x);
+  for (let i = 1; i < letters.length; i += 1) x[i] += push;
+  const left = -size[0].actualBoundingBoxLeft;
+  const last = letters.length - 1;
+  return {
+    letters: letters.map((letter, i) => ({ letter, x: x[i] - left, width: size[i].width })),
+    width: x[last] + size[last].actualBoundingBoxRight - left,
+    ascent: Math.max(...size.map((s) => s.actualBoundingBoxAscent)),
+    descent: Math.max(...size.map((s) => s.actualBoundingBoxDescent)),
+  };
+}
 /** Writes the word at grid size, then reads back which dots the letters cover. */
 function traceName(columns) {
   const fine = 4;
@@ -162,28 +208,29 @@ function traceName(columns) {
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-display");
   const setSize = (size) => { pen.font = `400 ${size}px ${family}`; };
   setSize(100);
-  const word = "fl\u0131ck";
-  const box100 = pen.measureText(word);
-  const size = (100 * columns * fine * 0.985) / (box100.actualBoundingBoxRight + box100.actualBoundingBoxLeft);
-  setSize(size);
-  const measured = pen.measureText(word);
-  const top = Math.ceil(measured.actualBoundingBoxAscent) + fine * 2;
-  const rows = Math.ceil((top + measured.actualBoundingBoxDescent) / fine) + 1;
-  pen.fillText(word, measured.actualBoundingBoxLeft, top);
+  setSize((100 * columns * fine * 0.985) / placeLetters(pen).width);
+  const word = placeLetters(pen);
+  const top = Math.ceil(word.ascent) + fine * 2;
+  const rows = Math.ceil((top + word.descent) / fine) + 1;
+  for (const { letter, x } of word.letters) pen.fillText(letter, x, top);
   const { data, width } = pen.getImageData(0, 0, sheet.width, rows * fine);
   const letter = (x, y) => {
     let covered = 0;
     for (let v = 0; v < fine; v += 1) for (let u = 0; u < fine; u += 1) covered += data[((y * fine + v) * width + x * fine + u) * 4 + 3] > 120;
     return covered >= (fine * fine) * 0.42;
   };
-  // The dot of the i, already flicked: a drop flying up and to the right.
-  const before = pen.measureText("fl").width / fine, stem = pen.measureText("\u0131").width / fine;
+  // The dot of the i starts as a round dot above its stem and ends as a drop flying up and to the right.
+  const i = word.letters[2];
+  const before = i.x / fine, stem = i.width / fine;
   const height = top / fine, r = columns * 0.024;
-  const tail = [before + stem * 0.52, height * 0.29], head = [before + stem * 1.25, height * 0.13];
-  const drop = (x, y) => {
-    const dx = head[0] - tail[0], dy = head[1] - tail[1];
-    const along = clamp(((x - tail[0]) * dx + (y - tail[1]) * dy) / (dx * dx + dy * dy));
-    return Math.hypot(x - tail[0] - dx * along, y - tail[1] - dy * along) < r * (0.35 + 0.65 * along);
+  const rest = [before + stem * 0.5, height * 0.25];
+  const tail = [before + stem * 0.52, height * 0.29], end = [before + stem * 1.25, height * 0.13];
+  const drop = (x, y, t) => {
+    const head = [rest[0] + (end[0] - rest[0]) * t, rest[1] + (end[1] - rest[1]) * t];
+    const foot = [rest[0] + (tail[0] - rest[0]) * t, rest[1] + (tail[1] - rest[1]) * t];
+    const dx = head[0] - foot[0], dy = head[1] - foot[1];
+    const along = clamp(((x - foot[0]) * dx + (y - foot[1]) * dy) / (dx * dx + dy * dy || 1));
+    return Math.hypot(x - foot[0] - dx * along, y - foot[1] - dy * along) < r * (1 - 0.65 * t * (1 - along));
   };
   return { columns, rows, letter, drop };
 }
