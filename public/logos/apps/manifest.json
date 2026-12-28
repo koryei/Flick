@@ -7,13 +7,6 @@
   "page": "https://855-how-to-quit.org/"
  },
  {
-  "slug": "agentic-ui",
-  "name": "Agentic UI",
-  "kind": "website",
-  "source": "https://agenticui.in/favicon.png",
-  "page": "https://agenticui.in/"
- },
- {
   "slug": "agentmail",
   "name": "AgentMail",
   "kind": "website",
@@ -84,13 +77,6 @@
   "page": "https://antimetal.com/"
  },
  {
-  "slug": "aptos",
-  "name": "Aptos",
-  "kind": "website",
-  "source": "https://aptoslabs.com/favicons/favicon.svg",
-  "page": "https://aptoslabs.com/"
- },
- {
   "slug": "arrive",
   "name": "Arrive",
   "kind": "website",
@@ -133,13 +119,6 @@
   "page": "https://www.drinkbanam.com/"
  },
  {
-  "slug": "barq",
-  "name": "Barq",
-  "kind": "website",
-  "source": "https://barq.dev/apple-touch-icon.png",
-  "page": "https://barq.dev/"
- },
- {
   "slug": "bellevue-noel",
   "name": "Bellevue Noël",
   "kind": "website",
@@ -154,13 +133,6 @@
   "page": "https://benifex.com/"
  },
  {
-  "slug": "bite-back",
-  "name": "Bite Back",
-  "kind": "website",
-  "source": "https://biteback.io/public/assets/webfrontend/images/header-logo.png",
-  "page": "https://biteback.io/"
- },
- {
   "slug": "bixi",
   "name": "BIXI",
   "kind": "website",
@@ -173,13 +145,6 @@
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/56/c7/30/56c730d5-6c43-453c-bc60-c4a59cfd46cc/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/blank-street/id1525240321"
- },
- {
-  "slug": "bluejay",
-  "name": "Bluejay",
-  "kind": "website",
-  "source": "https://bluejay.io/images/favicons/apple-touch-icon.png",
-  "page": "https://bluejay.io/"
  },
  {
   "slug": "bmg",
@@ -287,25 +252,11 @@
   "page": "https://www.ridecircuit.com/"
  },
  {
-  "slug": "clusia",
-  "name": "Clusia",
-  "kind": "website",
-  "source": "https://www.clusia.com/apple-icon.png?apple-icon.3iip6zwonj-g6.png",
-  "page": "https://www.clusia.com/"
- },
- {
   "slug": "cob",
   "name": "Cob",
   "kind": "website",
   "source": "https://cobfoods.com/cdn/shop/files/FAVICON_COB.png?v=1715712561",
   "page": "https://cobfoods.com/"
- },
- {
-  "slug": "coda",
-  "name": "Coda",
-  "kind": "website",
-  "source": "https://cdn.coda.io/icons/png/color/coda-apple-180.png",
-  "page": "https://coda.io/"
  },
  {
   "slug": "cofounder",
@@ -399,13 +350,6 @@
   "page": "https://www.diem.com/en-us/"
  },
  {
-  "slug": "digs",
-  "name": "Digs",
-  "kind": "website",
-  "source": "https://cdn.prod.website-files.com/634ddf402a77163463c074ba/63d3ff39ef960d06ade3ac3c_symbol-256x256.png",
-  "page": "https://digs.com/"
- },
- {
   "slug": "dough-eyes",
   "name": "Dough Eyes",
   "kind": "recording-frame",
@@ -432,13 +376,6 @@
   "kind": "website",
   "source": "https://assets.dub.co/favicons/apple-touch-icon.png",
   "page": "https://dub.co/"
- },
- {
-  "slug": "duffle",
-  "name": "Duffle",
-  "kind": "app-store",
-  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/88/5d/77/885d77b9-c714-ee2a-8127-0881fd4bf42a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
-  "page": "https://apps.apple.com/us/app/duffle/id6717603175?uo=4"
  },
  {
   "slug": "eclipse-space",
@@ -546,13 +483,6 @@
   "page": "https://www.framer.com/"
  },
  {
-  "slug": "freegame",
-  "name": "FreeGame",
-  "kind": "website",
-  "source": "https://www.freegame.com/assets/icon/256x256.png",
-  "page": "https://www.freegame.com/"
- },
- {
   "slug": "fulham-fc",
   "name": "Fulham FC",
   "kind": "app-store",
@@ -637,20 +567,6 @@
   "page": "https://apps.apple.com/us/app/hily-dating-app-meet-date/id1250946975?uo=4"
  },
  {
-  "slug": "ignitr",
-  "name": "Ignitr",
-  "kind": "website",
-  "source": "https://ignitr.io/favicon.png",
-  "page": "https://ignitr.io/"
- },
- {
-  "slug": "immersy",
-  "name": "Immersy",
-  "kind": "website",
-  "source": "https://www.immersy.com/assets/img/logo_immersy.png",
-  "page": "https://www.immersy.com/"
- },
- {
   "slug": "inbox-monster",
   "name": "Inbox Monster",
   "kind": "website",
@@ -686,13 +602,6 @@
   "page": "https://www.ivo.ai/"
  },
  {
-  "slug": "jace",
-  "name": "Jace",
-  "kind": "website",
-  "source": "https://www.jace.com.au/wp-content/uploads/2020/06/log2.png",
-  "page": "https://www.jace.com.au/"
- },
- {
   "slug": "jesko-jets",
   "name": "Jesko Jets",
   "kind": "website",
@@ -714,13 +623,6 @@
   "page": "https://kesterblack.com.au/"
  },
  {
-  "slug": "kinetik",
-  "name": "Kinetik",
-  "kind": "website",
-  "source": "https://www.kinetik.com/wp-content/themes/kinetik/favicon/apple-touch-icon.png",
-  "page": "https://www.kinetik.com/"
- },
- {
   "slug": "konum",
   "name": "Konum",
   "kind": "recording-frame",
@@ -733,13 +635,6 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/L%E2%80%99Artista/motion/122-l-artista-by-hochburg/image-2.png",
   "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/l-artista-5a2507cf/DESIGN.md"
- },
- {
-  "slug": "la-balise",
-  "name": "La Balise",
-  "kind": "website",
-  "source": "https://labalise.io/favicon.png",
-  "page": "https://labalise.io/"
  },
  {
   "slug": "lando-norris",
@@ -796,13 +691,6 @@
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/20/f2/8b/20f28be4-163c-8667-71a0-2d53949936fc/PassengerRelease-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/lyft/id529379082?uo=4"
- },
- {
-  "slug": "machinex",
-  "name": "MachineX",
-  "kind": "website",
-  "source": "https://machinex.com/splashscreens/icon-180.png",
-  "page": "https://machinex.com/"
  },
  {
   "slug": "magnific",
@@ -931,13 +819,6 @@
   "page": "https://nubank.com.br/"
  },
  {
-  "slug": "nurture",
-  "name": "Nurture",
-  "kind": "website",
-  "source": "https://cdn.prod.website-files.com/69dd3f9dbe589cfa31a94d7c/69f4ff96eba69fb68bc18a24_Nurture_Logo_Brand_Mark.png",
-  "page": "https://www.nurture.io/"
- },
- {
   "slug": "ojala",
   "name": "Ojala",
   "kind": "website",
@@ -964,13 +845,6 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Omnui/motion/108-omnui-by-velvele/image-0.png",
   "page": "https://omnui.com/"
- },
- {
-  "slug": "onest",
-  "name": "Onest",
-  "kind": "website",
-  "source": "https://www.onest.com/wp-content/uploads/cropped-Onest_512b-180x180.png",
-  "page": "https://www.onest.com/"
  },
  {
   "slug": "openai",
@@ -1092,13 +966,6 @@
   "page": "https://replit.com/"
  },
  {
-  "slug": "reset",
-  "name": "Reset",
-  "kind": "website",
-  "source": "https://www.reset.app/_next/static/media/logo-light.d0d44686.svg",
-  "page": "https://www.reset.app/"
- },
- {
   "slug": "ribbit",
   "name": "Ribbit",
   "kind": "website",
@@ -1190,13 +1057,6 @@
   "page": "https://shareman.com/"
  },
  {
-  "slug": "shoe-finder",
-  "name": "Shoe Finder",
-  "kind": "website",
-  "source": "https://www.shoefinder.ai/apple-icon.png",
-  "page": "https://www.shoefinder.ai/"
- },
- {
   "slug": "shopify-winter-26",
   "name": "Shopify Winter 26",
   "kind": "website",
@@ -1204,25 +1064,11 @@
   "page": "https://www.shopify.com/"
  },
  {
-  "slug": "shuffle",
-  "name": "Shuffle",
-  "kind": "website",
-  "source": "https://shuffle.com/apple-touch-icon.png",
-  "page": "https://shuffle.com/"
- },
- {
   "slug": "signor-fox",
   "name": "Signor Fox",
   "kind": "website",
   "source": "https://images.squarespace-cdn.com/content/v1/686b3a3c3fcac277e516c2f9/ed46ea5a-4017-4178-958c-1a13c7b52e32/Full+Logo+-+RGB+-+Bosco.png?format=1500w",
   "page": "https://www.signorfox.com.au/"
- },
- {
-  "slug": "silo",
-  "name": "Silo",
-  "kind": "app-store",
-  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/c4/ce/55c4ce32-1fb0-a576-b1ba-36fb7f886295/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
-  "page": "https://apps.apple.com/us/app/silo-kitchen/id6742797957"
  },
  {
   "slug": "skiper-ui",
@@ -1237,13 +1083,6 @@
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/69a087b704bd54891a523a0f/69b4979474d803500cff8206_webclip%20(1).png",
   "page": "https://sky.money/"
- },
- {
-  "slug": "smithy",
-  "name": "Smithy",
-  "kind": "website",
-  "source": "https://smithy.io/assets/favicon-180x180.png",
-  "page": "https://smithy.io/"
  },
  {
   "slug": "som",
@@ -1323,13 +1162,6 @@
   "page": "https://superhuman.com/"
  },
  {
-  "slug": "superlocal",
-  "name": "Superlocal",
-  "kind": "website",
-  "source": "https://superlocal.com/apple-touch-icon.png",
-  "page": "https://superlocal.com/"
- },
- {
   "slug": "system",
   "name": "System",
   "kind": "website",
@@ -1342,13 +1174,6 @@
   "kind": "website",
   "source": "https://cdn.hstatic.net/themes/200001131105/1001525362/14/favicon.png?v=761",
   "page": "https://www.tabbbb.com/"
- },
- {
-  "slug": "talq",
-  "name": "Talq",
-  "kind": "website",
-  "source": "https://talq.io/apple-touch-icon.png",
-  "page": "https://talq.io/"
  },
  {
   "slug": "taste-labs",
@@ -1538,13 +1363,6 @@
   "kind": "recording-frame",
   "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/WebHaptics/appsites/066-webhaptics-emoji-burst-interaction/image-1.png",
   "page": "https://haptics.lochie.me/"
- },
- {
-  "slug": "weekend",
-  "name": "Weekend",
-  "kind": "website",
-  "source": "https://cdn.prod.website-files.com/6981392de64e70346e35c327/699fbfac574b0a6fb33ce9a5_favicon-512x512.png",
-  "page": "https://www.weekend.com/"
  },
  {
   "slug": "west",

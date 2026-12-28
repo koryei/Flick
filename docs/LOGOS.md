@@ -21,7 +21,7 @@ Their setup steps use a plain terminal or window icon instead. These entries are
 
 ## App logos in `public/logos/apps/`
 
-Many apps in the library have no icon in the source. These files add a logo for 231 apps in total, 123 of them added in this round. Each app with a logo is listed by its slug (the name used in its web address) in `public/logos/apps/manifest.json`, along with:
+Many apps in the library have no icon in the source. These files add a logo for 205 apps in total, 118 of them added in the latest round. Each app with a logo is listed by its slug (the name used in its web address) in `public/logos/apps/manifest.json`, along with:
 
 - `name`: the app or company name, as shown on Flick.
 - `kind`: where the logo came from. It is one of three values:
@@ -53,6 +53,6 @@ Many apps in the library have no icon in the source. These files add a logo for 
 
 **Owners who ask us not to show their logo.** Anthropic, OpenAI, Google and YouTube have logos here: Anthropic and OpenAI on their own entries, Google on Google I/O and Gemini 3, and YouTube on YouTube Drive-Thru. Their brand rules ask for permission before their logos are used, and we have not yet obtained that permission. If any of them asks us to remove its logo, we remove it at once, using the steps below.
 
-**Apps without a logo.** No app is shown as a letter. Eighteen apps have no official logo we could find, so each wears a still from its own newest video, loaded from Open UI like every other picture: Apex, Autopilot, Brandmelder, Fundable, GOB, GrowHappy, Melike Turgut, Mia, Nothing to Watch, One Daydream, Reactor, Ryuki Place, Skyline, Sunflower, Tula Louise, Ubisoft Anno, VEDA and Visit Highlands.
+**Apps without a logo.** No app is shown as a letter. Forty-four apps have no official logo we could find, so each wears a still from its own newest video, loaded from Open UI like every other picture: Apex, Autopilot, Brandmelder, Fundable, GOB, GrowHappy, Melike Turgut, Mia, Nothing to Watch, One Daydream, Reactor, Ryuki Place, Skyline, Sunflower, Tula Louise, Ubisoft Anno, VEDA and Visit Highlands. Twenty-six more had a logo that turned out to belong to a different company, so it was removed: Agentic UI, Aptos, Barq, Bite Back, Bluejay, Clusia, Coda, Digs, Duffle, FreeGame, Ignitr, Immersy, Jace, Kinetik, La Balise, MachineX, Nurture, Onest, Reset, Shoe Finder, Shuffle, Silo, Smithy, Superlocal, Talq and Weekend.
 
 **Removing a logo:** if an owner asks us to remove theirs, open a pull request that deletes the file and its line in `manifest.json`, and the matching line in `public/js/catalog.js`. The test suite fails if a file and its manifest entry do not match, so the removal has to take out both.
