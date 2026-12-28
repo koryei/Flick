@@ -1,6 +1,6 @@
 # Development and deploy
 
-Flick indexes the public details and GitHub file paths from [Open UI](https://openui.lol/) (`21ar/open-ui`): 2,978 entries across 753 apps. Videos and images play straight from GitHub. Nothing is copied or hosted here.
+Flick indexes the public details and GitHub file paths from [Open UI](https://openui.lol/) (`21ar/open-ui`): 2,978 entries across 753 apps. Videos and images play straight from GitHub. Those are not copied here. Some app logos are hosted here.
 
 A script tags every entry from a fixed word list ([`src/lib/taxonomy-vocab.ts`](../src/lib/taxonomy-vocab.ts)), so the same input always gets the same tags. The list has 18 user flows, 24 screen types, 32 UI elements, 28 interaction types, and 22 app categories.
 
@@ -29,47 +29,6 @@ Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
 | `public/data/facets.json` (raw / gzip) | 135.4 KB / 21.3 KB | 25 MiB per file |
 
 Reloading the whole database writes at least ~89,945 rows, so do it on the live database once a day at most.
-
-## Local development
-
-You need Node.js 22.6 or newer. Tests and sync scripts run on what Node ships with, so there’s nothing to install.
-
-```sh
-npm test                  # unit, API, MCP, auth, quota, removals, taxonomy, and compliance tests
-npm run check:compliance  # verifies Open UI attribution, media policy, and banned phrasing
-npm run sync              # refreshes public/data/*.json, db/seed.sql, and src/generated/removals.ts
-npm run taxonomy          # rebuilds taxonomy.json, db/seed.sql, and src/generated/removals.ts
-```
-
-For local Workers testing with Wrangler:
-```sh
-npm run cf:d1:local
-npm run cf:dev
-```
-
-## Deploy
-
-1. Create a D1 database and update `database_id` in both `wrangler.jsonc` and `wrangler.api.jsonc`:
-   ```sh
-   npx wrangler d1 create flick
-   ```
-2. Apply the combined schema and load the generated seed (once per day max on the free tier):
-   ```sh
-   npx wrangler d1 execute flick --remote --file=db/schema.sql
-   npx wrangler d1 execute flick --remote --file=db/seed.sql
-   ```
-3. Create a GitHub OAuth App (no scopes requested):
-   - Homepage URL: `https://design.koryei.tech`
-   - Authorization callback URL: `https://design.koryei.tech/auth/github/callback`
-4. Set secrets on `flick-site` (see [`docs/AUTH.md`](docs/AUTH.md) for details):
-   ```sh
-   npx wrangler secret put GITHUB_CLIENT_ID_KORYEI --config wrangler.jsonc
-   npx wrangler secret put GITHUB_CLIENT_SECRET_KORYEI --config wrangler.jsonc
-   ```
-5. Deploy both Workers (ensure `koryei.tech` is active in your Cloudflare account so custom domains attach automatically):
-   ```sh
-   npm run cf:deploy
-   ```
 
 ## Local development
 

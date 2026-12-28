@@ -21,7 +21,7 @@ and Flick can't give you rights to them.
 
 ## Why is a label wrong?
 
-A script adds the flow, screen, element and interaction labels. Trust the recording.
+A script adds the flow, screen, element and interaction labels. Trust the video.
 
 ## Does it work on design.aarav.wtf?
 
@@ -43,5 +43,5 @@ Do you own something on Flick and want it gone?
    - an app slug, such as `example-app`, to remove the whole app
    - a 10-digit reference code, such as `1234567890`, to remove one reference
 
-The reference code is shown under each recording. Once the pull request is merged and the
+The reference code is shown under each reference. Once the pull request is merged and the
 site is updated, Flick and its API stop showing what you listed.

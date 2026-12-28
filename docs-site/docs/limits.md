@@ -11,7 +11,7 @@ pageType: reference
 3. Click **Create key**.
 4. Click **Copy key**. You won't see it again.
 
-Keep it secret. If it leaks, click **Revoke** next to it and create another. You can have
+Keep it secret. If it leaks, click **Delete** next to it and create another. You can have
 10 keys.
 
 ## Daily limit
@@ -19,7 +19,7 @@ Keep it secret. If it leaks, click **Revoke** next to it and create another. You
 | Account | Requests a day |
 | --- | --- |
 | Every account | 500 |
-| After **Get more requests** | 1,000, for 7 days |
+| After **Get more** | 1,000, for 7 days |
 
 - One limit covers the API, your AI tools and all your keys.
 - It resets at midnight UTC.

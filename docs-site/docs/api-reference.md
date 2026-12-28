@@ -14,7 +14,7 @@ All endpoints are `GET` and start at `https://api.design.koryei.tech`. All need
 | `/v1/entries/{code}/guide` | [Its build notes](#build-notes) |
 | `/v1/apps` | [Apps](#apps) |
 | `/v1/apps/{slug}` | [One app and its references](#one-app) |
-| `/v1/apps/{slug}/kit` | [Every recording for one app](#app-kit) |
+| `/v1/apps/{slug}/kit` | [Every video for one app](#app-kit) |
 | `/v1/tags` | [Tags](#tags-and-filter-values) |
 | `/v1/taxonomy` | [Filter values](#tags-and-filter-values) |
 | `/v1/categories` | [App categories and kinds](#tags-and-filter-values) |
@@ -54,7 +54,7 @@ Search limits:
   is the lowest it could be.
 
 The flow, screen, element and interaction labels are added by a script. They can be wrong,
-so check the recording.
+so check the video.
 
 ## One reference
 
@@ -109,8 +109,8 @@ With `json`, the notes are in `markdown`. Error 502 means GitHub didn't send the
 
 `GET /v1/apps/{slug}/kit`
 
-One request gets every recording for an app, grouped by flow. The answer has `app`,
-`groups` and `recording_count`. It holds up to 200 recordings. If the app has more,
+One request gets every video for an app, grouped by flow. The answer has `app`,
+`groups` and `recording_count`. It holds up to 200 videos. If the app has more,
 `total_capped` is `true`.
 
 ## Tags and filter values

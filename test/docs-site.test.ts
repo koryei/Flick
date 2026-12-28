@@ -51,7 +51,7 @@ describe("The documentation matches the code", () => {
     const text = page("limits.md");
     for (const line of [
       `| Every account | ${DAILY_LIMIT} |`,
-      `| After **Get more requests** | ${BONUS_LIMIT.toLocaleString("en-US")}, for ${BONUS_DAYS} days |`,
+      `| After **Get more** | ${BONUS_LIMIT.toLocaleString("en-US")}, for ${BONUS_DAYS} days |`,
       `${MAX_KEYS_PER_USER} keys`,
       `| API | ${apiRateLimit.limit} |`,
       `| AI tools (MCP) | ${mcpRateLimit.limit} |`,

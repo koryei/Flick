@@ -18,10 +18,10 @@ give the folder to your AI tool.
 
 | In the zip | What it is |
 | --- | --- |
-| `KIT.md` | The list of recordings by flow, with links. Start here |
+| `KIT.md` | The list of videos by flow, with links. Start here |
 | `contact-sheet.png` | Every poster on one numbered page |
-| `posters/` | One picture per recording |
-| `notes/` | Build notes for each recording |
+| `posters/` | One picture per video |
+| `notes/` | Build notes for each video |
 | `DESIGN.md` | Notes on the whole app |
 
 A kit only has the files that exist for that app. Videos aren't included. `KIT.md` links
@@ -43,7 +43,7 @@ curl -H "Authorization: Bearer $FLICK_KEY" \
   "https://api.design.koryei.tech/v1/apps/bevel/kit"
 ```
 
-These return links as JSON, not a zip, with up to 200 recordings.
+These return links as JSON, not a zip, with up to 200 videos.
 
 ## Using a kit
 
