@@ -71,7 +71,8 @@ main { min-height: var(--screen); }
 .opening .lead { max-width: 38ch; font-size: 19px; }
 .opening-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; min-height: 44px; }
 .opening-note { max-width: 42ch; font-size: 14px; }
-.opening .button:not(.is-dark) { --surface: var(--cream); --surface-hover: #fff; color: var(--night); border-color: transparent; }
+/* Buttons on a coloured block stay light in both themes, or dark text lands on a dark button. */
+.opening .button:not(.is-dark), :is(.is-cue, .is-pink, .is-butter, .is-cream) .button:not(.is-dark, .is-primary, .is-danger) { --surface: var(--cream); --surface-hover: #fff; color: var(--night); border-color: transparent; }
 /* A page that is only its opening ends exactly at the bottom of the screen. */
 main:has(> .opening, > * > .opening:only-child, .account) { padding-bottom: 0; }
 main > .opening, main > * > .opening:only-child { margin-bottom: 0; }
