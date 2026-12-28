@@ -87,9 +87,9 @@ Your AI tool gets these:
 - `get_interaction`
 - `get_design_guide`
 - `list_apps`
-- `get_app`
-- `list_facets`
-- `get_library_stats`
+- `list_tags`
+- `list_taxonomy`
+- `list_categories`
 
 ### Query the REST API
 Base URL: `https://api.design.koryei.tech` (`https://design.koryei.tech/api/v1/*` works too). Send your key as `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
