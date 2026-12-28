@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>Copy the motion from real apps. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
+  <strong>Design world-class, production-ready apps. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
 </p>
 
 <p align="center">
