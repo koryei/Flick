@@ -65,7 +65,7 @@
   --on-action: #1b181c;
 
   --cue-deep: #b02c04;              /* orange text and focus rings on light backgrounds */
-  --selection: #ffdf5e;
+  --selection: #ffdf5e; --selection-ink: #1b181c;
   --success-tint: #ffe0f3;
   --segment-on: #1b181c;
   --on-segment: #fff5ee;
@@ -111,7 +111,7 @@
   --fill: #2b262d; --fill-hover: #3a343d;
   --shelf: #3a1a30;
   --mark: url("/logos/github-white.svg"); --tile: #d9cdc6; --tile-dots: #bcaaa1; --app-tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
-  --cue-deep: #ff8b6b; --selection: #7a3a1f; --success-tint: #3a1a30;
+  --cue-deep: #ff8b6b; --selection: #7a3a1f; --selection-ink: #fff5ee; --success-tint: #3a1a30;
   --segment-on: #fff5ee; --on-segment: #1b181c;
   --danger: #ff7d9c; --on-danger: #1b181c; --danger-tint: #3a1420; --danger-ink: #ffc4d2;
   --code-surface: #0d0b0e;
