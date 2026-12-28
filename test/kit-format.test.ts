@@ -157,7 +157,7 @@ describe("App kit files", () => {
     assert.ok(markdown.startsWith("# Bevel kit\n"));
     assert.ok(markdown.includes("https://openui.lol/"));
     assert.ok(markdown.includes("https://github.com/21ar/open-ui"));
-    assert.ok(markdown.includes("used with permission"));
+    assert.ok(markdown.includes("Full credit to"));
     assert.ok(markdown.includes(`commit [${catalog.meta.source_commit.slice(0, 7)}]`));
     assert.ok(markdown.includes("[open a pull request](https://github.com/koryei/Flick/blob/main/REMOVALS.txt)"));
     assert.ok(markdown.includes("Videos play from GitHub and aren’t included."));
