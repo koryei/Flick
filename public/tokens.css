@@ -1,0 +1,74 @@
+/*
+ * Flick's look, in one place: colour, type, shape and movement.
+ * styles.css holds layout only and reads every value from here, so a new
+ * identity can be applied by editing this file (and /fonts) alone.
+ */
+@import url("/fonts/instrument-sans/font.css");
+
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --display-weight: 600;
+  --display-tracking: -.02em;
+
+  /* Page and text */
+  --page: #fff;
+  --surface: #fff;
+  --surface-hover: #f8f9f8;
+  --ink: #141716;
+  --ink-soft: #58605c;
+  --ink-hover: #2c312f;
+  --on-ink: #fff;
+  --line: #dfe3e1;
+  --line-strong: #b4bcb8;
+  --underline: #aab2ae;
+  --control-edge: #89928d;
+
+  /* Quiet backgrounds for controls */
+  --fill: #eff1f0;
+  --fill-hover: #e8ebe9;
+
+  /* Behind recordings. Posters have a white backdrop, and "multiply" lets the
+     tile colour show through it. Keep the tile light, or use "normal" if it is dark. */
+  --tile: #eff1f0;
+  --tile-hover: #e8ebe9;
+  --poster-blend: multiply;
+
+  /* Main buttons */
+  --action: #141716;
+  --action-hover: #2c312f;
+  --on-action: #fff;
+
+  /* "Live": playback, progress, focus and usage */
+  --cue: #00a862;
+  --cue-deep: #00704a;
+  --selection: #bdf0d6;
+  --success-tint: #e4f7ed;
+
+  /* Problems */
+  --danger: #b3261e;
+  --on-danger: #fff;
+  --danger-tint: #fdecea;
+  --danger-ink: #7d1a14;
+
+  /* Shape and depth */
+  --radius: 14px;
+  --radius-large: 20px;
+  --radius-control: 10px;
+  --icon-edge: rgb(20 23 22 / .09);
+  --shadow-small: 0 1px 3px rgb(20 40 30 / .14);
+  --scrim: rgb(15 22 19 / .5);
+
+  /* Movement and spacing */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --gutter: clamp(16px, 2.5vw, 36px);
+  --header: 64px;
+
+  /* Small drawn icons */
+  --icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  --icon-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4L18.5 8'/%3E%3C/svg%3E");
+}

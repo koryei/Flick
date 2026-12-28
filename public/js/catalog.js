@@ -1,8 +1,12 @@
 /** The library in memory: tidied entries, search, filters and counts. No page code here. */
-import { FACETS, SYNONYMS, TYPES, groupTags, slugify } from "./taxonomy.js";
+import { FACETS, SYNONYMS, TYPES, groupTags, slugify, taxonomyReader } from "./taxonomy.js";
 
-export const FILTER_KEYS = ["flow", "element", "category", "gesture", "motion", "type", "app"];
-export const SORTS = { newest: "Newest", longest: "Longest", app: "App A–Z" };
+export const FILTER_KEYS = ["flow", "element", "screen", "category", "gesture", "motion", "type", "app"];
+/** A poster this small (in KB) is nearly always an empty first frame. */
+const BLANK_POSTER_KB = 62;
+export const hasClearPreview = (recording) => !recording.posterKb || recording.posterKb >= BLANK_POSTER_KB;
+
+export const SORTS = { suggested: "Suggested", newest: "Newest", longest: "Longest", app: "App A–Z" };
 const TAG_FACETS = Object.keys(FACETS);
 
 /** "Cobot Toast Expand Interaction" under Cobot reads better as "Toast Expand Interaction". */
@@ -53,12 +57,13 @@ function buildApps(rawEntries, recordings, facetApps, icons) {
   return apps;
 }
 
-export function createCatalog(index, facets = {}, hints = {}) {
-  const recordings = index.entries
+export function createCatalog(index, facets = {}, hints = {}, taxonomy = null) {
+  const entries = index.entries.map(taxonomyReader(taxonomy));
+  const recordings = entries
     .filter((raw) => raw.k !== "apps" && raw.v)
     .map((raw) => toRecording(raw, hints.kb?.[raw.code]))
     .sort((a, b) => b.date - a.date);
-  const apps = buildApps(index.entries, recordings, facets.apps ?? [], hints.icons ?? {});
+  const apps = buildApps(entries, recordings, facets.apps ?? [], hints.icons ?? {});
   const names = { type: new Map(Object.entries(TYPES)), app: new Map(), category: new Map() };
   for (const facet of TAG_FACETS) names[facet] = new Map();
   for (const r of recordings) {
@@ -105,6 +110,8 @@ const passes = (recording, filters, skip) =>
   FILTER_KEYS.every((key) => key === skip || !filters[key]?.length || filters[key].some((v) => recording.values[key].has(v)));
 
 const COMPARE = {
+  // Newest first, with recordings whose preview is an empty screen moved to the end.
+  suggested: (a, b) => hasClearPreview(b) - hasClearPreview(a) || b.date - a.date,
   newest: (a, b) => b.date - a.date,
   longest: (a, b) => (b.seconds ?? 0) - (a.seconds ?? 0),
   app: (a, b) => a.app.localeCompare(b.app) || b.date - a.date,
@@ -120,7 +127,7 @@ export function query(catalog, { q = "", sort = "", filters = {} }) {
 
   const items = found.filter((r) => passes(r, filters));
   if (words.length && !sort) items.sort((a, b) => scores.get(b) - scores.get(a) || b.date - a.date);
-  else items.sort(COMPARE[sort] ?? COMPARE.newest);
+  else items.sort(COMPARE[sort] ?? COMPARE.suggested);
 
   // Each group's counts ignore its own selection, so they show what choosing another option would add.
   const counts = {};
@@ -163,7 +170,7 @@ export function categoryOptions(catalog) {
  * first frames, which compress to small files, so a mid-to-large file is a good sign.
  */
 export function pickCovers(items, count, usedApps = new Set()) {
-  const ranked = [...items].sort((a, b) => Math.min(b.posterKb, 260) - Math.min(a.posterKb, 260) || b.date - a.date);
+  const ranked = [...items].sort((a, b) => Math.min(b.posterKb, 330) - Math.min(a.posterKb, 330) || b.date - a.date);
   const chosen = [];
   for (const r of ranked) {
     if (chosen.length === count) break;

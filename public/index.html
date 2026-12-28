@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Cue Index</title>
+    <title>Flick</title>
     <meta name="description" content="Browse screen recordings of app interactions by app, category, flow and element, and copy the DESIGN.md notes for each one. Recordings by Open UI, used with permission.">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="preload" href="/fonts/instrument-sans/latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/data/index.json" as="fetch" crossorigin>
-    <link rel="stylesheet" href="/fonts/instrument-sans/font.css">
+    <link rel="stylesheet" href="/tokens.css">
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/js/main.js"></script>
   </head>
@@ -18,7 +18,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <a class="wordmark" href="/">Cue Index</a>
+      <a class="wordmark" href="/">Flick</a>
       <nav class="site-nav" aria-label="Library">
         <a href="/recordings">Recordings</a>
         <a href="/apps">Apps</a>
@@ -69,12 +69,12 @@
         <p class="lead">Let an AI tool or a script search the library and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
         <h2>Claude Code</h2>
         <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
-        <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http cue-index https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
+        <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
         <h2>Other MCP clients</h2>
         <p>Add this to your client’s MCP settings. The server uses Streamable HTTP. Some clients name these fields differently, so check their guide if it doesn’t connect.</p>
         <div class="snippet" data-copy="Copy setup"><pre><code>{
   "mcpServers": {
-    "cue-index": {
+    "flick": {
       "url": "https://mcp.design.aarav.wtf",
       "headers": { "Authorization": "Bearer YOUR_KEY" }
     }
@@ -100,10 +100,10 @@
     <template id="about-page">
       <article class="document">
         <h1 tabindex="-1">About and credits</h1>
-        <p class="lead">Cue Index is a free way to browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>.</p>
+        <p class="lead">Flick is a free way to browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>.</p>
         <h2>Credit</h2>
         <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. This site uses them with permission. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
-        <p>Cue Index is a separate project and isn’t run by Open UI.</p>
+        <p>Flick is a separate project and isn’t run by Open UI.</p>
         <h2>Who owns what</h2>
         <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
         <h2 id="removal">Ask for a removal</h2>

@@ -7,7 +7,7 @@ import { appIcon, recordingCard, recordingsLink } from "./parts.js";
 
 const FRAME = 1 / 30;
 const SPEEDS = [1, 0.5, 0.25];
-const TAG_ROWS = [["flow", "Flow"], ["element", "Elements"], ["gesture", "Gestures"], ["motion", "Motion"]];
+const TAG_ROWS = [["flow", "Flow"], ["screen", "Screen"], ["element", "Elements"], ["gesture", "Gestures"], ["motion", "Motion"]];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const dialog = document.getElementById("detail");
 let release = () => {};

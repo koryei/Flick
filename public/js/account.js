@@ -79,7 +79,7 @@ function newKeyPanel(key) {
       copyButton("Copy MCP setup", () => mcpConfig(key))));
 }
 
-export const mcpConfig = (key) => JSON.stringify({ mcpServers: { "cue-index": { url: "https://mcp.design.aarav.wtf", headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
+export const mcpConfig = (key) => JSON.stringify({ mcpServers: { flick: { url: "https://mcp.design.aarav.wtf", headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
 
 function signedIn({ user, keys, usage }, { act, newKey, message }) {
   const name = user.name || user.login;

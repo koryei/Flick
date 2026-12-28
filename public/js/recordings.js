@@ -5,7 +5,7 @@ import { appIcon, chip, countLabel, emptyState, recordingGrid, recordingCard } f
 
 const PER_PAGE = 48;
 const SHORT_LIST = 7;
-const LABELS = { flow: "Flow", element: "Element", category: "Category", gesture: "Gesture", motion: "Motion", type: "Type", app: "App" };
+const LABELS = { flow: "Flow", element: "Element", screen: "Screen", category: "Category", gesture: "Gesture", motion: "Motion", type: "Type", app: "App" };
 const OPEN_AT_FIRST = new Set(["flow", "element", "category"]);
 const opened = new Map();
 const expanded = new Set();
@@ -107,8 +107,8 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
           el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
           el("label.select", {}, el("span.visually-hidden", {}, "Sort by"),
             el("select", { onchange: (e) => setParams({ sort: e.target.value }) },
-              q && el("option", { value: "", selected: !sort }, "Best match"),
-              Object.entries(SORTS).map(([key, label]) => el("option", { value: key === "newest" && !q ? "" : key, selected: sort === key }, label)))))),
+              Object.entries({ ...SORTS, suggested: q ? "Best match" : SORTS.suggested }).map(([key, label]) =>
+                el("option", { value: key === "suggested" ? "" : key, selected: sort === key }, label)))))),
       (activeCount > 0 || q) && el("div.chips", {},
         q && chip(`“${q}”`, () => setParams({ q: null })),
         FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, () => toggle(key, slug)))),

@@ -1,5 +1,5 @@
 /** The overview and the four directories: apps, categories, flows and elements. */
-import { categoryOptions, facetSections, pickCovers } from "./catalog.js";
+import { categoryOptions, facetSections, hasClearPreview, pickCovers } from "./catalog.js";
 import { el, number, plural } from "./dom.js";
 import { appIcon, appRow, countLabel, coverCard, emptyState, poster, openLink, recordingGrid, recordingsLink, sectionHead } from "./parts.js";
 import { guidePanel } from "./guide.js";
@@ -20,7 +20,8 @@ export function homePage({ catalog }) {
   const hero = HERO_CODES.map((code) => byCode.get(code)).find(Boolean) ?? pickCovers(recordings, 1)[0];
   const heroApp = apps.get(hero.appSlug);
   const flows = facetSections(catalog, "flow").flatMap((s) => s.options);
-  const homeFlows = HOME_FLOWS.map((slug) => flows.find((f) => f.slug === slug)).filter(Boolean);
+  const favourites = HOME_FLOWS.map((slug) => flows.find((f) => f.slug === slug)).filter(Boolean);
+  const homeFlows = favourites.length > 5 ? favourites : [...flows].sort((a, b) => b.items.length - a.items.length).slice(0, 10);
   const usedApps = new Set([hero.appSlug]);
 
   return el("div.home", {},
@@ -53,8 +54,8 @@ export function homePage({ catalog }) {
     el("section", {}, sectionHead("Categories", "Compare categories", "/categories"),
       el("div.category-grid", {}, categoryOptions(catalog).slice(0, 12).map(categoryRow))),
 
-    el("section", {}, sectionHead("Newest recordings", `All ${number(recordings.length)}`, "/recordings"),
-      recordingGrid(recordings.slice(0, 12), apps)));
+    el("section", {}, sectionHead("Recently added", `All ${number(recordings.length)}`, "/recordings"),
+      recordingGrid(recordings.filter(hasClearPreview).slice(0, 12), apps)));
 }
 
 function categoryRow(category) {
@@ -80,13 +81,14 @@ export function categoriesPage({ catalog }) {
 /** Flows read left to right: a name, then what different apps do with it. */
 export function flowsPage({ catalog }) {
   const sections = facetSections(catalog, "flow");
+  const usedApps = new Set();
   return el("div", {},
     pageHead("Flows", "Moments people pass through in an app, grouped by when they happen.", jumpLinks(sections)),
     sections.map((section) => el("section.flow-section", { id: anchor(section.name) }, el("h2", {}, section.name),
       section.options.map((flow) => el("div.flow", {},
         el("div.flow-name", {}, el("h3", {}, flow.name),
           el("a.text-link", { href: recordingsLink({ flow: flow.slug }) }, `See all ${number(flow.items.length)}`)),
-        el("div.shelf.is-small", {}, pickCovers(flow.items, 6).map((r) => miniCard(r, catalog.apps.get(r.appSlug)))))))));
+        el("div.shelf.is-small", {}, pickCovers(flow.items, 6, usedApps).map((r) => miniCard(r, catalog.apps.get(r.appSlug)))))))));
 }
 
 const miniCard = (recording, app) =>
@@ -151,7 +153,8 @@ export function appPage({ catalog, slug }) {
   // Inside one app, group by the flow each recording belongs to most specifically.
   const sizes = new Map(facetSections(catalog, "flow").flatMap((s) => s.options).map((o) => [o.slug, o.items.length]));
   const groups = new Map();
-  for (const r of app.recordings) {
+  const recordings = [...app.recordings].sort((a, b) => hasClearPreview(b) - hasClearPreview(a));
+  for (const r of recordings) {
     const flow = [...r.values.flow].sort((a, b) => sizes.get(a) - sizes.get(b))[0] ?? "";
     groups.set(flow, [...(groups.get(flow) ?? []), r]);
   }
@@ -167,7 +170,7 @@ export function appPage({ catalog, slug }) {
     worthGrouping
       ? ordered.map(([flow, items]) => el("section", {}, el("h2", {}, flow ? catalog.names.flow.get(flow) : "Everything else", " ", countLabel(items.length)),
           recordingGrid(items, catalog.apps, { hideApp: true })))
-      : el("section", {}, recordingGrid(app.recordings, catalog.apps, { hideApp: true })),
+      : el("section", {}, recordingGrid(recordings, catalog.apps, { hideApp: true })),
     app.guide && el("section.app-guide", {}, guidePanel({ path: app.guide, title: `${app.name} DESIGN.md` })));
 }
 

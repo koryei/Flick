@@ -7,7 +7,7 @@ import { forgetTiles, setSource } from "./media.js";
 import { appPage, appsPage, categoriesPage, elementsPage, flowsPage, homePage, notFound } from "./pages.js";
 import { recordingsPage } from "./recordings.js";
 
-const SITE = "Cue Index";
+const SITE = "Flick";
 const main = document.getElementById("main");
 const searchBox = document.getElementById("search");
 
@@ -181,9 +181,9 @@ async function fetchJson(path, optional = false) {
 
 async function start() {
   try {
-    const [index, facets, hints] = await Promise.all([fetchJson("/data/index.json"), fetchJson("/data/facets.json", true), fetchJson("/media-hints.json", true)]);
+    const [index, facets, hints, taxonomy] = await Promise.all([fetchJson("/data/index.json"), fetchJson("/data/facets.json", true), fetchJson("/media-hints.json", true), fetchJson("/data/taxonomy.json", true)]);
     setSource(index.meta);
-    catalog = createCatalog(index, facets, hints);
+    catalog = createCatalog(index, facets, hints, taxonomy);
     resolveOldLinks();
     render();
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
