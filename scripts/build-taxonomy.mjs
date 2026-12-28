@@ -838,11 +838,8 @@ function classifyScreenType(entry, userFlow, appCategory) {
   }
 
   // --- Home & Dashboard ---
-  if (/\b(home|dashboard|tab|tabs|tab bar|bottom bar|navigation bar|header|menu)\b/.test(title)) {
+  if (/\b(home|dashboard)\b/.test(title)) {
     addWeightedScore(scores, "home-dashboard", 6);
-  }
-  if (tags.has("tabs") || tags.has("navigation-bar")) {
-    addWeightedScore(scores, "home-dashboard", 5);
   }
   if (/\b(home (screen|view|tab)|main (screen|dashboard)|dashboard|bottom (tab|navigation) (bar|menu)|top navigation bar)\b/.test(desc)) {
     addWeightedScore(scores, "home-dashboard", 5);
@@ -888,7 +885,6 @@ function classifyScreenType(entry, userFlow, appCategory) {
     "item-management": "feed-list",
     "creation-editing": "composer-editor",
     "system-feedback": "feedback-state",
-    navigation: "home-dashboard",
     "sharing-social": "modal-sheet",
     "scheduling-location": "calendar-schedule",
     "product-showcase": "detail-view",
@@ -916,7 +912,6 @@ const TAG_TO_UI_ELEMENT = new Map([
   ["input", "text-input"],
   ["slider", "slider"],
   ["picker", "picker"],
-  ["checkmark", "toggle-switch"],
   ["progress", "progress-indicator"],
   ["counter", "counter-ticker"],
   ["ticker", "counter-ticker"],
@@ -936,7 +931,6 @@ const TAG_TO_UI_ELEMENT = new Map([
   ["tagline", "typography"],
   ["custom-typeface", "typography"],
   ["player", "media-player"],
-  ["video", "media-player"],
   ["calendar", "calendar"],
   ["map", "map"],
   ["timer", "timer"],
@@ -960,7 +954,7 @@ const UI_ELEMENT_TEXT_RULES = [
   { slug: "text-input", re: /\b(text input|text field|search input|search bar|search field|input field|chat composer|typewriter search|prompt input)\b/i },
   { slug: "slider", re: /\b(slider|range slider|slider handle|circular slider|ruler|scrubber|scrub bar)\b/i },
   { slug: "picker", re: /\b(picker|wheel picker|selector wheels?|color picker|date picker|option selector)\b/i },
-  { slug: "toggle-switch", re: /\b(toggle|toggles|switch|switches|checkbox|checkboxes|checkmark|checkmarks|read receipts|radio button)\b/i },
+  { slug: "toggle-switch", re: /\b(toggle|toggles|switch|switches|checkbox|checkboxes|read receipts|radio button)\b/i },
   { slug: "progress-indicator", re: /\b(progress bar|progress ring|progress arc|progress indicator|progress spinner|loading spinner|loader dots?|step indicator|skeleton loader)\b/i },
   { slug: "counter-ticker", re: /\b(counter|counters|ticker|odometer|streak count|score readout|number rolls?)\b/i },
   { slug: "chart-graph", re: /\b(graph|graphs|chart|charts|radar chart|line chart|bar chart|sparkline|metric ring|telemetry|multigraph)\b/i },
@@ -975,7 +969,7 @@ const UI_ELEMENT_TEXT_RULES = [
   { slug: "typography", re: /\b(typography|typographic|headline|letterform|letterforms|typeface|font specimen|hero text|text animation)\b/i },
   { slug: "media-player", re: /\b(music player|audio player|video player|cassette|compact disc|cd |vinyl|playback|video preview|audio track|waveform)\b/i },
   { slug: "calendar", re: /\b(calendar|calendars|date grid|schedule grid)\b/i },
-  { slug: "map", re: /\b(interactive map|3d globe|webgl globe|globe|map view|mini-map|location pin)\b/i },
+  { slug: "map", re: /\b(interactive map|3d globe|webgl globe|globe|map view|location pin)\b/i },
   { slug: "timer", re: /\b(timer|stopwatch|countdown|watch face|clock dial|pomodoro)\b/i },
   { slug: "widget", re: /\b(widget|widgets|live activity)\b/i },
 ];
@@ -1023,8 +1017,8 @@ function classifyUiElements(entry) {
   }
 
   // Avoid spurious "toggle-switch" when "switch" is used as a verb ("switch views", "switch tabs", "switch between")
-  if (found.has("toggle-switch") && !tagSlugs.has("checkmark")) {
-    const hasRealToggle = /\b(toggle|toggles|toggle switch|switch control|on\/off switch|checkbox|checkboxes|checkmark|checkmarks|radio button|read receipts|void switch|dark mode switch)\b/i.test(fullText);
+  if (found.has("toggle-switch")) {
+    const hasRealToggle = /\b(toggle|toggles|toggle switch|switch control|on\/off switch|checkbox|checkboxes|radio button|read receipts|void switch|dark mode switch)\b/i.test(fullText);
     if (!hasRealToggle) {
       found.delete("toggle-switch");
     }
