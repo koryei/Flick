@@ -1,27 +1,24 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cue-index",
+  "name": "cue-index-site",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
     "enabled": true
   },
-  // Serve the website directly from Workers Static Assets (free & unlimited).
-  // Only invoke the Worker for API, MCP, and redirect hostnames.
+  // Serves the website from Workers Static Assets (free and unlimited on Workers Free).
+  // Only API/MCP/OpenAPI paths invoke the Worker on design.aarav.wtf.
+  // Dedicated api.design.aarav.wtf and mcp.design.aarav.wtf use wrangler.api.jsonc
+  // so root "/" requests hit the Worker instead of serving index.html.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json"]
   },
-  // Custom domains — do NOT deploy until DNS zones are ready and user approves.
+  // Do NOT deploy until D1 database_id is filled in and DNS zones are ready.
   "routes": [
-    { "pattern": "design.aarav.wtf", "custom_domain": true },
-    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
-    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true },
-    { "pattern": "design.koryei.tech", "custom_domain": true },
-    { "pattern": "api.design.koryei.tech", "custom_domain": true },
-    { "pattern": "mcp.design.koryei.tech", "custom_domain": true }
+    { "pattern": "design.aarav.wtf", "custom_domain": true }
   ],
   "vars": {
     "SITE_URL": "https://design.aarav.wtf",

@@ -101,8 +101,7 @@ function mapAppRow(row: AppRow): AppRecord {
 export function buildFtsMatchQuery(raw: string): string | null {
   const tokens = raw
     .trim()
-    .split(/\s+/)
-    .map((token) => token.replace(/[^a-zA-Z0-9]/g, ""))
+    .split(/[^a-zA-Z0-9]+/)
     .filter((token) => token.length > 0)
     .slice(0, 8);
   if (tokens.length === 0) return null;

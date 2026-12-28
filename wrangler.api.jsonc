@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cue-index-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // Dedicated Worker WITHOUT static assets binding so GET/POST "/" on
+  // api.design.aarav.wtf and mcp.design.aarav.wtf always reach the API/MCP handlers.
+  // Shares the exact same D1 database and rate-limit bindings as wrangler.jsonc.
+  // For koryei.tech -> aarav.wtf 301 redirects, prefer free Cloudflare Redirect Rules
+  // on the koryei.tech zone (zero Worker invocations); the Worker also handles them
+  // if routed here as a fallback.
+  "routes": [
+    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://design.aarav.wtf",
+    "API_URL": "https://api.design.aarav.wtf",
+    "MCP_URL": "https://mcp.design.aarav.wtf",
+    "REMOVAL_CONTACT": "removal@aarav.wtf",
+    "SOURCE_REPO": "21ar/open-ui",
+    "SOURCE_WEBSITE": "https://openui.lol/"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cue-index",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "2001",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "MCP_RATE_LIMITER",
+      "namespace_id": "2002",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ]
+}

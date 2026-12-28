@@ -11,9 +11,10 @@
     "dev:local": "node scripts/dev-server.mjs",
     "typecheck": "tsc --noEmit",
     "cf:dev": "wrangler dev --local",
+    "cf:dev:api": "wrangler dev --local --config wrangler.api.jsonc",
     "cf:d1:local": "wrangler d1 execute cue-index --local --file=db/schema.sql && wrangler d1 execute cue-index --local --file=db/seed.sql",
     "cf:d1:remote": "wrangler d1 execute cue-index --remote --file=db/schema.sql && wrangler d1 execute cue-index --remote --file=db/seed.sql",
-    "cf:deploy": "wrangler deploy"
+    "cf:deploy": "wrangler deploy && wrangler deploy --config wrangler.api.jsonc"
   },
   "engines": {
     "node": ">=22.6.0"
