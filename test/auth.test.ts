@@ -63,15 +63,23 @@ test("cancelled or failed GitHub sign-in creates no session", async () => {
   assert.equal((app.sqlite.prepare("SELECT COUNT(*) AS n FROM sessions").get() as any).n, 0);
 });
 
-test("account endpoints answer 401 when signed out, unknown or expired", async () => {
+test("account endpoints give nothing to anyone signed out, unknown or expired", async () => {
   const app = createApp();
-  assert.equal((await app.call(`${SITE}/api/me`)).status, 401);
-  assert.equal((await app.call(`${SITE}/api/me`, { headers: { Cookie: "__Host-session=nope" } })).status, 401);
-  assert.equal((await app.call(`${SITE}/api/me/keys`, { method: "POST", headers: { Origin: SITE } })).status, 401);
-
   const user = await signIn(app);
+  await user.createKey();
   app.sqlite.exec("UPDATE sessions SET expires_at = 1");
-  assert.equal((await user.get()).status, 401);
+
+  for (const Cookie of ["", "__Host-session=nope", user.headers.Cookie]) {
+    const headers = { Cookie, Origin: SITE };
+    // "Who am I?" answers with an empty 204, so the account page logs no error.
+    const me = await app.call(`${SITE}/api/me`, { headers });
+    assert.equal(me.status, 204, Cookie);
+    assert.equal(await me.text(), "");
+
+    for (const [method, path] of [["POST", "/api/me"], ["GET", "/api/me/"], ["GET", "/api/me/keys"], ["POST", "/api/me/keys"], ["DELETE", "/api/me/keys/x"], ["POST", "/api/me/bonus"]]) {
+      assert.equal((await app.call(`${SITE}${path}`, { method, headers })).status, 401, `${method} ${path} ${Cookie}`);
+    }
+  }
 });
 
 test("changes from another origin, or with no origin, are refused", async () => {
@@ -93,7 +101,7 @@ test("logout ends the session on the server too", async () => {
   const response = await user.post("/auth/logout");
   assert.equal(response.status, 204);
   assert.match(response.headers.get("Set-Cookie")!, /__Host-session=; .*Max-Age=0/);
-  assert.equal((await user.get()).status, 401);
+  assert.equal((await user.get()).status, 204);
 });
 
 test("key prefix follows the sign-up domain, even after signing in on the other one", async () => {

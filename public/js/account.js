@@ -131,9 +131,9 @@ export function accountPage({ params }) {
   const refresh = async (extras = {}) => {
     try {
       account = await call("/api/me");
-      draw(signedIn(account, { act, ...extras }));
+      // An empty answer means nobody is signed in.
+      draw(account ? signedIn(account, { act, ...extras }) : signedOut(MESSAGES[params.get("auth_error")]));
     } catch (error) {
-      if (error.status === 401) return draw(signedOut(MESSAGES[params.get("auth_error")]));
       draw(pageHead({ colour: "butter", scene: "lost", title: "Your account didn’t load", lead: `${error.message} You can still browse the whole library.` },
         el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/" }, "Browse recordings"))));
     }
