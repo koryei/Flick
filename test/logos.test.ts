@@ -8,7 +8,10 @@ const readBytes = (path: string) => readFile(new URL(`../${path}`, import.meta.u
 const APP_LOGO_DIR = "public/logos/apps";
 const LOGO_SIZE = 128;
 
-type ManifestEntry = { slug: string; name: string; kind: "website" | "app-store"; source: string; page: string };
+/** How a logo was found: the company's website, its App Store icon, or a mark cropped from one of the library's recording frames. */
+const LOGO_KINDS = ["website", "app-store", "recording-frame"];
+
+type ManifestEntry = { slug: string; name: string; kind: "website" | "app-store" | "recording-frame"; source: string; page: string };
 
 const readManifest = async (): Promise<ManifestEntry[]> => JSON.parse(await read(`${APP_LOGO_DIR}/manifest.json`));
 
@@ -45,7 +48,7 @@ test("every app logo manifest entry has its name, kind and https source and page
   assert.equal(new Set(slugs).size, slugs.length, "manifest slugs must be unique");
   for (const entry of entries) {
     assert.ok(entry.name, `${entry.slug} needs a name`);
-    assert.ok(["website", "app-store"].includes(entry.kind), `${entry.slug} kind must be website or app-store`);
+    assert.ok(LOGO_KINDS.includes(entry.kind), `${entry.slug} kind must be one of ${LOGO_KINDS.join(", ")}`);
     assert.match(entry.source, /^https:\/\//, `${entry.slug} source must be an https URL`);
     assert.match(entry.page, /^https:\/\//, `${entry.slug} page must be an https URL`);
   }
