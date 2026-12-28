@@ -71,6 +71,19 @@ export interface PublicApp extends AppRecord {
   web_url: string;
 }
 
+export interface KitGroup {
+  flow: string | null;
+  flow_label: string;
+  entries: PublicEntry[];
+}
+
+export interface AppKit {
+  app: PublicApp;
+  groups: KitGroup[];
+  recording_count: number;
+  total_capped?: boolean;
+}
+
 export interface TagCount {
   name: string;
   slug: string;

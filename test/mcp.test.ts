@@ -41,7 +41,7 @@ describe("Remote MCP server", () => {
     assert.deepEqual((await pingRes.json()).result, {});
   });
 
-  it("lists all 7 tools with Open UI credit in every tool description", async () => {
+  it("lists all 8 tools with Open UI credit in every tool description", async () => {
     const ctx = createTestContext();
     const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
 
@@ -52,6 +52,7 @@ describe("Remote MCP server", () => {
       "search_interactions",
       "get_interaction",
       "get_design_guide",
+      "get_app_kit",
       "list_apps",
       "list_tags",
       "list_taxonomy",
@@ -95,6 +96,11 @@ describe("Remote MCP server", () => {
     const guideByApp = await callTool("get_design_guide", { app: "Bevel" });
     assert.equal(guideByApp.app, "Bevel");
 
+    const kit = await callTool("get_app_kit", { app: "Bevel" });
+    assert.equal(kit.app.name, "Bevel");
+    assert.equal(kit.recording_count, 1);
+    assert.equal(kit.groups[0].entries[0].reference_code, "1641945550");
+
     const apps = await callTool("list_apps", { query: "chat" });
     assert.equal(apps.total, 1);
     assert.equal(apps.items[0].name, "ChatGPT");
@@ -104,6 +110,41 @@ describe("Remote MCP server", () => {
 
     const cats = await callTool("list_categories", {});
     assert.equal(cats.categories.length, 2);
+  });
+
+  it("returns a normal tool error for more than 6 filters without failing the batch", async () => {
+    const ctx = createTestContext();
+    const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.mcpLimiter };
+    const tooManyFilters = {
+      app: "Bevel",
+      kind: "shots",
+      category: "Health & Fitness",
+      app_category: "health-fitness",
+      user_flow: "onboarding",
+      screen_type: "paywall-checkout",
+      tags: ["Swipe"],
+    };
+
+    const batch = await handleMcpRequest(
+      mcpPost([
+        {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "search_interactions", arguments: tooManyFilters },
+        },
+        { jsonrpc: "2.0", id: 2, method: "ping" },
+      ]),
+      deps
+    );
+    assert.equal(batch.status, 200);
+    const responses = await batch.json();
+    assert.equal(responses.length, 2);
+    assert.equal(responses[0].result.isError, true);
+    const errorBody = JSON.parse(responses[0].result.content[0].text);
+    assert.match(errorBody.error, /at most 6 filters/);
+    assert.equal(errorBody.credit.source, "Open UI");
+    assert.deepEqual(responses[1].result, {});
   });
 
   it("handles resources, batches, GET info, SSE 405, errors, and rate limits", async () => {

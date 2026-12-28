@@ -1,4 +1,5 @@
 import { toFacetFilters, type FacetFilter } from "../lib/entry-filters.ts";
+import { taxonomySlugify } from "../lib/taxonomy-vocab.ts";
 import type {
   AppRecord,
   CategoryCount,
@@ -47,8 +48,30 @@ interface Candidate {
   rank: number;
 }
 
+interface CandidateRow {
+  reference_code: string;
+  kind: string;
+  app: string;
+  app_slug: string;
+  title: string;
+  category: string | null;
+  tags_json: string;
+  duration_seconds: number | null;
+  sort_key: number;
+  has_video: number;
+  app_category: string | null;
+  user_flow: string | null;
+  screen_type: string | null;
+  ui_elements_json: string;
+  interaction_types_json: string;
+  rank: number;
+}
+
 /** Most matches counted and ranked for one search, to bound database reads. */
 export const MATCH_CAP = 500;
+
+/** Full-text matches examined before filters when a search combines text and filters. */
+export const FTS_SCAN_CAP = 1000;
 
 const ENTRY_COLUMNS = [
   "reference_code", "kind", "app", "app_slug", "title", "category", "description", "tags_json",
@@ -127,6 +150,45 @@ function mapEntryRow(row: EntryRow): EntryRecord {
   };
 }
 
+function toCandidate(row: CandidateRow): Candidate {
+  return {
+    reference_code: row.reference_code,
+    title: row.title,
+    app: row.app,
+    duration_seconds: row.duration_seconds,
+    sort_key: row.sort_key,
+    rank: row.rank,
+  };
+}
+
+/** Mirrors the facet values written to entry_facets by scripts/seed-sql.mjs. */
+function matchesFacet(row: CandidateRow, facet: string, wanted: string): boolean {
+  switch (facet) {
+    case "kind":
+      return row.kind === wanted;
+    case "app":
+      return row.app_slug === wanted;
+    case "category":
+      return row.category != null && taxonomySlugify(row.category) === wanted;
+    case "app_category":
+      return row.app_category === wanted;
+    case "user_flow":
+      return row.user_flow === wanted;
+    case "screen_type":
+      return row.screen_type === wanted;
+    case "tag":
+      return safeJsonArray(row.tags_json).some((tag) => taxonomySlugify(tag) === wanted);
+    case "ui_element":
+      return safeJsonArray(row.ui_elements_json).includes(wanted);
+    case "interaction_type":
+      return safeJsonArray(row.interaction_types_json).includes(wanted);
+    case "has_video":
+      return (row.has_video === 1 ? "1" : "0") === wanted;
+    default:
+      return false;
+  }
+}
+
 function mapAppRow(row: AppRow): AppRecord {
   return {
     slug: row.slug,
@@ -181,10 +243,16 @@ export class D1Repository implements IndexRepository {
     // One filter, newest first: the total is precomputed and the index is already in order.
     if (!match && ordered.length === 1 && sort === "newest") {
       const [facet, value] = ordered[0].filter;
+      // Pick the page of ids from the facet index first, so skipped rows never
+      // join to entries; then load only the page's entry details.
       const rows = await this.db
         .prepare(
-          `SELECT ${ENTRY_COLUMNS} FROM entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code ` +
-            `WHERE d.facet = ? AND d.value = ? ORDER BY d.sort_key, d.reference_code LIMIT ? OFFSET ?`
+          `WITH page AS MATERIALIZED (` +
+            `SELECT sort_key, reference_code FROM entry_facets WHERE facet = ? AND value = ? ` +
+            `ORDER BY sort_key, reference_code LIMIT ? OFFSET ?` +
+          `) ` +
+          `SELECT ${ENTRY_COLUMNS} FROM page CROSS JOIN entries e ON e.reference_code = page.reference_code ` +
+          `ORDER BY page.sort_key, page.reference_code`
         )
         .bind(facet, value, query.limit, query.offset)
         .all<EntryRow>();
@@ -194,10 +262,12 @@ export class D1Repository implements IndexRepository {
     // Everything else: list matching ids once, then load only the requested page.
     // Every order works on at most the newest MATCH_CAP matches (one extra row
     // tells us there are more), so no single search can scan the whole library.
-    const cap = MATCH_CAP + 1;
-    const candidates = await this.findCandidates(match, ordered.map((o) => o.filter), cap);
+    const { candidates, overflow: bounded } = await this.findCandidates(
+      match,
+      ordered.map((o) => o.filter)
+    );
     const total = Math.min(candidates.length, MATCH_CAP);
-    const overflow = candidates.length > total;
+    const overflow = bounded || candidates.length > total;
     candidates.length = total;
     candidates.sort(SORTERS[match && sort === "newest" ? "relevance" : sort]);
     const codes = candidates.slice(query.offset, query.offset + query.limit).map((c) => c.reference_code);
@@ -227,26 +297,50 @@ export class D1Repository implements IndexRepository {
     return counted.sort((a, b) => a.count - b.count);
   }
 
-  private async findCandidates(match: string | null, filters: FacetFilter[], cap: number): Promise<Candidate[]> {
-    // With text search FTS drives; otherwise the rarest filter does.
-    const [driver, ...rest] = match ? [undefined, ...filters] : filters;
+  private async findCandidates(
+    match: string | null,
+    filters: FacetFilter[]
+  ): Promise<{ candidates: Candidate[]; overflow: boolean }> {
+    if (match) {
+      // Filter only a bounded prefix of full-text matches; one extra row tells us
+      // whether more full-text matches existed beyond the prefix.
+      const scanCap = filters.length > 0 ? FTS_SCAN_CAP : MATCH_CAP;
+      const rows = await this.db
+        .prepare(
+          `WITH fts AS MATERIALIZED (` +
+            `SELECT reference_code, bm25(entries_fts) AS rank ` +
+            `FROM entries_fts WHERE entries_fts MATCH ? LIMIT ?` +
+          `) ` +
+            `SELECT e.reference_code, e.kind, e.app, e.app_slug, e.title, e.category, e.tags_json, ` +
+            `e.duration_seconds, e.sort_key, e.has_video, e.app_category, e.user_flow, ` +
+            `e.screen_type, e.ui_elements_json, e.interaction_types_json, fts.rank ` +
+            `FROM fts CROSS JOIN entries e ON e.reference_code = fts.reference_code`
+        )
+        .bind(match, scanCap + 1)
+        .all<CandidateRow>();
+      const all = rows.results;
+      const candidates = all
+        .slice(0, scanCap)
+        .filter((row) => filters.every(([facet, wanted]) => matchesFacet(row, facet, wanted)))
+        .map(toCandidate);
+      return { candidates, overflow: all.length > scanCap };
+    }
+
+    // No text search: the rarest filter drives the index walk.
+    const [driver, ...rest] = filters;
     const where: string[] = [];
     const params: unknown[] = [];
     let from: string;
 
-    if (match) {
-      from = "entries_fts CROSS JOIN entries e ON e.reference_code = entries_fts.reference_code";
-      where.push("entries_fts MATCH ?");
-      params.push(match);
-    } else if (!driver) {
+    if (!driver) {
       from = "entries e";
     } else {
       from = "entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code";
       where.push("d.facet = ?", "d.value = ?");
-      params.push(...(driver as FacetFilter));
+      params.push(...driver);
     }
 
-    for (const filter of rest as FacetFilter[]) {
+    for (const filter of rest) {
       where.push(
         "EXISTS (SELECT 1 FROM entry_facets x WHERE x.facet = ? AND x.value = ? " +
           "AND x.sort_key = e.sort_key AND x.reference_code = e.reference_code)"
@@ -256,14 +350,14 @@ export class D1Repository implements IndexRepository {
 
     const rows = await this.db
       .prepare(
-        `SELECT e.reference_code, e.title, e.app, e.duration_seconds, e.sort_key, ` +
-          `${match ? "bm25(entries_fts)" : "0"} AS rank FROM ${from} ${where.length ? `WHERE ${where.join(" AND ")} ` : ""}` +
-          (match ? "" : driver ? "ORDER BY d.sort_key, d.reference_code " : "ORDER BY e.sort_key, e.reference_code ") +
+        `SELECT e.reference_code, e.title, e.app, e.duration_seconds, e.sort_key, 0 AS rank ` +
+          `FROM ${from} ${where.length ? `WHERE ${where.join(" AND ")} ` : ""}` +
+          (driver ? "ORDER BY d.sort_key, d.reference_code " : "ORDER BY e.sort_key, e.reference_code ") +
           `LIMIT ?`
       )
-      .bind(...params, cap)
+      .bind(...params, MATCH_CAP + 1)
       .all<Candidate>();
-    return rows.results;
+    return { candidates: rows.results, overflow: rows.results.length > MATCH_CAP };
   }
 
   private async getEntriesByCodes(codes: string[]): Promise<EntryRecord[]> {

@@ -1,17 +1,14 @@
 /** Links to files on GitHub, and playing recordings from there. Nothing is copied to this site. */
+import { blobUrl, mediaPath, rawUrl } from "./github.js";
+
 let source = { repo: "", commit: "" };
 export const setSource = (meta) => { source = { repo: meta.source_repo, commit: meta.source_commit }; };
 export const getSource = () => source;
 
-const encode = (path) => path.split("/").map(encodeURIComponent).join("/");
-const isSafe = (path) => typeof path === "string" && !!path && !/^\/|\\|^[a-z]+:|(^|\/)\.\.(\/|$)/i.test(path);
-const inLibrary = (path) => (path.startsWith("library/") ? path : `library/${path}`);
-
-const rawUrl = (path) => (isSafe(path) ? `https://raw.githubusercontent.com/${source.repo}/${source.commit}/${encode(path)}` : null);
-export const mediaUrl = (path) => (isSafe(path) ? rawUrl(inLibrary(path)) : null);
-export const guideUrl = rawUrl;
+export const mediaUrl = (path) => rawUrl(source, mediaPath(path));
+export const guideUrl = (path) => rawUrl(source, path);
 export const githubUrl = (path, isMedia = false) =>
-  isSafe(path) ? `https://github.com/${source.repo}/blob/${source.commit}/${encode(isMedia ? inLibrary(path) : path)}` : `https://github.com/${source.repo}`;
+  blobUrl(source, isMedia ? mediaPath(path) : path) ?? `https://github.com/${source.repo}`;
 
 /**
  * GitHub labels videos as generic files. Chrome plays them anyway, but some

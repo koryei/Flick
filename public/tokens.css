@@ -50,7 +50,9 @@
   --halftone: #ff4b1f;
 
   /* Behind recordings. Posters have a white backdrop, and "multiply" lets the tile show through it. */
-  --tile: #f8ece4;
+  --mark: url("/logos/github.svg");                     /* GitHub's mark */
+
+  --tile: #f8ece4; --tile-dots: #e3cbbd; --app-tile: #fff5ee;
   --tile-hover: #f5e2d6;
   --poster-blend: multiply;
   --on-tile: #5b5053;
@@ -91,7 +93,9 @@
   /* Movement and spacing */
   --ease: cubic-bezier(.2, .8, .2, 1);
   --gutter: max(clamp(16px, 2.5vw, 36px), (100vw - 1680px) / 2);
-  --header: 68px;
+  --header: 68px;                   /* the part that stays while scrolling */
+  --header-top: 68px;               /* its full height at the top of a page */
+  --screen: calc(100svh - var(--header-top));
 
   /* Small drawn icons */
   --icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
@@ -106,7 +110,7 @@
   --line: #322c35; --line-strong: #57505a; --underline: #766d78; --control-edge: #857b87;
   --fill: #2b262d; --fill-hover: #3a343d;
   --shelf: #3a1a30;
-  --tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
+  --mark: url("/logos/github-white.svg"); --tile: #d9cdc6; --tile-dots: #bcaaa1; --app-tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
   --cue-deep: #ff8b6b; --selection: #7a3a1f; --success-tint: #3a1a30;
   --segment-on: #fff5ee; --on-segment: #1b181c;
   --danger: #ff7d9c; --on-danger: #1b181c; --danger-tint: #3a1420; --danger-ink: #ffc4d2;

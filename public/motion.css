@@ -1,0 +1,126 @@
+/*
+ * Movement between views, press feedback and loading states.
+ * js/motion.js starts each movement and names it on <html data-move="…">.
+ * The dots here are the same ones js/dots.js draws.
+ */
+
+/* ---- Between pages: the new page spreads out in dots from the click ---- */
+
+@property --spread { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* Clicks go through to the new page straight away, so moving fast is never blocked. js/motion.js covers the header. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; animation-timing-function: ease-out; }
+
+[data-move="page"], [data-move="theme"] { --lead: 90px; --step: 44px; }
+[data-move="theme"] { --lead: 0px; }
+[data-move="page"]::view-transition-group(root) { background: var(--cue); }
+
+/*
+ * Rings around the click, each filled with bigger dots than the one outside it, ending in solid page.
+ * Read from the outside in: ring 4 keeps small dots, ring 3 medium ones, and so on.
+ * The old page uses the same rings inside out and starts earlier, which leaves a band of orange between the two.
+ */
+[data-move="page"]::view-transition-old(root),
+[data-move="page"]::view-transition-new(root),
+[data-move="theme"]::view-transition-new(root) {
+  --front: calc(var(--spread) * (var(--reach) + var(--lead) + var(--step) * 5) - var(--behind));
+  --at: circle at var(--from-x) var(--from-y);
+  --dot: 14px 14px;
+  --ring-4: radial-gradient(var(--at), #000 max(0px, var(--front)), transparent calc(max(0px, var(--front)) + 1px));
+  --ring-3: radial-gradient(var(--at), #000 max(0px, var(--front) - var(--step)), transparent calc(max(0px, var(--front) - var(--step)) + 1px));
+  --ring-2: radial-gradient(var(--at), #000 max(0px, var(--front) - var(--step) * 2), transparent calc(max(0px, var(--front) - var(--step) * 2) + 1px));
+  --ring-1: radial-gradient(var(--at), #000 max(0px, var(--front) - var(--step) * 3), transparent calc(max(0px, var(--front) - var(--step) * 3) + 1px));
+  --solid: radial-gradient(var(--at), #000 max(0px, var(--front) - var(--step) * 4), transparent calc(max(0px, var(--front) - var(--step) * 4) + 1px));
+  --rings: var(--ring-4), radial-gradient(circle, #000 1.8px, transparent 2.4px), var(--ring-3), radial-gradient(circle, #000 3.6px, transparent 4.2px),
+    var(--ring-2), radial-gradient(circle, #000 5.4px, transparent 6px), var(--ring-1), radial-gradient(circle, #000 7.4px, transparent 8px), var(--solid);
+  animation: spread .6s cubic-bezier(.4, .1, .3, 1) both;
+  mix-blend-mode: normal;
+}
+[data-move="page"]::view-transition-new(root),
+[data-move="theme"]::view-transition-new(root) {
+  --behind: var(--lead);
+  mask-image: var(--rings);
+  mask-size: auto, var(--dot), auto, var(--dot), auto, var(--dot), auto, var(--dot), auto;
+  mask-composite: intersect, add, intersect, add, intersect, add, intersect, add, add;
+}
+[data-move="page"]::view-transition-old(root) {
+  --behind: 0px;
+  mask-image: linear-gradient(#000, #000), var(--rings);
+  mask-size: auto, auto, var(--dot), auto, var(--dot), auto, var(--dot), auto, var(--dot), auto;
+  mask-composite: exclude, intersect, add, intersect, add, intersect, add, intersect, add, add;
+}
+[data-move="theme"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+@keyframes spread { from { --spread: 0; } to { --spread: 1; } }
+
+/* The header stays put while pages change under it. */
+[data-move="page"] .site-header, [data-move="fade"] .site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation: none; z-index: 3; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+/* ---- Opening a recording: the tile grows into the player while the sheet rises behind it ---- */
+
+[data-move="open"] .detail-dialog[open], [data-move="close"] .detail-dialog[open] { view-transition-name: detail; }
+::view-transition-group(detail) { z-index: 1; }
+::view-transition-group(recording) { z-index: 2; overflow: clip; border-radius: var(--radius); }
+::view-transition-old(recording), ::view-transition-new(recording) { height: 100%; object-fit: cover; }
+[data-move="open"]::view-transition-group(recording) { animation-duration: .42s; animation-timing-function: var(--ease); }
+[data-move="open"]::view-transition-old(recording), [data-move="open"]::view-transition-new(recording) { animation-duration: .24s; }
+[data-move="open"]::view-transition-new(detail) { animation: sheet-in .38s var(--ease) both; }
+[data-move="open"]::view-transition-old(detail) { animation: fade-out .16s ease-out both; }
+[data-move="close"]::view-transition-group(recording) { animation-duration: .3s; animation-timing-function: var(--ease); }
+[data-move="close"]::view-transition-old(recording), [data-move="close"]::view-transition-new(recording) { animation-duration: .18s; }
+[data-move="close"]::view-transition-old(detail) { animation: sheet-out .18s ease-out both; }
+/* Solid early on, so the list behind never shows through the words. */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(36px) scale(.985); } 30% { opacity: 1; } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(16px) scale(.99); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Next and previous slide past each other. */
+[data-move="next"] { --slide: 1; }
+[data-move="previous"] { --slide: -1; }
+[data-move="next"]::view-transition-old(recording), [data-move="previous"]::view-transition-old(recording) { animation: slide-out .16s ease-out both; }
+[data-move="next"]::view-transition-new(recording), [data-move="previous"]::view-transition-new(recording) { animation: slide-in .32s var(--ease) both; }
+@keyframes slide-out { to { opacity: 0; transform: translateX(calc(var(--slide) * -32px)); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(calc(var(--slide) * 56px)); } }
+
+/* Filters change the list in place. A short fade shows that it did. */
+.is-updated .results-main > .grid, .is-updated .app-grid { animation: settle .2s ease-out; }
+@keyframes settle { from { opacity: .35; } }
+
+/* ---- Pressing ---- */
+
+.icon-button, .speed, .chip, .quick, .tag, .client, .card-copy, .segments button, .site-nav a, .site-links a, .app-row, .app-match, .icon-link .app-icon, .jump a { transition: scale .15s ease-out, background-color .15s, color .15s, border-color .15s, opacity .15s, transform .15s var(--ease); }
+.icon-button:not(:disabled):active, .speed:active, .chip:active, .quick:active, .tag:active, .client:active, .segments button:active, .site-nav a:active, .site-links a:not(.button):active, .jump a:active, .icon-link:active .app-icon { scale: .96; }
+/* Bigger things move less, or the whole screen seems to jump. */
+.card-link .tile, .mini .tile, .pick .tile, .gesture-shot .tile, .cover { transition: scale .18s ease-out, background-color .15s; }
+.card-link:active .tile, .mini:active .tile, .pick:active .tile, .gesture-shot:active .tile, .cover:active, .app-row:active, .app-match:active { scale: .975; }
+.down-link .icon { transition: translate .2s var(--ease); }
+@media (hover: hover) { .down-link:hover .icon { translate: 0 3px; } }
+
+/* ---- Waiting ---- */
+
+/* Tiles breathe in dots until their picture arrives, one after another across the row. */
+.tile > img { transition: opacity .25s ease-out; }
+.tile.is-loading > img { opacity: 0; }
+.tile.is-loading::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, var(--tile-dots) 2.6px, transparent 3.1px) center / 14px 14px; animation: breathe 1.1s ease-in-out infinite alternate; }
+:nth-child(4n + 2) > .tile.is-loading::before, :nth-child(4n + 2) > * > .tile.is-loading::before, .tile.is-loading:nth-child(4n + 2)::before { animation-delay: -.9s; }
+:nth-child(4n + 3) > .tile.is-loading::before, :nth-child(4n + 3) > * > .tile.is-loading::before, .tile.is-loading:nth-child(4n + 3)::before { animation-delay: -.65s; }
+:nth-child(4n) > .tile.is-loading::before, :nth-child(4n) > * > .tile.is-loading::before, .tile.is-loading:nth-child(4n)::before { animation-delay: -.4s; }
+@keyframes breathe { from { opacity: .25; } to { opacity: 1; } }
+
+/* The player: a row of dots runs along the bottom edge while the recording loads. */
+.stage.is-loading::after { content: ""; position: absolute; inset: auto 16px 16px; height: 8px; background: linear-gradient(90deg, var(--track) 40%, var(--cue-on-tile) 50%, var(--track) 60%) 0 0 / 300% 100%; mask: radial-gradient(circle, #000 3px, transparent 3.5px) 0 0 / 11px 8px round; animation: run 1.1s linear infinite; }
+@keyframes run { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* A button waiting for another site: three dots after its words. */
+.button.is-waiting { pointer-events: none; }
+.button.is-waiting::after { content: ""; width: 22px; height: 6px; background: radial-gradient(circle, currentColor 2.4px, transparent 2.9px) 0 0 / 8px 6px; animation: breathe .5s ease-in-out infinite alternate; }
+
+/* Less motion: every change becomes a fade, and nothing pulses, slides or shrinks. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scale: none !important; translate: none !important; }
+  .button:not(:disabled):active { transform: none; }
+  a:active, button:not(:disabled):active { opacity: .7; }
+}

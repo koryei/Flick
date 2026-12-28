@@ -1,7 +1,9 @@
 /** Reusable pieces of interface. They take data and return elements; they never load or store anything. */
 import { el, icon, number, plural, seconds } from "./dom.js";
+import { dotPicture } from "./dots.js";
 import { copyGuideButton } from "./guide.js";
 import { mediaUrl, previewOnHover } from "./media.js";
+import { sceneArt } from "./scenes.js";
 
 export const recordingsLink = (params) => `/?${new URLSearchParams(params)}`;
 
@@ -10,6 +12,14 @@ export function openLink(recording) {
   url.searchParams.set("code", recording.code);
   return url.pathname + url.search;
 }
+
+/** The coloured section that opens a page. It fills the screen, with a dot picture of what the page holds. */
+export const pageHead = ({ colour, scene, title, lead }, ...extra) =>
+  el(`header.opening.is-${colour}`, {}, sceneArt(scene),
+    el("div.opening-words", {}, el("h1", { tabIndex: -1 }, title), lead && el("p.lead", {}, lead), ...extra));
+
+/** Moves down to the content below the opening section. */
+export const downLink = (label, id) => el("a.button.down-link", { href: `#${id}` }, label, icon("down"));
 
 /** The app's own icon from GitHub, or its first letter when the library has none. */
 export function appIcon(app, size = "") {
@@ -22,9 +32,12 @@ export function appIcon(app, size = "") {
 
 export function poster(recording, { eager = false } = {}) {
   const tile = el(`span.tile.is-${recording.kind}`, { "data-code": recording.code });
+  // Dots breathe in the tile until its picture arrives (styles.css).
+  tile.classList.add("is-loading");
+  const settle = () => tile.classList.remove("is-loading");
   tile.append(el("img", {
     alt: "", width: 800, height: 800, loading: eager ? "eager" : "lazy", decoding: "async", src: mediaUrl(recording.poster),
-    onerror: () => tile.classList.add("is-missing"),
+    onload: settle, onerror: () => { settle(); tile.classList.add("is-missing"); },
   }));
   previewOnHover(tile, recording);
   return tile;
@@ -57,11 +70,11 @@ export function appRow(app) {
       el("span.app-row-meta", {}, plural(app.recordings.length, "recording"))));
 }
 
-export function chip(label, onRemove) {
-  return el("button.chip", { type: "button", onclick: onRemove, "aria-label": `Remove ${label}` }, label, icon("close"));
+export function chip(label, onRemove, picture = null) {
+  return el("button.chip", { type: "button", onclick: onRemove, "aria-label": `Remove ${label}` }, picture, label, icon("close"));
 }
 
 export const emptyState = (title, body, ...actions) =>
-  el("div.empty", {}, el("h2", {}, title), el("p", {}, body), el("div.actions", {}, actions));
+  el("div.empty", {}, dotPicture("search"), el("h2", {}, title), el("p", {}, body), el("div.actions", {}, actions));
 
 export const countLabel = (n) => el("span.count", {}, number(n));

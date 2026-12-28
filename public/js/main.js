@@ -2,43 +2,35 @@
 import { accountPage, SIGNING_IN } from "./account.js";
 import { createCatalog } from "./catalog.js";
 import { hideDetail, showDetail, wireDetail } from "./detail.js";
-import { copyButton, el } from "./dom.js";
-import { dotMeter, dotName } from "./dots.js";
+import { aboutPage } from "./about.js";
+import { connectPage } from "./connect.js";
+import { el } from "./dom.js";
+import { dotName } from "./dots.js";
 import { forgetTiles, setSource } from "./media.js";
-import { appPage, appsPage, categoriesPage, elementsPage, flowsPage, notFound } from "./pages.js";
-import { recordingsPage } from "./recordings.js";
+import { isCalm, move, slidePill } from "./motion.js";
+import { appPage, appsPage, categoriesPage, elementsPage, flowsPage, loadingPage, notFound } from "./pages.js";
+import { pageHead } from "./parts.js";
+import { loadingHome, recordingsPage } from "./recordings.js";
 
 const SITE = "Flick";
 const main = document.getElementById("main");
 const searchBox = document.getElementById("search");
 
-const fromTemplate = (id) => () => {
-  const page = document.getElementById(id).content.cloneNode(true);
-  if (location.hostname.toLowerCase().endsWith("aarav.wtf")) {
-    for (const code of page.querySelectorAll("code")) {
-      code.textContent = code.textContent
-        .replaceAll("mcp.design.koryei.tech", "mcp.design.aarav.wtf")
-        .replaceAll("api.design.koryei.tech", "api.design.aarav.wtf");
-    }
-  }
-  for (const block of page.querySelectorAll("[data-copy]")) {
-    block.append(copyButton(block.dataset.copy, () => block.querySelector("code").textContent));
-  }
-  for (const holder of page.querySelectorAll("[data-dots]")) holder.replaceWith(dotMeter(100, Number(holder.dataset.dots)));
-  return page;
-};
 const PAGES = {
   "/": { title: "Copy the motion from real apps", view: recordingsPage, needsCatalog: true },
   "/apps": { title: "Apps", view: appsPage, needsCatalog: true },
   "/categories": { title: "Categories", view: categoriesPage, needsCatalog: true },
   "/flows": { title: "Flows", view: flowsPage, needsCatalog: true },
   "/elements": { title: "Elements", view: elementsPage, needsCatalog: true },
-  "/connect": { title: "Connect", view: fromTemplate("connect-page") },
-  "/about": { title: "About", view: fromTemplate("about-page") },
+  "/connect": { title: "Connect", view: connectPage },
+  "/about": { title: "About", view: aboutPage },
   "/account": { title: "Account", view: accountPage },
 };
 
 let catalog = null;
+let catalogArrived;
+/** Pages that open before the library has loaded use this to add their pictures when it does. */
+const whenCatalog = new Promise((resolve) => { catalogArrived = resolve; });
 let sequence = null;
 let shownPage = null;
 
@@ -64,23 +56,33 @@ function setParams(patch, { replace = false } = {}) {
   navigate(url.pathname + url.search.replaceAll("%2C", ","), { replace, stay: true });
 }
 
-export function navigate(href, { replace = false, stay = false } = {}) {
+/**
+ * Goes to an address. `from` is the clicked point, which the new page spreads out from.
+ * Without one (keyboard, search) it fades. `step` says which way someone is moving through recordings.
+ */
+export function navigate(href, { replace = false, stay = false, from = null, step } = {}) {
   const url = new URL(href, location.href);
   const samePage = pageKey(url) === shownPage;
   if (!replace) saveState({ y: scrollY });
   history[replace ? "replaceState" : "pushState"](samePage ? { ...history.state, internal: !replace || history.state?.internal } : { internal: true }, "", url);
-  render({ stay });
-  if (!samePage && !url.hash) scrollTo(0, 0);
-  if (url.hash) document.getElementById(url.hash.slice(1))?.scrollIntoView();
+  const show = () => {
+    render({ stay, step });
+    if (!samePage && !url.hash) scrollTo(0, 0);
+    if (url.hash) document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: samePage && !isCalm() ? "smooth" : "auto" });
+  };
+  // Filters update in place, and recordings have their own movement (detail.js).
+  if (samePage || stay) show();
+  else move(from ? "page" : "fade", show, { from });
 }
 
 function drawPage(page, { stay }) {
   const focusKey = document.activeElement?.dataset?.focus;
   const scrollers = [".rail .filters", "#filter-sheet-body"].map((s) => [s, document.querySelector(s)?.scrollTop ?? 0]);
-  const context = { catalog, slug: page.slug, params: new URLSearchParams(location.search), setParams, setSequence: (codes) => { sequence = codes; }, history: { visible: history.state?.visible, save: saveState } };
+  const context = { catalog, whenCatalog, slug: page.slug, params: new URLSearchParams(location.search), setParams, setSequence: (codes) => { sequence = codes; }, history: { visible: history.state?.visible, save: saveState } };
   sequence = null;
   forgetTiles();
   main.replaceChildren(page.view(context));
+  main.classList.toggle("is-updated", stay && document.activeElement !== searchBox);
   if (stay) {
     for (const [selector, top] of scrollers) { const node = document.querySelector(selector); if (node) node.scrollTop = top; }
     if (focusKey) document.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
@@ -90,7 +92,7 @@ function drawPage(page, { stay }) {
   }
 }
 
-function render({ stay = false } = {}) {
+function render({ stay = false, step } = {}) {
   const page = matchPage(location.pathname);
   const params = new URLSearchParams(location.search);
   if (page.needsCatalog && !catalog) return;
@@ -99,16 +101,23 @@ function render({ stay = false } = {}) {
     drawPage(page, { stay });
     shownPage = key;
     if (document.activeElement !== searchBox) searchBox.value = page.path === "/" ? params.get("q") ?? "" : "";
-    for (const link of document.querySelectorAll(".site-nav a, .site-links a")) {
-      const target = link.getAttribute("href");
-      const current = page.path === target || (target === "/apps" && page.slug);
-      current ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
-    }
+    markCurrent(page);
   }
   const recording = catalog?.byCode.get(params.get("code"));
-  if (recording) showDetail(recording, { catalog, sequence: sequence ?? codesOnPage(), go: (code) => { const url = new URL(location.href); url.searchParams.set("code", code); navigate(url.href, { replace: true }); }, close: closeDetail });
+  if (recording) showDetail(recording, { catalog, sequence: sequence ?? codesOnPage(), step, go: (code, way) => { const url = new URL(location.href); url.searchParams.set("code", code); navigate(url.href, { replace: true, step: way }); }, close: closeDetail });
   else hideDetail();
   document.title = `${recording?.title ?? page.title} · ${SITE}`;
+}
+
+function markCurrent(page) {
+  const links = [...document.querySelectorAll(".site-nav a, .site-links a")];
+  const last = links.find((link) => link.hasAttribute("aria-current"));
+  for (const link of links) {
+    const target = link.getAttribute("href");
+    const current = page.path === target || (target === "/apps" && page.slug);
+    current ? link.setAttribute("aria-current", "page") : link.removeAttribute("aria-current");
+    if (current) slidePill(last, link);
+  }
 }
 
 const codesOnPage = () => [...new Set([...main.querySelectorAll("[data-open]")].map((node) => node.dataset.open))];
@@ -138,20 +147,24 @@ function wirePage() {
   history.scrollRestoration = "manual";
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
-    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link || link.hasAttribute("download") || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const url = new URL(link.href);
     if (url.origin !== location.origin || url.pathname.startsWith("/auth/") || url.pathname.endsWith(".json")) return;
     event.preventDefault();
     const code = link.dataset.open;
     if (code && document.getElementById("detail").open) return navigate(url.href, { replace: true });
-    navigate(url.href);
+    // A keyboard "click" has no position, and people who use one move often, so it gets the short fade.
+    navigate(url.href, { from: event.detail ? { x: event.clientX, y: event.clientY } : null });
     if (code) saveState({ openedHere: true });
   });
-  addEventListener("popstate", () => {
-    const before = shownPage;
-    render();
-    if (shownPage !== before) scrollTo(0, history.state?.y ?? 0);
+  addEventListener("popstate", (event) => {
+    if (pageKey(location) === shownPage) return render();
+    const show = () => { render(); scrollTo(0, history.state?.y ?? 0); };
+    // Some phones already animate the back swipe themselves.
+    event.hasUAVisualTransition ? show() : move("fade", show);
   });
+  // iPhones only show the pressed state of a control when the page listens for touches.
+  document.addEventListener("touchstart", () => {}, { passive: true });
   let idle;
   addEventListener("scroll", () => { clearTimeout(idle); idle = setTimeout(() => saveState({ y: scrollY }), 200); }, { passive: true });
 
@@ -193,13 +206,18 @@ async function start() {
     setSource(index.meta);
     catalog = createCatalog(index, facets, hints, taxonomy);
     resolveOldLinks();
-    render();
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    else scrollTo(0, history.state?.y ?? 0);
+    catalogArrived(catalog);
+    const show = () => {
+      render();
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      else scrollTo(0, history.state?.y ?? 0);
+    };
+    // A page that needed the library fades in over its loading view. Others are already up.
+    pageKey(location) === shownPage ? render() : move("fade", show);
   } catch (error) {
     console.error(error);
-    main.replaceChildren(el("div.empty", {}, el("h1", {}, "The library didn’t load"), el("p", {}, "Check your connection, then try again."),
-      el("div.actions", {}, el("button.button.is-primary", { type: "button", onclick: () => location.reload() }, "Load again"))));
+    main.replaceChildren(pageHead({ colour: "butter", scene: "lost", title: "The library didn’t load", lead: "Check your connection, then try again." },
+      el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => location.reload() }, "Load again"))));
   }
 }
 
@@ -207,5 +225,11 @@ wirePage();
 // The catalogue used to live at /recordings.
 if (location.pathname === "/recordings") history.replaceState(history.state, "", `/${location.search}`);
 document.getElementById("dot-name").append(dotName());
-if (!matchPage(location.pathname).needsCatalog) render();
+const first = matchPage(location.pathname);
+if (!first.needsCatalog) render();
+else {
+  const isHome = !new URLSearchParams(location.search).size || new URLSearchParams(location.search).has("code");
+  markCurrent(first);
+  main.replaceChildren(first.path === "/" ? loadingHome(isHome) : loadingPage(first.path.slice(1)));
+}
 start();
