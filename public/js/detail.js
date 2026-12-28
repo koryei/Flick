@@ -19,7 +19,7 @@ function buildPlayer(recording) {
   const video = el("video", { muted: true, loop: true, playsInline: true, preload: "auto", poster: mediaUrl(recording.poster), "aria-label": `Recording: ${recording.title}` });
   const stage = el(`div.stage.is-${recording.kind}`, {}, video);
   const button = (label, name, onclick) => el("button.icon-button", { type: "button", "aria-label": label, title: label, onclick }, icon(name));
-  const time = el("span.time", {}, `0.0s / ${seconds(recording.seconds)}`);
+  const time = el("span.time", {}, `0:00 / ${seconds(recording.seconds)}`);
   const scrub = el("input.scrub", { type: "range", min: 0, max: recording.seconds ?? 1, step: 0.01, value: 0, "aria-label": "Position in recording" });
   const length = () => video.duration || recording.seconds || 1;
 
