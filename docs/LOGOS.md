@@ -5,6 +5,7 @@ Each file in `public/logos/` is the owner's own artwork, unchanged. They show wh
 | File | Owner | Downloaded from | How Flick uses it |
 | --- | --- | --- | --- |
 | `github.svg` | GitHub | [brand.github.com](https://brand.github.com/foundations/logo) (GitHub_Logos.zip) | On the GitHub sign-in button and on links to GitHub, in black or white only |
+| `github-white.svg` | GitHub | [brand.github.com](https://brand.github.com/foundations/logo) (GitHub_Logos.zip) | On the GitHub sign-in button and on links to GitHub, in black or white only |
 | `vscode.svg` | Microsoft | [code.visualstudio.com/brand](https://code.visualstudio.com/brand) | Next to the VS Code setup steps |
 | `mcp.svg` | Model Context Protocol, LF Projects | [modelcontextprotocol/modelcontextprotocol](https://github.com/modelcontextprotocol/modelcontextprotocol) (docs/favicon.svg) | Only as a link to modelcontextprotocol.io |
 

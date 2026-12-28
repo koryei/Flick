@@ -81,18 +81,18 @@ main > .opening, main > * > .opening:only-child { margin-bottom: 0; }
 .button:disabled { opacity: .55; cursor: progress; }
 .button.is-primary { color: var(--on-action); background: var(--action); border-color: var(--action); }
 .button.is-primary:hover { background: var(--action-hover); }
-.button.is-dark { --mark: #fff; color: var(--cream); background: var(--night); border-color: var(--night); }
+.button.is-dark { --mark: url("/logos/github-white.svg"); color: var(--cream); background: var(--night); border-color: var(--night); }
 .button.is-dark:hover { background: var(--night-raised); }
 .button.is-danger { color: var(--on-danger); background: var(--danger); border-color: var(--danger); }
 .button-icon { display: inline-flex; }
 
 /* GitHub's own mark, on sign-in and on every link that leaves for GitHub. Their rules allow black or white only (docs/LOGOS.md). */
 /* The mark sits on unbreakable spaces, so it never ends a line without its link. */
-a[href="/auth/github/login"]::before, a[href^="https://github.com/"]::before { content: "\a0\a0\a0\a0\a0\a0"; font: 400 1em/1 var(--font-text); background: var(--mark); mask: url("/logos/github.svg") left center / auto .96em no-repeat; forced-color-adjust: none; }
-.button[href="/auth/github/login"]::before, .button[href^="https://github.com/"]::before { content: ""; width: 20px; height: 20px; mask-size: contain; }
+a[href="/auth/github/login"]::before, a[href^="https://github.com/"]::before { content: "\a0\a0\a0\a0\a0\a0"; font: 400 1em/1 var(--font-text); background: var(--mark) left center / auto .96em no-repeat; forced-color-adjust: none; }
+.button[href="/auth/github/login"]::before, .button[href^="https://github.com/"]::before { content: ""; width: 20px; height: 20px; background-size: contain; }
 .prose a::before { content: none !important; }
-.is-cue, .is-pink, .is-butter, .is-cream, .button.is-primary { --mark: #000; }
-.is-night, .site-footer { --mark: #fff; }
+.is-cue, .is-pink, .is-butter, .is-cream, .button.is-primary { --mark: url("/logos/github.svg"); }
+.is-night, .site-footer { --mark: url("/logos/github-white.svg"); }
 /* Copy turning into a tick: the new icon grows out of a soft blur. */
 [data-swapped] .button-icon .icon { transition: opacity .3s cubic-bezier(.2, 0, 0, 1), scale .3s cubic-bezier(.2, 0, 0, 1), filter .3s cubic-bezier(.2, 0, 0, 1); }
 @starting-style { [data-swapped] .button-icon .icon { opacity: 0; scale: .25; filter: blur(4px); } }

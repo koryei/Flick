@@ -50,7 +50,7 @@
   --halftone: #ff4b1f;
 
   /* Behind recordings. Posters have a white backdrop, and "multiply" lets the tile show through it. */
-  --mark: #000;                     /* GitHub's mark */
+  --mark: url("/logos/github.svg");                     /* GitHub's mark */
 
   --tile: #f8ece4; --tile-dots: #e3cbbd; --app-tile: #fff5ee;
   --tile-hover: #f5e2d6;
@@ -110,7 +110,7 @@
   --line: #322c35; --line-strong: #57505a; --underline: #766d78; --control-edge: #857b87;
   --fill: #2b262d; --fill-hover: #3a343d;
   --shelf: #3a1a30;
-  --mark: #fff; --tile: #d9cdc6; --tile-dots: #bcaaa1; --app-tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
+  --mark: url("/logos/github-white.svg"); --tile: #d9cdc6; --tile-dots: #bcaaa1; --app-tile: #d9cdc6; --tile-hover: #e6dad2; --cue-on-tile: #c5330a;
   --cue-deep: #ff8b6b; --selection: #7a3a1f; --success-tint: #3a1a30;
   --segment-on: #fff5ee; --on-segment: #1b181c;
   --danger: #ff7d9c; --on-danger: #1b181c; --danger-tint: #3a1420; --danger-ink: #ffc4d2;
