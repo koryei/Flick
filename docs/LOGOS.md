@@ -9,15 +9,12 @@ Each file in `public/logos/` is the owner's own artwork, unchanged. They show wh
 | `vscode.svg` | Microsoft | [code.visualstudio.com/brand](https://code.visualstudio.com/brand) | Next to the VS Code setup steps |
 | `mcp.svg` | Model Context Protocol, LF Projects | [modelcontextprotocol/modelcontextprotocol](https://github.com/modelcontextprotocol/modelcontextprotocol) (docs/favicon.svg) | Only as a link to modelcontextprotocol.io |
 | `apple.svg` | Apple Inc. (trademark) | [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons) | Only as the icon of the app entry named Apple. Apple limits use of its logo; remove it if Apple asks |
+| `claude-code.svg` | Anthropic (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Claude Code setup steps |
+| `codex.svg` | OpenAI (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Codex setup steps |
+| `antigravity.svg` | Google (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Antigravity setup steps |
+| `grok.svg` | xAI (trademark) | [@lobehub/icons-static-svg 1.107.0](https://github.com/lobehub/lobe-icons) | Next to the Grok Build setup steps |
 
-## Shown by name only
-
-- **Claude Code:** Anthropic's [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines) ask for approval before its logos are used.
-- **Codex:** OpenAI's [brand guidelines](https://openai.com/brand/) ask for permission.
-- **Gemini CLI:** Google's [trademark rules](https://partnermarketinghub.withgoogle.com/brands/google/trademarks-and-terms/trademark-guidelines-for-proper-usage/) only cover approved uses.
-- **Grok Build:** this used to be Cursor, so the Cursor logo is out of date.
-
-Their setup steps use a plain terminal or window icon instead. These entries are tool names in the setup steps, not app logos, so this section is unchanged.
+Anthropic, OpenAI, Google and xAI limit how their logos are used. We show these four only to name each tool, and remove any of them if its owner asks.
 
 ## App logos in `public/logos/apps/`
 

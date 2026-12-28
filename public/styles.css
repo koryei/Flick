@@ -381,6 +381,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .client:hover { border-color: var(--line-strong); background: var(--surface-hover); }
 .client[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 .client-mark { width: 22px; height: 22px; }
+/* A black mark turns white on dark surfaces. */
+.client-mark.is-mono { filter: invert(var(--mono-invert)); }
+.client[aria-selected="true"] .is-mono { filter: invert(calc(1 - var(--mono-invert))); }
 .client-panel { display: grid; gap: 12px; }
 .client-panel code { font: .92em var(--font-code); }
 .mcp-link { font-weight: 600; white-space: nowrap; }

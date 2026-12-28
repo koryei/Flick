@@ -10,19 +10,18 @@ const json = (value) => JSON.stringify(value, null, 2);
 
 /**
  * How each tool wants to be told about a remote MCP server, checked against its own
- * documentation in December 2026. `logo` is only set where the owner's rules allow
- * showing one here (docs/LOGOS.md). The others get a plain icon.
+ * documentation in December 2026. Who owns each `logo` is listed in docs/LOGOS.md.
  */
 const CLIENTS = [
-  { name: "Claude Code", icon: "terminal", where: "Run this in your terminal.",
+  { name: "Claude Code", logo: "/logos/claude-code.svg", where: "Run this in your terminal.",
     setup: (url) => `claude mcp add --transport http flick ${url} --header "Authorization: Bearer ${KEY}"` },
   { name: "VS Code", logo: "/logos/vscode.svg", where: ["Add this to ", "~/.copilot/mcp-config.json", "."],
     setup: (url) => json({ mcpServers: { flick: { type: "http", url, headers: { Authorization: `Bearer ${KEY}` }, tools: ["*"] } } }) },
-  { name: "Codex", icon: "terminal", where: ["Add this to ", "~/.codex/config.toml", "."],
+  { name: "Codex", logo: "/logos/codex.svg", where: ["Add this to ", "~/.codex/config.toml", "."],
     setup: (url) => `[mcp_servers.flick]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${KEY}" }` },
-  { name: "Gemini CLI", icon: "terminal", where: "Run this in your terminal.",
-    setup: (url) => `gemini mcp add -s user --transport http --header "Authorization: Bearer ${KEY}" flick ${url}` },
-  { name: "Grok Build", icon: "window", where: ["This was Cursor. Add this to ", "~/.cursor/mcp.json", "."],
+  { name: "Antigravity", logo: "/logos/antigravity.svg", where: ["Add this to ", "~/.gemini/config/mcp_config.json", "."],
+    setup: (url) => json({ mcpServers: { flick: { serverUrl: url, headers: { Authorization: `Bearer ${KEY}` } } } }) },
+  { name: "Grok Build", logo: "/logos/grok.svg", mono: true, where: ["This was Cursor. Add this to ", "~/.cursor/mcp.json", "."],
     setup: () => mcpConfig(KEY) },
   { name: "Other", icon: "window", where: "Add this to your tool’s MCP settings. Won’t connect? Your tool may use other field names, so check its docs.",
     setup: () => mcpConfig(KEY) },
@@ -42,7 +41,7 @@ function clientPicker() {
       choose(at);
       tabs[at].focus();
     },
-  }, client.logo ? el("img.client-mark", { src: client.logo, alt: "", width: 22, height: 22 }) : icon(client.icon), el("span", {}, client.name)));
+  }, client.logo ? el(client.mono ? "img.client-mark.is-mono" : "img.client-mark", { src: client.logo, alt: "", width: 22, height: 22 }) : icon(client.icon), el("span", {}, client.name)));
 
   const choose = (at) => {
     const client = CLIENTS[at];
