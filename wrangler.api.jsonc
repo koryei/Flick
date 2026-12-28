@@ -26,7 +26,7 @@
     {
       "binding": "DB",
       "database_name": "flick",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "3d395c72-755d-4ad7-a53c-fb2a925bf871"
     }
   ],
   "ratelimits": [
