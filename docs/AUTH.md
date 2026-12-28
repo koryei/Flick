@@ -2,13 +2,14 @@
 
 ## What people can do
 
-1. Sign in with GitHub on `design.aarav.wtf` or `design.koryei.tech`.
+1. Sign in with GitHub on `design.koryei.tech`.
 2. Create up to 10 API keys. A key is shown once; only a one-way fingerprint and
    its last 4 characters are stored. Revoking a key takes effect immediately.
 3. Call the REST API or MCP server with `Authorization: Bearer <key>` (or `X-API-Key`).
 
-Keys start with `aarav-` or `koryei-`, after the domain the account was **first**
-created on. The same GitHub account is one user on both domains, with one quota.
+Keys start with `koryei-` (if `design.aarav.wtf` is added later, accounts created
+there get `aarav-` keys). The same GitHub account is one user across domains,
+with one shared quota.
 
 ## Limits
 
@@ -27,58 +28,60 @@ batch counts separately. Going over returns HTTP 429 with `Retry-After` and
 
 ## One-time setup (owner)
 
-### 1. Two GitHub OAuth apps
+### 1. GitHub OAuth app
 
 GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.
 
-| Setting | App 1 | App 2 |
+| Setting | Launch app (`koryei.tech`) | Optional later (`aarav.wtf`) |
 | --- | --- | --- |
-| Application name | `Cue Index` | `Cue Index (koryei.tech)` |
-| Homepage URL | `https://design.aarav.wtf` | `https://design.koryei.tech` |
-| Authorization callback URL | `https://design.aarav.wtf/auth/github/callback` | `https://design.koryei.tech/auth/github/callback` |
+| Application name | `Flick` | `Flick (aarav.wtf)` |
+| Homepage URL | `https://design.koryei.tech` | `https://design.aarav.wtf` |
+| Authorization callback URL | `https://design.koryei.tech/auth/github/callback` | `https://design.aarav.wtf/auth/github/callback` |
 | Wildcard matching (if shown) | off | off |
 | Enable Device Flow | off | off |
 | Expire user access tokens (if shown) | either; the token is used once and thrown away | either |
 
-No scope is requested, so the apps can only read public profile information.
+No scope is requested, so the app can only read public profile information.
 
-### 2. Four secrets, on the website Worker (`cue-index-site`)
+### 2. Two secrets, on the website Worker (`flick-site`)
 
 Run each command and paste the value when asked. Never put them in a file in the repo.
 
 ```bash
-npx wrangler secret put GITHUB_CLIENT_ID_AARAV
-npx wrangler secret put GITHUB_CLIENT_SECRET_AARAV
 npx wrangler secret put GITHUB_CLIENT_ID_KORYEI
 npx wrangler secret put GITHUB_CLIENT_SECRET_KORYEI
 ```
 
-The API Worker (`cue-index-api`) needs no secrets.
+The API Worker (`flick-api`) needs no secrets.
+
+To add `aarav.wtf` later, append its custom domains in `wrangler.jsonc` and
+`wrangler.api.jsonc`, create the second OAuth app above, and set
+`GITHUB_CLIENT_ID_AARAV` and `GITHUB_CLIENT_SECRET_AARAV` on `flick-site`.
 
 ### 3. Database
 
-`npm run cf:d1:remote` now also applies `db/auth-schema.sql`. That file never
-drops anything, so re-running it keeps accounts and keys. To add only the
-account tables:
+`db/schema.sql` contains both the index tables and the account tables (`users`,
+`sessions`, `api_keys`). Re-running `db/schema.sql` and `db/seed.sql` drops and
+rebuilds only the index tables; account tables use `CREATE TABLE IF NOT EXISTS`
+and are never dropped, so accounts and API keys survive every re-sync.
 
 ```bash
-npx wrangler d1 execute cue-index --remote --file=db/auth-schema.sql
+npm run cf:d1:remote
 ```
 
 ### Trying sign-in locally
 
-Make a third OAuth app with callback `http://localhost:8787/auth/github/callback`,
+Make an OAuth app with callback `http://localhost:8787/auth/github/callback`,
 put its ID and secret in `.dev.vars` (already ignored by git) as
-`GITHUB_CLIENT_ID_AARAV` and `GITHUB_CLIENT_SECRET_AARAV`, then run
+`GITHUB_CLIENT_ID_KORYEI` and `GITHUB_CLIENT_SECRET_KORYEI`, then run
 `npm run cf:d1:local` and `npm run cf:dev`. `npm run dev:local` has no sign-in.
 
-## Why `koryei.tech` is no longer a redirect
+## Why `koryei.tech` is not redirected
 
 A sign-in cookie belongs to one domain, and a key is named after the domain the
-person signed up on. A redirect would send everyone to `aarav.wtf`, so nobody
-could get a `koryei-` key. Many API clients also drop the key when a redirect
-points at a different host. Both domains are therefore served directly. Do **not**
-add Cloudflare redirect rules for `koryei.tech`.
+person signed up on. Many API clients also drop the key when a redirect points at
+a different host. Serve every configured domain directly. Do **not** add
+Cloudflare redirect rules for `koryei.tech`.
 
 ## Security notes
 

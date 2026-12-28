@@ -25,6 +25,7 @@ const BANNED_PHRASES = [
   { pattern: /\breplaces open\s*ui\b/i, label: "replaces Open UI" },
   { pattern: /\bbetter than open\s*ui\b/i, label: "better than Open UI" },
   { pattern: /\bopenui\s*free\b/i, label: "openui free" },
+  { pattern: /\b(?:hi|removal)@aarav\.wtf\b/i, label: "removed contact email" },
 ];
 
 const UNSAFE_DOM_PATTERNS = [
@@ -58,7 +59,10 @@ async function main() {
     const ext = extname(file).toLowerCase();
 
     if (MEDIA_EXTS.has(ext)) {
-      errors.push(`Forbidden media file present in repo: ${rel}`);
+      // Allow Flick's own README screenshots under docs/screenshots/ only.
+      if (!rel.startsWith("docs/screenshots/")) {
+        errors.push(`Forbidden media file present in repo: ${rel}`);
+      }
       continue;
     }
 
@@ -92,8 +96,8 @@ async function main() {
   }
 
   const requiredFiles = [
-    { path: "public/index.html", checks: ["openui.lol", "github.com/21ar/open-ui", "removal@aarav.wtf"] },
-    { path: "src/config.ts", checks: ["openui.lol", "removal@aarav.wtf", "SYNCED_SOURCE.repo"] },
+    { path: "public/index.html", checks: ["openui.lol", "github.com/21ar/open-ui", "github.com/koryei/Flick", "REMOVALS.txt"] },
+    { path: "src/config.ts", checks: ["openui.lol", "DEFAULT_REMOVAL_URL", "SYNCED_SOURCE.repo"] },
     { path: "src/generated/source-meta.ts", checks: ["21ar/open-ui"] },
     { path: "src/mcp/server.ts", checks: ["openui.lol", "21ar/open-ui", "untrusted reference data"] },
   ];

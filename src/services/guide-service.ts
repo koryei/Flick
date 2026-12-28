@@ -1,3 +1,5 @@
+import { REMOVALS } from "../generated/removals.ts";
+import { isRemoved } from "../lib/removals.ts";
 import { buildGithubBlobUrl, buildRawGithubUrl } from "../lib/safe-url.ts";
 import type { IndexRepository } from "../repositories/interface.ts";
 import type { AppConfig, GuideResult } from "../types.ts";
@@ -20,17 +22,20 @@ export class GuideService {
   private readonly config: AppConfig;
   private readonly fetchFn: FetchLike;
   private readonly cache?: CacheLike;
+  private readonly removals: ReadonlySet<string>;
 
   constructor(options: {
     repo: IndexRepository;
     config: AppConfig;
     fetchFn?: FetchLike;
     cache?: CacheLike;
+    removals?: ReadonlySet<string>;
   }) {
     this.repo = options.repo;
     this.config = options.config;
     this.fetchFn = options.fetchFn ?? ((input, init) => fetch(input, init));
     this.cache = options.cache;
+    this.removals = options.removals ?? REMOVALS;
   }
 
   /**
@@ -39,10 +44,10 @@ export class GuideService {
    */
   async getGuideByCode(code: string): Promise<GuideResult | null> {
     const cleanCode = code.trim();
-    if (!/^\d{1,20}$/.test(cleanCode)) return null;
+    if (!/^\d{1,20}$/.test(cleanCode) || this.removals.has(cleanCode)) return null;
 
     const entry = await this.repo.getEntryByCode(cleanCode);
-    if (!entry || !entry.guide_path) return null;
+    if (!entry || !entry.guide_path || isRemoved(this.removals, entry)) return null;
 
     const rawUrl = buildRawGithubUrl(this.config.sourceRepo, this.config.sourceCommit, entry.guide_path);
     const blobUrl = buildGithubBlobUrl(this.config.sourceRepo, this.config.sourceCommit, entry.guide_path);
@@ -63,7 +68,7 @@ export class GuideService {
     if (markdown === null) {
       const upstream = await this.fetchFn(rawUrl, {
         headers: {
-          "User-Agent": "cue-index/1.0 (+https://design.aarav.wtf)",
+          "User-Agent": `flick/1.0 (+${this.config.siteUrl})`,
           Accept: "text/plain, text/markdown;q=0.9",
         },
       });

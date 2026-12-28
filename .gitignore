@@ -12,7 +12,7 @@ dist/
 !.env.example
 
 # Generated test screenshots / temporary outputs
-screenshots/
+/screenshots/
 *.log
 .DS_Store
 

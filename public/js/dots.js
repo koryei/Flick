@@ -206,7 +206,9 @@ export function dotPicture(name) {
   svg.setAttribute("viewBox", "0 0 90 90");
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("dot-picture");
-  PICTURES[name].forEach((line, y) => [...line].forEach((mark, x) => {
+  const rows = PICTURES[name];
+  if (!rows) return svg;
+  rows.forEach((line, y) => [...line].forEach((mark, x) => {
     if (mark === ".") return;
     const dot = document.createElementNS(SVG, "circle");
     dot.setAttribute("cx", x * 10 + 5);

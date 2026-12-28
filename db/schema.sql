@@ -1,5 +1,9 @@
--- Cue Index schema for Cloudflare D1 (SQLite with FTS5).
+-- Flick schema for Cloudflare D1 (SQLite with FTS5).
 -- Stores ONLY text metadata and GitHub relative paths; NO videos or images.
+--
+-- Index tables are dropped and rebuilt on every re-sync.
+-- Account tables (users, sessions, api_keys) are never dropped so accounts and
+-- API keys survive every re-sync.
 
 DROP TABLE IF EXISTS entry_tags;
 DROP TABLE IF EXISTS entry_facets;
@@ -94,3 +98,41 @@ CREATE VIRTUAL TABLE entries_fts USING fts5(
   description,
   tokenize = 'unicode61 remove_diacritics 2'
 );
+
+-- Accounts, sessions and API keys.
+-- Never dropped above so accounts and keys survive every index re-sync.
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  github_id INTEGER NOT NULL UNIQUE,
+  login TEXT NOT NULL,
+  name TEXT,
+  avatar_url TEXT,
+  signup_domain TEXT NOT NULL CHECK (signup_domain IN ('aarav', 'koryei')),
+  created_at INTEGER NOT NULL,
+  -- Today's request counter lives on the user row, so one write counts a
+  -- request and there are no old counter rows to clean up.
+  usage_day TEXT NOT NULL DEFAULT '',
+  usage_count INTEGER NOT NULL DEFAULT 0,
+  bonus_until INTEGER NOT NULL DEFAULT 0,
+  bonus_month TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS api_keys (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  key_hash TEXT NOT NULL UNIQUE,
+  prefix TEXT NOT NULL,
+  last4 TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys (user_id);

@@ -26,6 +26,7 @@ import {
   resolveTaxonomySlug,
   taxonomySlugify,
 } from "../src/lib/taxonomy-vocab.ts";
+import { DEFAULT_REMOVAL_URL, isRemoved, parseRemovals } from "../src/lib/removals.ts";
 import { buildSeedSql } from "./seed-sql.mjs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -1403,18 +1404,38 @@ export function buildTaxonomyPayload(rawEntries, meta = {}) {
   };
 }
 
+async function loadRemovals(rootDir) {
+  try {
+    return parseRemovals(await readFile(join(rootDir, "REMOVALS.txt"), "utf8"));
+  } catch (err) {
+    if (err && err.code === "ENOENT") return new Set();
+    throw err;
+  }
+}
+
 export async function generateTaxonomyFiles(options = {}) {
   const rootDir = options.rootDir || ROOT;
+  const removals = options.removals || (await loadRemovals(rootDir));
   const indexPath = join(rootDir, "public", "data", "index.json");
-  const indexPayload = options.indexPayload || JSON.parse(await readFile(indexPath, "utf8"));
+  const rawIndex = options.indexPayload || JSON.parse(await readFile(indexPath, "utf8"));
+  const indexPayload = {
+    ...rawIndex,
+    meta: { ...rawIndex.meta, removal_contact: rawIndex.meta?.removal_contact || DEFAULT_REMOVAL_URL },
+    entries: rawIndex.entries.filter((entry) => !isRemoved(removals, entry)),
+  };
   const taxonomyPayload = buildTaxonomyPayload(indexPayload.entries, indexPayload.meta);
 
   await mkdir(join(rootDir, "public", "data"), { recursive: true });
   await mkdir(join(rootDir, "db"), { recursive: true });
+  await mkdir(join(rootDir, "src", "generated"), { recursive: true });
 
   await writeFile(join(rootDir, "public", "data", "taxonomy.json"), JSON.stringify(taxonomyPayload));
   const facets = JSON.parse(await readFile(join(rootDir, "public", "data", "facets.json"), "utf8"));
-  await writeFile(join(rootDir, "db", "seed.sql"), buildSeedSql(indexPayload, facets, taxonomyPayload));
+  await writeFile(join(rootDir, "db", "seed.sql"), buildSeedSql(indexPayload, facets, taxonomyPayload, removals));
+
+  const sortedRemovals = [...removals].sort();
+  const removalsTs = `// Auto-generated from REMOVALS.txt by scripts/build-taxonomy.mjs — do not edit by hand.\nexport const REMOVALS: ReadonlySet<string> = new Set([\n${sortedRemovals.map((v) => `  ${JSON.stringify(v)},`).join("\n")}${sortedRemovals.length ? "\n" : ""}]);\n`;
+  await writeFile(join(rootDir, "src", "generated", "removals.ts"), removalsTs);
 
   return taxonomyPayload;
 }

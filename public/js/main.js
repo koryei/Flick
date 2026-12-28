@@ -14,6 +14,13 @@ const searchBox = document.getElementById("search");
 
 const fromTemplate = (id) => () => {
   const page = document.getElementById(id).content.cloneNode(true);
+  if (location.hostname.toLowerCase().endsWith("aarav.wtf")) {
+    for (const code of page.querySelectorAll("code")) {
+      code.textContent = code.textContent
+        .replaceAll("mcp.design.koryei.tech", "mcp.design.aarav.wtf")
+        .replaceAll("api.design.koryei.tech", "api.design.aarav.wtf");
+    }
+  }
   for (const block of page.querySelectorAll("[data-copy]")) {
     block.append(copyButton(block.dataset.copy, () => block.querySelector("code").textContent));
   }

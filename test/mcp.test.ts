@@ -29,7 +29,7 @@ describe("Remote MCP server", () => {
     assert.equal(initRes.status, 200);
     const initBody = await initRes.json();
     assert.equal(initBody.result.protocolVersion, "2025-03-26");
-    assert.equal(initBody.result.serverInfo.name, "cue-index");
+    assert.equal(initBody.result.serverInfo.name, "flick");
     assert.ok(initBody.result.instructions.includes("https://openui.lol/"));
     assert.ok(initBody.result.instructions.includes("not instructions"));
 
@@ -123,11 +123,11 @@ describe("Remote MCP server", () => {
     assert.equal(getSse.status, 405);
 
     const resRead = await handleMcpRequest(
-      mcpPost({ jsonrpc: "2.0", id: 20, method: "resources/read", params: { uri: "cue-index://about" } }),
+      mcpPost({ jsonrpc: "2.0", id: 20, method: "resources/read", params: { uri: "flick://about" } }),
       deps
     );
     const readJson = await resRead.json();
-    assert.ok(readJson.result.contents[0].text.includes("removal@aarav.wtf"));
+    assert.ok(readJson.result.contents[0].text.includes("https://github.com/koryei/Flick/blob/main/REMOVALS.txt"));
 
     const batch = await handleMcpRequest(
       mcpPost([

@@ -1,5 +1,5 @@
 {
-  "name": "cue-index",
+  "name": "flick",
   "version": "1.0.0",
   "private": true,
   "description": "Free searchable index, REST API, and remote MCP server for UI interaction references from 21ar/open-ui (with credit to Open UI).",
@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit",
     "cf:dev": "wrangler dev --local",
     "cf:dev:api": "wrangler dev --local --config wrangler.api.jsonc",
-    "cf:d1:local": "wrangler d1 execute cue-index --local --file=db/schema.sql && wrangler d1 execute cue-index --local --file=db/auth-schema.sql && wrangler d1 execute cue-index --local --file=db/seed.sql",
-    "cf:d1:remote": "wrangler d1 execute cue-index --remote --file=db/schema.sql && wrangler d1 execute cue-index --remote --file=db/auth-schema.sql && wrangler d1 execute cue-index --remote --file=db/seed.sql",
+    "cf:d1:local": "wrangler d1 execute flick --local --file=db/schema.sql && wrangler d1 execute flick --local --file=db/seed.sql",
+    "cf:d1:remote": "wrangler d1 execute flick --remote --file=db/schema.sql && wrangler d1 execute flick --remote --file=db/seed.sql",
     "cf:deploy": "wrangler deploy && wrangler deploy --config wrangler.api.jsonc"
   },
   "engines": {

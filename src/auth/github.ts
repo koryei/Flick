@@ -67,7 +67,7 @@ export async function fetchGitHubProfile(
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token.access_token}`,
-      "User-Agent": "cue-index",
+      "User-Agent": "flick",
     },
   });
   const user = (await userResponse.json()) as Record<string, unknown>;

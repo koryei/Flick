@@ -1,3 +1,5 @@
+import { REMOVALS } from "../generated/removals.ts";
+import { isRemoved } from "../lib/removals.ts";
 import { buildGithubBlobUrl, buildLibraryMediaPath, buildRawGithubUrl } from "../lib/safe-url.ts";
 import {
   TAXONOMY_SCHEMA_VERSION,
@@ -51,10 +53,12 @@ function toSlug(dimension: TaxonomyDimension, value: string): string {
 export class LibraryService {
   private readonly repo: IndexRepository;
   private readonly config: AppConfig;
+  private readonly removals: ReadonlySet<string>;
 
-  constructor(repo: IndexRepository, config: AppConfig) {
+  constructor(repo: IndexRepository, config: AppConfig, removals: ReadonlySet<string> = REMOVALS) {
     this.repo = repo;
     this.config = config;
+    this.removals = removals;
   }
 
   toPublicEntry(entry: EntryRecord): PublicEntry {
@@ -141,19 +145,19 @@ export class LibraryService {
     const result = await this.repo.searchEntries(query);
     return {
       ...result,
-      items: result.items.map((e) => this.toPublicEntry(e)),
+      items: result.items.filter((e) => !isRemoved(this.removals, e)).map((e) => this.toPublicEntry(e)),
     };
   }
 
   async getEntry(code: string): Promise<{ entry: PublicEntry; related: PublicEntry[] } | null> {
     const cleanCode = code.trim();
-    if (!/^\d{1,20}$/.test(cleanCode)) return null;
+    if (!/^\d{1,20}$/.test(cleanCode) || this.removals.has(cleanCode)) return null;
     const entry = await this.repo.getEntryByCode(cleanCode);
-    if (!entry) return null;
+    if (!entry || isRemoved(this.removals, entry)) return null;
     const related = await this.repo.getRelatedEntries(entry, 6);
     return {
       entry: this.toPublicEntry(entry),
-      related: related.map((r) => this.toPublicEntry(r)),
+      related: related.filter((r) => !isRemoved(this.removals, r)).map((r) => this.toPublicEntry(r)),
     };
   }
 
@@ -171,7 +175,7 @@ export class LibraryService {
     });
     return {
       ...result,
-      items: result.items.map((a) => this.toPublicApp(a)),
+      items: result.items.filter((a) => !this.removals.has(a.slug.toLowerCase())).map((a) => this.toPublicApp(a)),
     };
   }
 
@@ -180,9 +184,9 @@ export class LibraryService {
     entries: PagedResult<PublicEntry>;
   } | null> {
     const clean = slug.trim().slice(0, 100);
-    if (!clean) return null;
+    if (!clean || this.removals.has(clean.toLowerCase())) return null;
     const app = await this.repo.getAppBySlug(clean);
-    if (!app) return null;
+    if (!app || this.removals.has(app.slug.toLowerCase())) return null;
     const entries = await this.repo.getEntriesByAppSlug(
       app.slug,
       clampInt(raw.limit, 24, 1, 100),
@@ -192,7 +196,7 @@ export class LibraryService {
       app: this.toPublicApp(app),
       entries: {
         ...entries,
-        items: entries.items.map((e) => this.toPublicEntry(e)),
+        items: entries.items.filter((e) => !isRemoved(this.removals, e)).map((e) => this.toPublicEntry(e)),
       },
     };
   }

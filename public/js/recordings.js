@@ -46,13 +46,12 @@ const CARDS_BEFORE_GESTURES = 8;
 
 /** Hand-picked recordings, one per gesture, on coloured cards that also open that gesture's list. */
 function gestureCards(catalog) {
-  return el("section.gestures", { "aria-label": "Browse by gesture" }, featured(catalog).map(({ recording, gesture }) => {
-    const slug = slugify(gesture);
-    // The taxonomy may file "Pinch" under a wider group such as "Pinch & Pan".
-    const group = [...recording.values.gesture].find((value) => value.includes(slug)) ?? slug;
-    const count = catalog.recordings.filter((r) => r.values.gesture.has(group)).length;
+  return el("section.gestures", { "aria-label": "Browse by gesture" }, featured(catalog).map(({ recording, gesture, icon: picture, group }) => {
+    const slug = picture ?? slugify(gesture);
+    const filterGroup = group ?? ([...recording.values.gesture].find((value) => value.includes(slug)) ?? slug);
+    const count = catalog.recordings.filter((r) => r.values.gesture.has(filterGroup)).length;
     return el("article.gesture", {},
-      el("a.gesture-link", { href: recordingsLink({ gesture: group }) }, dotPicture(slug),
+      el("a.gesture-link", { href: recordingsLink({ gesture: filterGroup }) }, dotPicture(slug),
         el("span.gesture-name", {}, gesture), el("span.gesture-count", {}, plural(count, "recording"))),
       el("a.gesture-shot", { href: openLink(recording), "data-open": recording.code, "aria-label": recording.title }, poster(recording)));
   }));

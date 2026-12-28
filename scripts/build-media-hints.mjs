@@ -22,7 +22,7 @@ const toKb = (bytes) => Math.max(1, Math.round(bytes / 1024));
 const { meta, entries } = JSON.parse(await readFile(INDEX, "utf8"));
 const response = await fetch(
   `https://api.github.com/repos/${meta.source_repo}/git/trees/${meta.source_commit}?recursive=1`,
-  { headers: { "User-Agent": "cue-index-sync" } }
+  { headers: { "User-Agent": "flick-sync" } }
 );
 if (!response.ok) throw new Error(`GitHub file listing failed with HTTP ${response.status}`);
 const listing = await response.json();

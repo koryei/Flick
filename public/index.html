@@ -20,7 +20,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <a class="wordmark" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Flick</a>
+      <a class="wordmark" href="/">Flick</a>
       <nav class="site-nav" aria-label="Library">
         <a href="/">Recordings</a>
         <a href="/apps">Apps</a>
@@ -51,7 +51,7 @@
       <div class="footer-top">
         <div class="footer-credit">
           <p>Recordings and DESIGN.md notes come from <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a>, used with permission. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here.</p>
-          <p>App interfaces belong to their owners. To have something removed, email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>.</p>
+          <p>App interfaces belong to their owners. To have something removed, <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt">open a pull request on GitHub</a>.</p>
         </div>
         <nav aria-label="Browse"><h2>Browse</h2><a href="/">Recordings</a><a href="/apps">Apps</a><a href="/categories">Categories</a><a href="/flows">Flows</a><a href="/elements">Elements</a></nav>
         <nav aria-label="Tools"><h2>Tools</h2><a href="/connect">MCP and API</a><a href="/connect#limits">Limits</a><a href="/account">Account</a></nav>
@@ -81,13 +81,13 @@
       <article class="document">
         <h2>Claude Code</h2>
         <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
-        <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
+        <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.koryei.tech --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
         <h2>Other MCP clients</h2>
         <p>Add this to your client’s MCP settings. The server uses Streamable HTTP. Some clients name these fields differently, so check their guide if it doesn’t connect.</p>
         <div class="snippet" data-copy="Copy setup"><pre><code>{
   "mcpServers": {
     "flick": {
-      "url": "https://mcp.design.aarav.wtf",
+      "url": "https://mcp.design.koryei.tech",
       "headers": { "Authorization": "Bearer YOUR_KEY" }
     }
   }
@@ -95,7 +95,7 @@
         <p>Then ask for what you’re building, for example: “Find three bottom sheets that open by dragging, and read their DESIGN.md files.”</p>
         <h2>REST API</h2>
         <p>The same data as JSON.</p>
-        <div class="snippet" data-copy="Copy request"><pre><code>curl -H "Authorization: Bearer YOUR_KEY" "https://api.design.aarav.wtf/v1/entries?q=carousel&amp;limit=5"</code></pre></div>
+        <div class="snippet" data-copy="Copy request"><pre><code>curl -H "Authorization: Bearer YOUR_KEY" "https://api.design.koryei.tech/v1/entries?q=carousel&amp;limit=5"</code></pre></div>
         <dl class="endpoints">
           <div><dt>/v1/entries</dt><dd>Search recordings by words, app, category or tag</dd></div>
           <div><dt>/v1/entries/{code}</dt><dd>One recording, with links to its files on GitHub</dd></div>
@@ -131,7 +131,8 @@
         <h2>Who owns what</h2>
         <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
         <h2 id="removal">Ask for a removal</h2>
-        <p>If you own something shown here and want it taken down, email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a> with the app name or the 10-digit reference shown under the recording.</p>
+        <p>If you own something shown here and want it taken down, open a pull request on <a href="https://github.com/koryei/Flick">github.com/koryei/Flick</a> adding a line to <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt"><code>REMOVALS.txt</code></a>. Use the app slug (like <code>example-app</code>) to remove all entries for an app, or the 10-digit reference shown under a recording to remove one entry.</p>
+        <p>Both the sync and build scripts and the API skip every slug or reference code listed in <code>REMOVALS.txt</code>.</p>
         <h2 id="privacy">Privacy</h2>
         <p>You can browse without an account. There are no ads or analytics, and searches run in your browser. Your browser requests images, recordings and notes from GitHub, so GitHub can see those requests.</p>
         <p>If you sign in, this site stores your public GitHub profile, your API keys in a protected form, and how many requests you make each day.</p>

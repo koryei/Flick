@@ -22,7 +22,7 @@ describe("REST API", () => {
     assert.equal(body.credit.source, "Open UI");
     assert.equal(body.credit.website, "https://openui.lol/");
     assert.equal(body.credit.repository, "https://github.com/21ar/open-ui");
-    assert.equal(body.credit.removal_contact, "removal@aarav.wtf");
+    assert.equal(body.credit.removal_contact, "https://github.com/koryei/Flick/blob/main/REMOVALS.txt");
   });
 
   it("filters entries by search, app, kind, category, tag, and has_video", async () => {
@@ -94,7 +94,7 @@ describe("REST API", () => {
     assert.equal(second.headers.get("Content-Type"), "text/markdown; charset=utf-8");
     const md = await second.text();
     assert.ok(md.includes("https://openui.lol/"));
-    assert.ok(md.includes("removal@aarav.wtf"));
+    assert.ok(md.includes("https://github.com/koryei/Flick/blob/main/REMOVALS.txt"));
     assert.equal(ctx.getFetchCalls(), 1);
   });
 

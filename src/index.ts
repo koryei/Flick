@@ -24,7 +24,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
-    const config = createConfig(env);
+    const config = createConfig(env, host);
 
     const isApiHost = API_HOSTS.has(host);
     const isMcpHost = MCP_HOSTS.has(host);

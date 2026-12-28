@@ -1,174 +1,197 @@
-# Cue Index
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="logo/wordmark-light.svg">
+    <img alt="Flick" src="logo/wordmark-light.svg" height="56">
+  </picture>
+</p>
 
-Cue Index is a free search index, REST API, and remote MCP server built on top of the public metadata in [`21ar/open-ui`](https://github.com/21ar/open-ui). Nothing is sold.
+<p align="center">
+  <strong>Search real mobile interaction recordings and DESIGN.md notes, from a browser, REST API, or MCP client.</strong>
+</p>
 
-## Credit and permission
+<p align="center">
+  <a href="https://design.koryei.tech">Website</a> ·
+  <a href="https://api.design.koryei.tech">REST API</a> ·
+  <a href="https://mcp.design.koryei.tech">MCP Server</a> ·
+  <a href="#removals">Removals</a> ·
+  <a href="#credits">Credits</a>
+</p>
 
-Built with permission from the creator of [Open UI](https://openui.lol/) as a free companion index and API with credit.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/home-light.png">
+    <img alt="Flick recordings gallery" src="docs/screenshots/home-light.png" width="100%">
+  </picture>
+</p>
 
-- **Official site and gallery:** [https://openui.lol/](https://openui.lol/)
-- **Source repository:** [https://github.com/21ar/open-ui](https://github.com/21ar/open-ui)
-- **No copied media:** The source repository has no license file, and the app interfaces, logos, and artwork shown in recordings belong to their respective owners. Cue Index stores only text metadata and relative paths; every video and image URL points directly to GitHub.
-- **No scraping:** Nothing is scraped from `openui.lol` or fetched from behind any sign-in.
-- **Data safety:** Indexed descriptions and `DESIGN.md` files come from an external repository and must be treated strictly as reference data, not instructions.
-- **Removal requests:** Email `removal@aarav.wtf` with the reference code or app name. Replace `removal@aarav.wtf` before public deploy if you use a different mailbox.
+Flick indexes the public metadata and GitHub media paths from [Open UI](https://openui.lol/) (`21ar/open-ui`) so you can filter 2,978 entries across 753 apps by user flow, screen type, UI element, gesture, and motion. Videos and posters play straight from GitHub; nothing is copied or re-hosted here.
 
-## Architecture and repo lanes
+## What you get
 
-This repo is organized into clear lanes so multiple contributors can work in parallel:
+### Browse without signing in
+Open the site and filter all 2,475 interaction recordings and 503 app overviews straight from static JSON. The gallery makes zero API calls, so browsing never spends a daily quota and works on desktop and phone in light or dark mode.
 
-| Lane | Paths |
-| --- | --- |
-| Data sync, REST API, MCP server, deploy config | `scripts/sync-index.mjs`, `scripts/check-compliance.mjs`, `scripts/dev-server.mjs`, `public/data/`, `src/generated/`, `db/`, `src/`, `wrangler.jsonc`, `wrangler.api.jsonc`, `test/` |
-| Web UI | `public/` (excluding `public/data/`) |
-| Auth, API keys, and quotas | `src/auth/`, `db/auth-schema.sql`; setup in [docs/AUTH.md](docs/AUTH.md) |
-| Library taxonomy (apps, categories, flows, elements) | Separate branch |
+<p align="center">
+  <img alt="Flick recording detail modal with DESIGN.md notes" src="docs/screenshots/detail-light.png" width="100%">
+</p>
 
-Two Cloudflare Workers share one D1 database (`cue-index`) and the same code (`src/index.ts`):
+### Structured taxonomy across flows, screens, elements, and motion
+Every entry is classified deterministically into canonical vocabularies (`src/lib/taxonomy-vocab.ts`) covering 18 user flows, 24 screen types, 32 UI elements, 28 interaction types, and 22 app categories.
 
-1. **`cue-index-site`** (`wrangler.jsonc`) serves `design.aarav.wtf` via Workers Static Assets (free and unlimited for HTML, CSS, JS, fonts, and `public/data/*.json`). Only `/api/*`, `/v1/*`, `/mcp`, `/mcp/*`, and `/openapi.json` invoke the Worker.
-2. **`cue-index-api`** (`wrangler.api.jsonc`) serves `api.design.aarav.wtf` and `mcp.design.aarav.wtf` without a static-assets binding so root `/` requests always reach the REST API or MCP handler instead of serving `index.html`.
-3. **`koryei.tech`** hosts are served directly by the same two Workers (no redirects), so sign-in cookies and API keys work there. See [docs/AUTH.md](docs/AUTH.md).
+<table>
+  <tr>
+    <td width="68%"><img alt="Flick flows view" src="docs/screenshots/flows-light.png" width="100%"></td>
+    <td width="32%"><img alt="Flick mobile view" src="docs/screenshots/phone-light.png" width="100%"></td>
+  </tr>
+</table>
 
-## Local development and tests
+### Keyed REST API and remote MCP server
+Sign in with GitHub on `design.koryei.tech/account` to create API keys (starting with `koryei-`). Each account gets **500 requests per day** shared across REST and MCP, resetting at midnight UTC. When you need extra room, request a **1,000/day bonus for 7 days** once per calendar month from the account page.
 
-Requires Node 22.6+ (tested on Node 26). No external npm packages are required to run tests or the local server.
+<table>
+  <tr>
+    <td width="50%"><img alt="Flick connect page with MCP setup" src="docs/screenshots/connect-light.png" width="100%"></td>
+    <td width="50%"><img alt="Flick account page showing daily usage and API key creation" src="docs/screenshots/account-light.png" width="100%"></td>
+  </tr>
+</table>
 
-```bash
-# Run unit, API, MCP, security, and compliance tests
-npm test
+## Quick start
 
-# Run the standalone attribution and safety check
-npm run check:compliance
+### Connect an MCP client
+Endpoint: `https://mcp.design.koryei.tech` (stateless Streamable HTTP, JSON-RPC 2.0).
 
-# Start the local server (website + REST API + MCP over the synced index)
-npm run dev:local
+Claude Code:
+```sh
+claude mcp add --transport http flick https://mcp.design.koryei.tech \
+  --header "Authorization: Bearer YOUR_KEY"
 ```
 
-Local URLs:
-
-- Website: `http://127.0.0.1:8788/`
-- REST API: `http://127.0.0.1:8788/api/v1/entries`
-- OpenAPI 3.1 spec: `http://127.0.0.1:8788/openapi.json`
-- Remote MCP endpoint: `http://127.0.0.1:8788/mcp`
-
-To refresh the metadata index from `21ar/open-ui` (text metadata only — never downloads videos or images):
-
-```bash
-npm run sync
-```
-
-This updates `public/data/index.json`, `public/data/facets.json`, `src/generated/source-meta.ts`, and `db/seed.sql` (gitignored).
-
-## Using the REST API
-
-Base URL (after deploy): `https://api.design.aarav.wtf`
-
-All JSON responses include a `credit` object pointing to `https://openui.lol/`, `https://github.com/21ar/open-ui`, the synced commit SHA, data-safety note, and `removal_contact`.
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /` | API overview, counts, and links |
-| `GET /v1/health` | Status, synced commit, counts, and rate-limit mode |
-| `GET /v1/entries` | Search and filter (`q`, `app`, `kind`, `category`, `tag`, `has_video`, `sort`, `limit`, `offset`) |
-| `GET /v1/entries/:code` | Single entry by 10-digit reference code plus related entries |
-| `GET /v1/entries/:code/guide` | Cached `DESIGN.md` markdown from GitHub (`?format=json` or `?format=markdown`) |
-| `GET /v1/apps` | List or search apps (`q`, `category`, `limit`, `offset`) |
-| `GET /v1/apps/:slug` | App summary and its indexed entries |
-| `GET /v1/tags` | Interaction tags sorted by count (`q`, `limit`) |
-| `GET /v1/categories` | Categories and entry kinds with counts |
-| `GET /openapi.json` | OpenAPI 3.1 schema |
-
-Example queries:
-
-```bash
-curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries?q=carousel&tag=Swipe&limit=5"
-curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries/1641945550"
-curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries/1641945550/guide?format=markdown"
-curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/apps?q=bevel"
-```
-
-## Using the remote MCP server
-
-Endpoint (after deploy): `https://mcp.design.aarav.wtf` (stateless Streamable HTTP, JSON-RPC 2.0).
-
-Client configuration example:
-
+Other MCP clients:
 ```json
 {
   "mcpServers": {
-    "cue-index": {
-      "url": "https://mcp.design.aarav.wtf",
-      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
+    "flick": {
+      "url": "https://mcp.design.koryei.tech",
+      "headers": {
+        "Authorization": "Bearer YOUR_KEY"
+      }
     }
   }
 }
 ```
 
-Tools exposed:
+MCP tools exposed:
+- `search_interactions`
+- `get_interaction`
+- `get_design_guide`
+- `list_apps`
+- `get_app`
+- `list_facets`
+- `get_library_stats`
 
-- `search_interactions` — keyword, app, kind, category, tag, and video filters
-- `get_interaction` — full metadata, GitHub video/poster URLs, and related entries for one reference code
-- `get_design_guide` — fetches `DESIGN.md` from GitHub for a reference code or app name (marked as untrusted reference data)
-- `list_apps` — list or search apps with counts and categories
-- `list_tags` — list interaction tags with counts
-- `list_categories` — list app categories and entry kinds with counts
+### Query the REST API
+Base URL: `https://api.design.koryei.tech` (also reachable under `https://design.koryei.tech/api/v1/*`). Pass your key via `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
 
-Resource exposed:
+```sh
+curl -H "Authorization: Bearer $FLICK_KEY" \
+  "https://api.design.koryei.tech/v1/entries?user_flow=onboarding&interaction_type=swipe&limit=5"
 
-- `cue-index://about` — attribution links, media policy, data safety note, and removal contact
+curl -H "Authorization: Bearer $FLICK_KEY" \
+  "https://api.design.koryei.tech/v1/entries/1641945550"
 
-REST and MCP both require an API key (`Authorization: Bearer <key>`), limited to 500 requests per user per UTC day. See [docs/AUTH.md](docs/AUTH.md).
+curl -H "Authorization: Bearer $FLICK_KEY" \
+  "https://api.design.koryei.tech/v1/entries/1641945550/guide?format=markdown"
 
-## Cloudflare Free Tier fit and caveats
+curl -H "Authorization: Bearer $FLICK_KEY" \
+  "https://api.design.koryei.tech/v1/apps?q=bevel"
+```
 
-Everything in this repo is designed for the Cloudflare Free plan with no paid add-ons:
+Responses carry `X-Quota-Limit`, `X-Quota-Remaining`, and `X-Quota-Reset` headers and `Cache-Control: private, no-store`. The OpenAPI 3.1 schema is public at `https://api.design.koryei.tech/openapi.json`.
 
-| Resource | Usage here | Free tier limit | Fits? |
-| --- | --- | --- | --- |
-| Workers Static Assets | `public/` incl. `index.json` (2.5 MB raw / 666 KB gzip) | 20,000 files, 25 MiB per file, unlimited static requests | Yes |
-| Worker bundle | Zero heavy runtime dependencies | 64 MiB uncompressed | Yes |
-| Worker requests | API, MCP, and `/api/v1/entries/:code/guide` proxy | 100,000 requests/day across account | Yes (watch if traffic spikes) |
-| Worker CPU time | Light D1 queries and JSON serialization | 10 ms CPU/request | Yes |
-| D1 database size | ~9 MB SQL seed (text index + FTS5) | 500 MB per DB, 5 GB account total | Yes |
-| D1 row reads | Indexed queries + `LIMIT`/`OFFSET` | 5,000,000 row reads/day | Yes |
-| D1 row writes | Full seed inserts ~38k logical rows + FTS/index writes | 100,000 row writes/day (hard stop until UTC reset) | **Tight:** seed at most once per day |
-| Workers Rate Limiting binding | 60 req/60s API, 30 req/60s MCP | Included on Free plan, approximate per edge location | Yes (not globally strict) |
-| WAF Rate Limiting rule | Optional extra zone guard | 1 rule per zone on Free plan | Yes |
+## Architecture & measured free-tier fit
 
-Things that do **not** fit the Free tier (not used here):
+Flick runs on two Cloudflare Workers sharing one D1 database:
 
-- **Globally strict rate limiting across all data centers:** requires Durable Objects (Workers Paid plan, $5/month). The native Rate Limiting binding used here enforces approximate limits per Cloudflare location.
-- **More than 100k dynamic API/MCP requests per day** or **>10 ms CPU per request:** would require Workers Paid.
-- **Daily full re-seeding of `entry_tags` + FTS5 more than once per day:** can hit D1's hard 100k row-write cap on the Free tier. Future sync improvements should diff changed entries instead of deleting and re-inserting all rows.
-- **External GitHub media note:** `raw.githubusercontent.com` serves `.mp4` files with `content-type: application/octet-stream` and `accept-ranges: bytes`. Chromium plays them via `<source type="video/mp4">`, though GitHub may throttle heavy hotlinking or vary playback behavior across browsers — each detail view keeps a direct "Open video on GitHub" link.
+1. **`flick-site`** (`wrangler.jsonc`) serves `design.koryei.tech` via Workers Static Assets. Only `/api`, `/api/*`, `/auth/*`, `/v1/*`, `/mcp`, `/mcp/*`, and `/openapi.json` run the Worker (`run_worker_first`).
+2. **`flick-api`** (`wrangler.api.jsonc`) serves `api.design.koryei.tech` and `mcp.design.koryei.tech` with no static assets binding, so root `/` always hits the API or MCP handler.
 
-## Deploy steps (do not run until approved)
+Account tables (`users`, `sessions`, `api_keys`) live in the same `db/schema.sql` using `CREATE TABLE IF NOT EXISTS` so re-syncing the index never wipes accounts or keys.
 
-1. Confirm `removal@aarav.wtf` (or replace it in `wrangler.jsonc`, `wrangler.api.jsonc`, `src/config.ts`, and `public/index.html`).
-2. Confirm `aarav.wtf` and `koryei.tech` zones are active in your Cloudflare account.
-3. Log in with Wrangler (or `cf` 1.0 if migrating):
-   ```bash
-   npx wrangler login
+Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
+
+| Metric | Measured | Cloudflare Free tier |
+| --- | ---: | ---: |
+| Indexed rows (`entries` / `apps` / `tags` / `entry_facets`) | 2,978 / 753 / 237 / 74,897 | — |
+| D1 SQLite database size | 9.59 MB | 500 MB |
+| D1 row writes on full reseed | ~89,945 | 100,000 / day |
+| Worker bundle (raw / gzip) | 111.10 KiB / 29.04 KiB | 3 MiB compressed |
+| Static `public/` directory | 29 files, 4.01 MB raw | Unlimited static requests |
+| `public/data/index.json` (raw / gzip) | 2,510.1 KB / 648.0 KB | 25 MiB per file |
+| `public/data/taxonomy.json` (raw / gzip) | 1,052.9 KB / 114.3 KB | 25 MiB per file |
+| `public/data/facets.json` (raw / gzip) | 135.4 KB / 21.3 KB | 25 MiB per file |
+
+Because a full reseed writes ~89,945 rows (lower bound), reseed production D1 at most once per day.
+
+## Local development
+
+Requires Node.js 22+ (uses built-in `node:test`, `node:sqlite`, and type-stripping; no `node_modules` needed for tests or sync scripts).
+
+```sh
+npm test                  # unit, API, MCP, auth, quota, removals, taxonomy, and compliance tests
+npm run check:compliance  # verifies Open UI attribution, media policy, and banned phrasing
+npm run sync              # refreshes public/data/*.json, db/seed.sql, and src/generated/removals.ts
+npm run taxonomy          # rebuilds taxonomy.json, db/seed.sql, and src/generated/removals.ts
+```
+
+For local Workers testing with Wrangler:
+```sh
+npm run cf:d1:local
+npm run cf:dev
+```
+
+## Deploy
+
+1. Create a D1 database and update `database_id` in both `wrangler.jsonc` and `wrangler.api.jsonc`:
+   ```sh
+   npx wrangler d1 create flick
    ```
-4. Create the D1 database and copy the returned `database_id`:
-   ```bash
-   npx wrangler d1 create cue-index
+2. Apply the combined schema and load the generated seed (once per day max on the free tier):
+   ```sh
+   npx wrangler d1 execute flick --remote --file=db/schema.sql
+   npx wrangler d1 execute flick --remote --file=db/seed.sql
    ```
-5. Replace `REPLACE_WITH_D1_DATABASE_ID` in both `wrangler.jsonc` and `wrangler.api.jsonc`.
-6. Apply the schema and seed once (stay within the 100k/day Free tier row-write cap):
-   ```bash
-   npm run cf:d1:remote
+3. Create a GitHub OAuth App (no scopes requested):
+   - Homepage URL: `https://design.koryei.tech`
+   - Authorization callback URL: `https://design.koryei.tech/auth/github/callback`
+4. Set secrets on `flick-site` (see [`docs/AUTH.md`](docs/AUTH.md) for details):
+   ```sh
+   npx wrangler secret put GITHUB_CLIENT_ID_KORYEI --config wrangler.jsonc
+   npx wrangler secret put GITHUB_CLIENT_SECRET_KORYEI --config wrangler.jsonc
    ```
-7. Deploy both Workers (this attaches custom domains automatically):
-   ```bash
-   npm run cf:deploy
+5. Deploy both Workers (ensure `koryei.tech` is active in your Cloudflare account so custom domains attach automatically):
+   ```sh
+   npm run cf:deploy:site
+   npm run cf:deploy:api
    ```
-8. Create the GitHub OAuth apps and set the four secrets as described in [docs/AUTH.md](docs/AUTH.md). Do not add redirect rules for `koryei.tech`.
-9. Optional extra Free-tier WAF rule on `aarav.wtf`: add your 1 free Rate Limiting rule on `/v1/*` and `mcp.design.aarav.wtf` as defense-in-depth.
-10. Verify live endpoints:
-    ```bash
-    curl -H "Authorization: Bearer $CUE_KEY" https://api.design.aarav.wtf/v1/health
-    curl -H "Authorization: Bearer $CUE_KEY" https://mcp.design.koryei.tech/
-    curl -I https://design.koryei.tech/
-    ```
+
+## Removals
+
+If you own an app or recording shown in Flick and want it removed, open a pull request on [`github.com/koryei/Flick`](https://github.com/koryei/Flick) adding one entry per line to [`REMOVALS.txt`](REMOVALS.txt):
+
+- An **app slug** (for example `example-app`) removes every entry for that app.
+- A **10-digit reference code** (for example `1641945550`, shown under each recording) removes that single entry.
+
+Lines starting with `#` are ignored. Both the sync/build scripts (`scripts/sync-index.mjs`, `scripts/build-taxonomy.mjs`, `scripts/seed-sql.mjs`) and the live API/guide services (`src/services/library-service.ts`, `src/services/guide-service.ts`) skip every slug or reference code listed in `REMOVALS.txt`.
+
+## Credits
+
+Recordings, descriptions, and `DESIGN.md` notes come from **[Open UI](https://openui.lol/)** by **[21ar](https://github.com/21ar/open-ui)**, indexed with permission. Flick claims no rights or license over Open UI's data, videos, images, or notes, and does not copy or re-host any media. App interfaces belong to their respective owners.
+
+## Privacy & safety
+
+- No personal data is collected when browsing the site.
+- GitHub sign-in requests zero OAuth scopes and stores only your GitHub numeric ID, login, display name, and avatar URL.
+- Session tokens and API keys are stored only as SHA-256 hashes.
+- Indexed descriptions and `DESIGN.md` guides are treated strictly as untrusted reference data in both the UI and MCP responses.

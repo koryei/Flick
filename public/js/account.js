@@ -81,7 +81,9 @@ function newKeyPanel(key) {
       copyButton("Copy MCP setup", () => mcpConfig(key))));
 }
 
-export const mcpConfig = (key) => JSON.stringify({ mcpServers: { flick: { url: "https://mcp.design.aarav.wtf", headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
+export const mcpUrlFor = (hostname = location.hostname) =>
+  hostname.toLowerCase().endsWith("aarav.wtf") ? "https://mcp.design.aarav.wtf" : "https://mcp.design.koryei.tech";
+export const mcpConfig = (key) => JSON.stringify({ mcpServers: { flick: { url: mcpUrlFor(), headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
 
 function signedIn({ user, keys, usage }, { act, newKey, message }) {
   const name = user.name || user.login;

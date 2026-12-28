@@ -1,40 +1,40 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cue-index-site",
+  "name": "flick-site",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
     "enabled": true
   },
   // Serves the website from Workers Static Assets (free and unlimited on Workers Free).
-  // Only API/MCP/OpenAPI/sign-in paths invoke the Worker on the website hosts.
-  // Dedicated api.design.aarav.wtf and mcp.design.aarav.wtf use wrangler.api.jsonc
+  // Only API/MCP/OpenAPI/sign-in paths invoke the Worker on the website host.
+  // Dedicated api.design.koryei.tech and mcp.design.koryei.tech use wrangler.api.jsonc
   // so root "/" requests hit the Worker instead of serving index.html.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*"]
+    "run_worker_first": ["/api", "/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*"]
   },
   // Do NOT deploy until D1 database_id is filled in and DNS zones are ready.
+  // To add design.aarav.wtf later, append it here and set GITHUB_CLIENT_ID_AARAV / SECRET.
   "routes": [
-    { "pattern": "design.aarav.wtf", "custom_domain": true },
     { "pattern": "design.koryei.tech", "custom_domain": true }
   ],
   "vars": {
-    "SITE_URL": "https://design.aarav.wtf",
-    "API_URL": "https://api.design.aarav.wtf",
-    "MCP_URL": "https://mcp.design.aarav.wtf",
-    "REMOVAL_CONTACT": "removal@aarav.wtf",
+    "SITE_URL": "https://design.koryei.tech",
+    "API_URL": "https://api.design.koryei.tech",
+    "MCP_URL": "https://mcp.design.koryei.tech",
+    "REMOVAL_CONTACT": "https://github.com/koryei/Flick/blob/main/REMOVALS.txt",
     "SOURCE_REPO": "21ar/open-ui",
     "SOURCE_WEBSITE": "https://openui.lol/"
   },
   // Cloudflare D1 free tier (500 MB/DB, 5M row reads/day, 100k row writes/day).
-  // Replace database_id after running: npx wrangler d1 create cue-index
+  // Replace database_id after running: npx wrangler d1 create flick
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "cue-index",
+      "database_name": "flick",
       "database_id": "REPLACE_WITH_D1_DATABASE_ID"
     }
   ],

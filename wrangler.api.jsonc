@@ -1,33 +1,31 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cue-index-api",
+  "name": "flick-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
     "enabled": true
   },
   // Dedicated Worker WITHOUT static assets binding so GET/POST "/" on
-  // api.design.aarav.wtf and mcp.design.aarav.wtf always reach the API/MCP handlers.
+  // api.design.koryei.tech and mcp.design.koryei.tech always reach the API/MCP handlers.
   // Shares the exact same D1 database and rate-limit bindings as wrangler.jsonc.
-  // Both domains are served directly; see docs/AUTH.md for why there are no redirects.
+  // To add aarav.wtf later, append api.design.aarav.wtf and mcp.design.aarav.wtf here.
   "routes": [
-    { "pattern": "api.design.aarav.wtf", "custom_domain": true },
-    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true },
     { "pattern": "api.design.koryei.tech", "custom_domain": true },
     { "pattern": "mcp.design.koryei.tech", "custom_domain": true }
   ],
   "vars": {
-    "SITE_URL": "https://design.aarav.wtf",
-    "API_URL": "https://api.design.aarav.wtf",
-    "MCP_URL": "https://mcp.design.aarav.wtf",
-    "REMOVAL_CONTACT": "removal@aarav.wtf",
+    "SITE_URL": "https://design.koryei.tech",
+    "API_URL": "https://api.design.koryei.tech",
+    "MCP_URL": "https://mcp.design.koryei.tech",
+    "REMOVAL_CONTACT": "https://github.com/koryei/Flick/blob/main/REMOVALS.txt",
     "SOURCE_REPO": "21ar/open-ui",
     "SOURCE_WEBSITE": "https://openui.lol/"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "cue-index",
+      "database_name": "flick",
       "database_id": "REPLACE_WITH_D1_DATABASE_ID"
     }
   ],

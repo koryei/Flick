@@ -85,7 +85,7 @@ export function createTestContext(options: {
     SITE_URL: "https://design.aarav.wtf",
     API_URL: "https://api.design.aarav.wtf",
     MCP_URL: "https://mcp.design.aarav.wtf",
-    REMOVAL_CONTACT: "removal@aarav.wtf",
+    REMOVAL_CONTACT: "https://github.com/koryei/Flick/blob/main/REMOVALS.txt",
   });
   const repo = new MemoryRepository(SAMPLE_ENTRIES);
   const library = new LibraryService(repo, config);

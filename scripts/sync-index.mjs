@@ -4,15 +4,16 @@
  * Does NOT download, copy, or re-host any videos or images.
  * Does NOT scrape openui.lol or touch anything behind sign-in.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { DEFAULT_REMOVAL_URL, isRemoved, parseRemovals } from "../src/lib/removals.ts";
 import { generateTaxonomyFiles } from "./build-taxonomy.mjs";
 
 const REPO = "21ar/open-ui";
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const REMOVAL_CONTACT = process.env.REMOVAL_CONTACT || "removal@aarav.wtf";
+const REMOVAL_CONTACT = process.env.REMOVAL_CONTACT || DEFAULT_REMOVAL_URL;
 
 function slugify(value) {
   return String(value || "")
@@ -42,7 +43,7 @@ function safeRelativePath(value) {
 
 async function fetchJson(url) {
   const res = await fetch(url, {
-    headers: { "User-Agent": "cue-index-sync/1.0 (+https://design.aarav.wtf)" },
+    headers: { "User-Agent": "flick-sync/1.0 (+https://design.koryei.tech)" },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   return res.json();
@@ -50,7 +51,7 @@ async function fetchJson(url) {
 
 async function fetchText(url) {
   const res = await fetch(url, {
-    headers: { "User-Agent": "cue-index-sync/1.0 (+https://design.aarav.wtf)" },
+    headers: { "User-Agent": "flick-sync/1.0 (+https://design.koryei.tech)" },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   return res.text();
@@ -85,6 +86,12 @@ async function main() {
   ]);
 
   const { featured, catalog } = parseCatalogJs(catalogJs);
+  let removals = new Set();
+  try {
+    removals = parseRemovals(await readFile(join(ROOT, "REMOVALS.txt"), "utf8"));
+  } catch (err) {
+    if (!err || err.code !== "ENOENT") throw err;
+  }
   const featuredSet = new Set(featured.map((n) => cleanText(n).toLowerCase()));
   const seenCodes = new Set();
   const entries = [];
@@ -101,6 +108,7 @@ async function main() {
     const kind = cleanText(raw.k) || "shots";
     const app = cleanText(raw.n) || "Unknown";
     const appSlug = slugify(app);
+    if (isRemoved(removals, { code, app_slug: appSlug })) continue;
     const title = cleanText(raw.t) || `${app} interaction`;
     const category = cleanText(raw.c) || null;
     const description = cleanText(raw.d) || "";

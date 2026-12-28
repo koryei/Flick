@@ -1,5 +1,5 @@
 /**
- * Canonical, deduplicated taxonomy vocabulary for Cue Index.
+ * Canonical, deduplicated taxonomy vocabulary for Flick.
  *
  * Organizes interaction references from 21ar/open-ui across six dimensions
  * modeled after Mobbin (app, app category, user flow, screen type, UI element)

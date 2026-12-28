@@ -66,6 +66,18 @@ test("featured picks are real recordings from different apps that use the gestur
   for (const { recording, gesture } of picks) assert.ok(recording.groups.gesture.includes(gesture), `${recording.title}: ${gesture}`);
 });
 
+test("featured picks stay valid and match real gesture labels when taxonomy.json is loaded", async () => {
+  const withTax = createCatalog(await readJson("data/index.json"), await readJson("data/facets.json"), await readJson("media-hints.json"), await readJson("data/taxonomy.json"));
+  const picks = featured(withTax);
+  assert.equal(picks.length, 6);
+  for (const { recording, gesture, icon, group } of picks) {
+    assert.ok(gesture.length > 0, `${recording.code}: empty gesture label`);
+    assert.ok(recording.groups.gesture.includes(gesture), `${recording.title}: ${gesture}`);
+    assert.ok(recording.values.gesture.has(group), `${recording.title}: ${group}`);
+    assert.ok(typeof icon === "string" && icon.length > 0);
+  }
+});
+
 test("suggested order starts with clear gesture recordings and keeps one app from filling a row", () => {
   const top = query(catalog, {}).items.slice(0, 60);
   assert.ok(top.every((r: any) => r.posterKb >= 62 && r.values.gesture.size));

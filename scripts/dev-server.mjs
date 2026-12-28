@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local Node development server for Cue Index.
+ * Local Node development server for Flick.
  * Serves public/ static assets, REST API (/api/v1/*, /v1/*, /openapi.json),
  * and stateless Streamable HTTP MCP (/mcp) using the real metadata index.
  * Supports hostname routing locally (api.localhost, mcp.localhost) and path routing.
@@ -167,7 +167,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Cue Index local server running at http://${HOST}:${PORT}`);
+  console.log(`Flick local server running at http://${HOST}:${PORT}`);
   console.log(`  Website:  http://${HOST}:${PORT}/`);
   console.log(`  REST API: http://${HOST}:${PORT}/api/v1/entries`);
   console.log(`  OpenAPI:  http://${HOST}:${PORT}/openapi.json`);

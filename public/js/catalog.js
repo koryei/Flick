@@ -133,10 +133,16 @@ const FEATURED = [
   ["1279711866", "pinch"], ["1819855401", "hold"], ["1832147650", "pull"],
   ["1039069603", "scrub"], ["1409167746", "gyroscope"], ["1687563344", "long-press"],
 ];
-/** @returns {{ recording: object, gesture: string }[]} Picks that left the library are skipped. */
+/** @returns {{ recording: object, gesture: string, icon: string, group: string }[]} Picks that left the library are skipped. */
 export const featured = (catalog) => FEATURED
-  .map(([code, gesture]) => ({ recording: catalog.byCode.get(code), gesture: catalog.names.gesture.get(gesture) ?? "" }))
-  .filter(({ recording }) => recording);
+  .map(([code, icon]) => {
+    const recording = catalog.byCode.get(code);
+    if (!recording) return null;
+    // The taxonomy merges some gestures (e.g. "pinch" under "pinch-pan").
+    const group = recording.values.gesture.has(icon) ? icon : [...recording.values.gesture].find((value) => value.includes(icon)) ?? icon;
+    return { recording, icon, group, gesture: catalog.names.gesture.get(group) ?? "" };
+  })
+  .filter(Boolean);
 
 const COMPARE = {
   suggested: (a, b) => a.rank - b.rank,
