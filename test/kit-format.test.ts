@@ -104,6 +104,22 @@ describe("App kit files", () => {
     assert.ok(note.includes("https://github.com/21ar/open-ui/raw/abc123/guides/references/1/shot.png"));
   });
 
+  it("drops malformed and javascript links from portable notes", () => {
+    const source = { repo: "21ar/open-ui", commit: "abc123" };
+    const note = portableGuide(
+      "# Note\n\n[broken](//[bad) [script](javascript:alert(1)) ![image](javascript:alert(2)) " +
+        "<img src=\"javascript:alert(3)\"> <img src=\"//[bad\">\n\n[ok](next.md)",
+      "guides/references/1/DESIGN.md",
+      source
+    );
+    assert.ok(note.includes("broken"));
+    assert.ok(note.includes("script"));
+    assert.ok(!note.includes("javascript:"));
+    assert.ok(!note.includes("//[bad"));
+    assert.ok(!note.includes("![image]"));
+    assert.ok(note.includes("[ok](https://github.com/21ar/open-ui/blob/abc123/guides/references/1/next.md)"));
+  });
+
   it("groups Bevel recordings and numbers them to match the contact sheet", () => {
     const { app, groups, numbered, entries } = bevelKit();
     assert.equal(entries.length, app.recordings.length);
