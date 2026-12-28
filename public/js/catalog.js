@@ -191,6 +191,20 @@ export function facetSections(catalog, facet) {
   return sections.filter((s) => s.options.length);
 }
 
+/** Inside one app, group recordings by the flow each belongs to most specifically. */
+export function appFlowGroups(catalog, app) {
+  const sizes = new Map(facetSections(catalog, "flow").flatMap((section) => section.options).map((option) => [option.slug, option.items.length]));
+  const groups = new Map();
+  const recordings = [...app.recordings].sort((a, b) => hasClearPreview(b) - hasClearPreview(a));
+  for (const recording of recordings) {
+    const flow = [...recording.values.flow].sort((a, b) => sizes.get(a) - sizes.get(b))[0] ?? "";
+    groups.set(flow, [...(groups.get(flow) ?? []), recording]);
+  }
+  return [...groups]
+    .sort((a, b) => (a[0] === "") - (b[0] === "") || b[1].length - a[1].length)
+    .map(([flow, items]) => ({ flow, label: flow ? catalog.names.flow.get(flow) ?? flow : "Everything else", recordings: items }));
+}
+
 export function categoryOptions(catalog) {
   const options = new Map([...catalog.names.category].map(([slug, name]) => [slug, { slug, name, items: [], apps: [] }]));
   for (const r of catalog.recordings) if (r.category) options.get(slugify(r.category)).items.push(r);

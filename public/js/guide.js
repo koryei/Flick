@@ -1,7 +1,10 @@
 /** Loads, shows and copies DESIGN.md files. They are outside text, so they are only ever displayed. */
 import { copyButton, el } from "./dom.js";
+import { portableGuide } from "./github.js";
 import { getSource, githubUrl, guideUrl } from "./media.js";
 import { renderSafeMarkdown } from "./markdown.js";
+
+export { portableGuide };
 
 const cache = new Map();
 
@@ -15,16 +18,6 @@ export function loadGuide(path) {
     cache.set(path, request);
   }
   return cache.get(path);
-}
-
-/** Links inside the file point to its neighbours on GitHub, so they break once pasted elsewhere. */
-export function portableGuide(markdown, path, { repo, commit }) {
-  const base = `https://github.com/${repo}/blob/${commit}/${path}`;
-  const absolute = (href) => (/^(https?:|#|mailto:)/i.test(href) ? href : new URL(href, base).href);
-  const body = markdown
-    .replace(/(\]\()([^)\s]+)(\))/g, (_, open, href, close) => open + absolute(href) + close)
-    .replace(/(\bsrc=")([^"]+)(")/g, (_, open, href, close) => open + absolute(href).replace("/blob/", "/raw/") + close);
-  return `<!-- From Open UI (https://openui.lol/) by 21ar. Source: ${base} -->\n\n${body}`;
 }
 
 /** The page already shows the title, recording and behaviour, so the reading view starts after them. */

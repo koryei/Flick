@@ -1,6 +1,7 @@
 /** The directories: apps, categories, flows and elements. */
-import { categoryOptions, facetSections, hasClearPreview, pickCovers } from "./catalog.js";
+import { appFlowGroups, categoryOptions, facetSections, hasClearPreview, pickCovers } from "./catalog.js";
 import { el, number, plural } from "./dom.js";
+import { downloadKit } from "./kit.js";
 import { appIcon, appRow, countLabel, coverCard, emptyState, poster, openLink, recordingGrid, recordingsLink } from "./parts.js";
 import { guidePanel } from "./guide.js";
 
@@ -105,26 +106,21 @@ export function appPage({ catalog, slug }) {
   const app = catalog.apps.get(slug);
   if (!app) return notFound("App not found", "This app isn’t in the library. It may have been renamed or removed.");
 
-  // Inside one app, group by the flow each recording belongs to most specifically.
-  const sizes = new Map(facetSections(catalog, "flow").flatMap((s) => s.options).map((o) => [o.slug, o.items.length]));
-  const groups = new Map();
+  const groups = appFlowGroups(catalog, app);
   const recordings = [...app.recordings].sort((a, b) => hasClearPreview(b) - hasClearPreview(a));
-  for (const r of recordings) {
-    const flow = [...r.values.flow].sort((a, b) => sizes.get(a) - sizes.get(b))[0] ?? "";
-    groups.set(flow, [...(groups.get(flow) ?? []), r]);
-  }
   const worthGrouping = app.recordings.length >= 12;
-  const ordered = [...groups].sort((a, b) => (a[0] === "") - (b[0] === "") || b[1].length - a[1].length);
+  const kit = downloadKit({ app, groups, meta: catalog.meta });
 
   return el("div", {},
     el("header.app-head", {}, appIcon(app, "giant"),
       el("div", {}, el("h1", { tabIndex: -1 }, app.name),
         el("p.app-facts", {}, app.category && el("a", { href: recordingsLink({ category: catalogSlug(catalog, app.category) }) }, app.category), el("span", {}, plural(app.recordings.length, "recording"))),
         app.about && el("p.lead", {}, app.about),
-        el("div.actions", {}, app.recordings.length > 1 && el("a.button", { href: recordingsLink({ app: app.slug }) }, "Filter recordings")))),
+        el("div.actions", {}, kit.button, app.recordings.length > 1 && el("a.button", { href: recordingsLink({ app: app.slug }) }, "Filter recordings")),
+        kit.status)),
     worthGrouping
-      ? ordered.map(([flow, items]) => el("section", {}, el("h2", {}, flow ? catalog.names.flow.get(flow) : "Everything else", " ", countLabel(items.length)),
-          recordingGrid(items, catalog.apps, { hideApp: true })))
+      ? groups.map((group) => el("section", {}, el("h2", {}, group.label, " ", countLabel(group.recordings.length)),
+          recordingGrid(group.recordings, catalog.apps, { hideApp: true })))
       : el("section", {}, recordingGrid(recordings, catalog.apps, { hideApp: true })),
     app.guide && el("section.app-guide", {}, guidePanel({ path: app.guide, title: "DESIGN.md" })));
 }
