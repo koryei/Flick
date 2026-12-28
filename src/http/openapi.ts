@@ -16,6 +16,8 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
     },
     servers: [{ url: config.apiUrl }],
     "x-credit": buildCredit(config),
+    components: { securitySchemes: { apiKey: { type: "http", scheme: "bearer" } } },
+    security: [{ apiKey: [] }],
     paths: {
       "/v1/health": {
         get: {

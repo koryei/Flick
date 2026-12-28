@@ -21,14 +21,14 @@ This repo is organized into clear lanes so multiple contributors can work in par
 | --- | --- |
 | Data sync, REST API, MCP server, deploy config | `scripts/sync-index.mjs`, `scripts/check-compliance.mjs`, `scripts/dev-server.mjs`, `public/data/`, `src/generated/`, `db/`, `src/`, `wrangler.jsonc`, `wrangler.api.jsonc`, `test/` |
 | Web UI | `public/` (excluding `public/data/`) |
-| Auth, API keys, and quotas | Added as middleware in front of the API and MCP handlers (separate branch) |
+| Auth, API keys, and quotas | `src/auth/`, `db/auth-schema.sql`; setup in [docs/AUTH.md](docs/AUTH.md) |
 | Library taxonomy (apps, categories, flows, elements) | Separate branch |
 
 Two Cloudflare Workers share one D1 database (`cue-index`) and the same code (`src/index.ts`):
 
 1. **`cue-index-site`** (`wrangler.jsonc`) serves `design.aarav.wtf` via Workers Static Assets (free and unlimited for HTML, CSS, JS, fonts, and `public/data/*.json`). Only `/api/*`, `/v1/*`, `/mcp`, `/mcp/*`, and `/openapi.json` invoke the Worker.
 2. **`cue-index-api`** (`wrangler.api.jsonc`) serves `api.design.aarav.wtf` and `mcp.design.aarav.wtf` without a static-assets binding so root `/` requests always reach the REST API or MCP handler instead of serving `index.html`.
-3. **`koryei.tech` redirects** (`design.koryei.tech`, `api.design.koryei.tech`, `mcp.design.koryei.tech`) should use free Cloudflare Redirect Rules on the `koryei.tech` zone (301 permanent redirect preserving path and query string, zero Worker invocations). `src/index.ts` also includes matching 301 redirect logic as a fallback.
+3. **`koryei.tech`** hosts are served directly by the same two Workers (no redirects), so sign-in cookies and API keys work there. See [docs/AUTH.md](docs/AUTH.md).
 
 ## Local development and tests
 
@@ -82,10 +82,10 @@ All JSON responses include a `credit` object pointing to `https://openui.lol/`, 
 Example queries:
 
 ```bash
-curl "https://api.design.aarav.wtf/v1/entries?q=carousel&tag=Swipe&limit=5"
-curl "https://api.design.aarav.wtf/v1/entries/1641945550"
-curl "https://api.design.aarav.wtf/v1/entries/1641945550/guide?format=markdown"
-curl "https://api.design.aarav.wtf/v1/apps?q=bevel"
+curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries?q=carousel&tag=Swipe&limit=5"
+curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries/1641945550"
+curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/entries/1641945550/guide?format=markdown"
+curl -H "Authorization: Bearer $CUE_KEY" "https://api.design.aarav.wtf/v1/apps?q=bevel"
 ```
 
 ## Using the remote MCP server
@@ -98,7 +98,8 @@ Client configuration example:
 {
   "mcpServers": {
     "cue-index": {
-      "url": "https://mcp.design.aarav.wtf"
+      "url": "https://mcp.design.aarav.wtf",
+      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
     }
   }
 }
@@ -117,7 +118,7 @@ Resource exposed:
 
 - `cue-index://about` — attribution links, media policy, data safety note, and removal contact
 
-Note: when API key auth is merged from the separate auth branch, clients will pass the key header required by that middleware.
+REST and MCP both require an API key (`Authorization: Bearer <key>`), limited to 500 requests per user per UTC day. See [docs/AUTH.md](docs/AUTH.md).
 
 ## Cloudflare Free Tier fit and caveats
 
@@ -163,15 +164,11 @@ Things that do **not** fit the Free tier (not used here):
    ```bash
    npm run cf:deploy
    ```
-8. On the `koryei.tech` zone in Cloudflare Dashboard → **Rules → Redirect Rules**, add three **free** dynamic 301 redirect rules (preserving path and query string, zero Worker invocations):
-   - `http.host eq "design.koryei.tech"` → `concat("https://design.aarav.wtf", http.request.uri.path, (len(http.request.uri.query) > 0 ? concat("?", http.request.uri.query) : ""))` (301)
-   - `http.host eq "api.design.koryei.tech"` → same pattern targeting `https://api.design.aarav.wtf` (301)
-   - `http.host eq "mcp.design.koryei.tech"` → same pattern targeting `https://mcp.design.aarav.wtf` (301)
-   (Ensure proxied DNS `A`/`AAAA`/`CNAME` placeholder records exist for those three `koryei.tech` subdomains so Cloudflare intercepts and redirects them.)
+8. Create the GitHub OAuth apps and set the four secrets as described in [docs/AUTH.md](docs/AUTH.md). Do not add redirect rules for `koryei.tech`.
 9. Optional extra Free-tier WAF rule on `aarav.wtf`: add your 1 free Rate Limiting rule on `/v1/*` and `mcp.design.aarav.wtf` as defense-in-depth.
 10. Verify live endpoints:
     ```bash
-    curl https://api.design.aarav.wtf/v1/health
-    curl https://mcp.design.aarav.wtf/
+    curl -H "Authorization: Bearer $CUE_KEY" https://api.design.aarav.wtf/v1/health
+    curl -H "Authorization: Bearer $CUE_KEY" https://mcp.design.koryei.tech/
     curl -I https://design.koryei.tech/
     ```

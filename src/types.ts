@@ -145,6 +145,11 @@ export interface Env {
   REMOVAL_CONTACT?: string;
   SOURCE_REPO?: string;
   SOURCE_WEBSITE?: string;
+  // Secrets, set with `wrangler secret put`. See docs/AUTH.md.
+  GITHUB_CLIENT_ID_AARAV?: string;
+  GITHUB_CLIENT_SECRET_AARAV?: string;
+  GITHUB_CLIENT_ID_KORYEI?: string;
+  GITHUB_CLIENT_SECRET_KORYEI?: string;
 }
 
 export interface D1PreparedStatement {

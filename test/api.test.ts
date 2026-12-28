@@ -139,17 +139,10 @@ describe("REST API", () => {
     assert.equal(limited.headers.get("Retry-After"), "60");
   });
 
-  it("redirects koryei.tech domains permanently to aarav.wtf preserving path and query", async () => {
-    const res1 = await worker.fetch(new Request("https://design.koryei.tech/apps?q=bevel"), {});
-    assert.equal(res1.status, 301);
-    assert.equal(res1.headers.get("Location"), "https://design.aarav.wtf/apps?q=bevel");
-
-    const res2 = await worker.fetch(new Request("https://api.design.koryei.tech/v1/entries?limit=5"), {});
-    assert.equal(res2.status, 301);
-    assert.equal(res2.headers.get("Location"), "https://api.design.aarav.wtf/v1/entries?limit=5");
-
-    const res3 = await worker.fetch(new Request("https://mcp.design.koryei.tech/mcp"), {});
-    assert.equal(res3.status, 301);
-    assert.equal(res3.headers.get("Location"), "https://mcp.design.aarav.wtf/mcp");
+  it("serves koryei.tech hosts directly, so cookies and API keys are never lost to a redirect", async () => {
+    for (const url of ["https://api.design.koryei.tech/v1/entries", "https://mcp.design.koryei.tech/mcp"]) {
+      const res = await worker.fetch(new Request(url), {});
+      assert.equal(res.status, 503, url); // reached the API (no database here), not a redirect
+    }
   });
 });

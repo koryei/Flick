@@ -11,7 +11,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { API_HOSTS, MCP_HOSTS, REDIRECT_HOSTS, createConfig } from "../src/config.ts";
+import { API_HOSTS, MCP_HOSTS, createConfig } from "../src/config.ts";
 import { handleApiRequest } from "../src/http/api-router.ts";
 import { createMemoryRateLimiter } from "../src/lib/rate-limit.ts";
 import { handleMcpRequest } from "../src/mcp/server.ts";
@@ -135,14 +135,6 @@ const server = createServer(async (req, res) => {
     const webReq = await nodeToWebRequest(req);
     const url = new URL(webReq.url);
     const host = url.hostname.toLowerCase();
-
-    const redirectTarget = REDIRECT_HOSTS[host];
-    if (redirectTarget) {
-      res.statusCode = 301;
-      res.setHeader("Location", new URL(url.pathname + url.search, redirectTarget).toString());
-      res.end();
-      return;
-    }
 
     const isApiHost = API_HOSTS.has(host);
     const isMcpHost = MCP_HOSTS.has(host);

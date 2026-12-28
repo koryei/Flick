@@ -1,0 +1,155 @@
+/** Every database query for accounts, sessions, keys and quotas. No rules here. */
+import type { D1Database } from "../types.ts";
+import type { Domain } from "./domains.ts";
+import { BONUS_LIMIT, DAILY_LIMIT, MAX_KEYS_PER_USER } from "./quota.ts";
+
+export interface User {
+  id: number;
+  login: string;
+  name: string | null;
+  avatar_url: string | null;
+  signup_domain: Domain;
+  usage_day: string;
+  usage_count: number;
+  bonus_until: number;
+  bonus_month: string;
+}
+
+export interface GitHubProfile {
+  id: number;
+  login: string;
+  name: string | null;
+  avatarUrl: string | null;
+}
+
+export interface KeySummary {
+  id: string;
+  prefix: string;
+  last4: string;
+  created_at: number;
+}
+
+export interface NewKey extends KeySummary {
+  hash: string;
+}
+
+export interface Charge {
+  usage_count: number;
+  bonus_until: number;
+}
+
+const USER_COLUMNS =
+  "u.id, u.login, u.name, u.avatar_url, u.signup_domain, u.usage_day, u.usage_count, u.bonus_until, u.bonus_month";
+
+export class AuthRepository {
+  private readonly db: D1Database;
+
+  constructor(db: D1Database) {
+    this.db = db;
+  }
+
+  /** Creates the user, or refreshes their profile. The sign-up domain never changes. */
+  async upsertUser(profile: GitHubProfile, domain: Domain, now: number): Promise<number> {
+    const row = await this.db
+      .prepare(
+        `INSERT INTO users (github_id, login, name, avatar_url, signup_domain, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT (github_id) DO UPDATE SET login = ?2, name = ?3, avatar_url = ?4
+         RETURNING id`
+      )
+      .bind(profile.id, profile.login, profile.name, profile.avatarUrl, domain, now)
+      .first<{ id: number }>();
+    if (!row) throw new Error("User upsert returned no row.");
+    return row.id;
+  }
+
+  async createSession(tokenHash: string, userId: number, expiresAt: number, now: number): Promise<void> {
+    await this.db.prepare(`DELETE FROM sessions WHERE user_id = ?1 AND expires_at <= ?2`).bind(userId, now).all();
+    await this.db
+      .prepare(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?1, ?2, ?3)`)
+      .bind(tokenHash, userId, expiresAt)
+      .all();
+  }
+
+  async findSessionUser(tokenHash: string, now: number): Promise<User | null> {
+    return this.db
+      .prepare(
+        `SELECT ${USER_COLUMNS} FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = ?1 AND s.expires_at > ?2`
+      )
+      .bind(tokenHash, now)
+      .first<User>();
+  }
+
+  async deleteSession(tokenHash: string): Promise<void> {
+    await this.db.prepare(`DELETE FROM sessions WHERE token_hash = ?1`).bind(tokenHash).all();
+  }
+
+  async listKeys(userId: number): Promise<KeySummary[]> {
+    const { results } = await this.db
+      .prepare(`SELECT id, prefix, last4, created_at FROM api_keys WHERE user_id = ?1 ORDER BY created_at DESC, id`)
+      .bind(userId)
+      .all<KeySummary>();
+    return results;
+  }
+
+  /** The count check and the insert are one statement, so parallel calls cannot exceed the cap. */
+  async insertKey(userId: number, key: NewKey): Promise<boolean> {
+    const row = await this.db
+      .prepare(
+        `INSERT INTO api_keys (id, user_id, key_hash, prefix, last4, created_at)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6
+         WHERE (SELECT COUNT(*) FROM api_keys WHERE user_id = ?2) < ${MAX_KEYS_PER_USER}
+         RETURNING id`
+      )
+      .bind(key.id, userId, key.hash, key.prefix, key.last4, key.created_at)
+      .first<{ id: string }>();
+    return row !== null;
+  }
+
+  /** Scoped to the owner, so one user can never revoke another's key. */
+  async deleteKey(userId: number, keyId: string): Promise<boolean> {
+    const row = await this.db
+      .prepare(`DELETE FROM api_keys WHERE id = ?1 AND user_id = ?2 RETURNING id`)
+      .bind(keyId, userId)
+      .first<{ id: string }>();
+    return row !== null;
+  }
+
+  /**
+   * Checks the key and counts the request in ONE statement. The database runs
+   * writes one at a time, so parallel requests cannot slip past the limit, and
+   * a refused request writes nothing. Returns null if refused for any reason.
+   */
+  async chargeKey(keyHash: string, cost: number, day: string, now: number): Promise<Charge | null> {
+    // A later stored day wins, so a slightly-behind clock cannot reset the counter.
+    return this.db
+      .prepare(
+        `UPDATE users SET
+           usage_count = CASE WHEN usage_day >= ?1 THEN usage_count + ?2 ELSE ?2 END,
+           usage_day = MAX(usage_day, ?1)
+         WHERE id = (SELECT user_id FROM api_keys WHERE key_hash = ?3)
+           AND (CASE WHEN usage_day >= ?1 THEN usage_count ELSE 0 END) + ?2
+               <= (CASE WHEN bonus_until > ?4 THEN ${BONUS_LIMIT} ELSE ${DAILY_LIMIT} END)
+         RETURNING usage_count, bonus_until`
+      )
+      .bind(day, cost, keyHash, now)
+      .first<Charge>();
+  }
+
+  async findKeyUser(keyHash: string): Promise<User | null> {
+    return this.db
+      .prepare(`SELECT ${USER_COLUMNS} FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ?1`)
+      .bind(keyHash)
+      .first<User>();
+  }
+
+  /** Grants the bonus only if none was granted this month. Safe against double clicks. */
+  async grantBonus(userId: number, month: string, until: number): Promise<boolean> {
+    const row = await this.db
+      .prepare(`UPDATE users SET bonus_month = ?2, bonus_until = ?3 WHERE id = ?1 AND bonus_month < ?2 RETURNING id`)
+      .bind(userId, month, until)
+      .first<{ id: number }>();
+    return row !== null;
+  }
+}

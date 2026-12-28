@@ -7,18 +7,19 @@
     "enabled": true
   },
   // Serves the website from Workers Static Assets (free and unlimited on Workers Free).
-  // Only API/MCP/OpenAPI paths invoke the Worker on design.aarav.wtf.
+  // Only API/MCP/OpenAPI/sign-in paths invoke the Worker on the website hosts.
   // Dedicated api.design.aarav.wtf and mcp.design.aarav.wtf use wrangler.api.jsonc
   // so root "/" requests hit the Worker instead of serving index.html.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json"]
+    "run_worker_first": ["/api/*", "/v1/*", "/mcp", "/mcp/*", "/openapi.json", "/auth/*"]
   },
   // Do NOT deploy until D1 database_id is filled in and DNS zones are ready.
   "routes": [
-    { "pattern": "design.aarav.wtf", "custom_domain": true }
+    { "pattern": "design.aarav.wtf", "custom_domain": true },
+    { "pattern": "design.koryei.tech", "custom_domain": true }
   ],
   "vars": {
     "SITE_URL": "https://design.aarav.wtf",

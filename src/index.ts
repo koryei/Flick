@@ -1,4 +1,7 @@
-import { API_HOSTS, MCP_HOSTS, REDIRECT_HOSTS, createConfig } from "./config.ts";
+import { handleAccountRequest, isAccountPath } from "./auth/account-routes.ts";
+import { withApiKey } from "./auth/key-gate.ts";
+import { AuthRepository } from "./auth/repository.ts";
+import { API_HOSTS, MCP_HOSTS, createConfig } from "./config.ts";
 import { handleApiRequest } from "./http/api-router.ts";
 import { errorResponse } from "./http/cors.ts";
 import { createBindingRateLimiter, createMemoryRateLimiter } from "./lib/rate-limit.ts";
@@ -23,13 +26,6 @@ export default {
     const host = url.hostname.toLowerCase();
     const config = createConfig(env);
 
-    // 1. Permanent redirects from koryei.tech subdomains to aarav.wtf.
-    const redirectTarget = REDIRECT_HOSTS[host];
-    if (redirectTarget) {
-      const destination = new URL(url.pathname + url.search, redirectTarget);
-      return Response.redirect(destination.toString(), 301);
-    }
-
     const isApiHost = API_HOSTS.has(host);
     const isMcpHost = MCP_HOSTS.has(host);
     const isApiPath =
@@ -39,7 +35,9 @@ export default {
       url.pathname === "/openapi.json";
     const isMcpPath = url.pathname === "/mcp" || url.pathname.startsWith("/mcp/");
 
-    if (isApiHost || isMcpHost || isApiPath || isMcpPath) {
+    const isAccount = !isApiHost && !isMcpHost && isAccountPath(url.pathname);
+
+    if (isApiHost || isMcpHost || isApiPath || isMcpPath || isAccount) {
       if (!env.DB) {
         return errorResponse(
           503,
@@ -47,6 +45,21 @@ export default {
           "D1 database binding (DB) is not configured. See README for local and remote setup.",
           config
         );
+      }
+
+      const authRepo = new AuthRepository(env.DB);
+      const apiLimiter = env.API_RATE_LIMITER
+        ? createBindingRateLimiter(env.API_RATE_LIMITER, config.apiRateLimit.limit, config.apiRateLimit.periodSeconds)
+        : fallbackApiLimiter;
+
+      if (isAccount) {
+        return handleAccountRequest(request, {
+          repo: authRepo,
+          env,
+          rateLimiter: apiLimiter,
+          fetcher: (input, init) => fetch(input, init),
+          now: Date.now,
+        });
       }
 
       const repo = new D1Repository(env.DB);
@@ -57,17 +70,17 @@ export default {
         cache: getDefaultCache(),
       });
 
-      if (isMcpHost || isMcpPath) {
-        const rateLimiter = env.MCP_RATE_LIMITER
-          ? createBindingRateLimiter(env.MCP_RATE_LIMITER, config.mcpRateLimit.limit, config.mcpRateLimit.periodSeconds)
-          : fallbackMcpLimiter;
-        return handleMcpRequest(request, { config, library, guides, rateLimiter });
-      }
+      const isMcp = isMcpHost || isMcpPath;
+      const mcpLimiter = env.MCP_RATE_LIMITER
+        ? createBindingRateLimiter(env.MCP_RATE_LIMITER, config.mcpRateLimit.limit, config.mcpRateLimit.periodSeconds)
+        : fallbackMcpLimiter;
+      const gate = { repo: authRepo, config, rateLimiter: isMcp ? mcpLimiter : apiLimiter, now: Date.now };
 
-      const rateLimiter = env.API_RATE_LIMITER
-        ? createBindingRateLimiter(env.API_RATE_LIMITER, config.apiRateLimit.limit, config.apiRateLimit.periodSeconds)
-        : fallbackApiLimiter;
-      return handleApiRequest(request, { config, library, guides, rateLimiter });
+      return withApiKey(request, isMcp, gate, (req, rateLimiter) =>
+        isMcp
+          ? handleMcpRequest(req, { config, library, guides, rateLimiter })
+          : handleApiRequest(req, { config, library, guides, rateLimiter })
+      );
     }
 
     // 2. Serve the website from Workers Static Assets (free & unlimited on Workers Free).

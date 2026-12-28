@@ -9,12 +9,12 @@
   // Dedicated Worker WITHOUT static assets binding so GET/POST "/" on
   // api.design.aarav.wtf and mcp.design.aarav.wtf always reach the API/MCP handlers.
   // Shares the exact same D1 database and rate-limit bindings as wrangler.jsonc.
-  // For koryei.tech -> aarav.wtf 301 redirects, prefer free Cloudflare Redirect Rules
-  // on the koryei.tech zone (zero Worker invocations); the Worker also handles them
-  // if routed here as a fallback.
+  // Both domains are served directly; see docs/AUTH.md for why there are no redirects.
   "routes": [
     { "pattern": "api.design.aarav.wtf", "custom_domain": true },
-    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true }
+    { "pattern": "mcp.design.aarav.wtf", "custom_domain": true },
+    { "pattern": "api.design.koryei.tech", "custom_domain": true },
+    { "pattern": "mcp.design.koryei.tech", "custom_domain": true }
   ],
   "vars": {
     "SITE_URL": "https://design.aarav.wtf",

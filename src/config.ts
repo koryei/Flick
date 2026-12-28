@@ -4,14 +4,10 @@ import type { AppConfig, CreditInfo, Env } from "./types.ts";
 export const APP_NAME = "Cue Index";
 export const APP_VERSION = "1.0.0";
 
-export const REDIRECT_HOSTS: Record<string, string> = {
-  "design.koryei.tech": "https://design.aarav.wtf",
-  "api.design.koryei.tech": "https://api.design.aarav.wtf",
-  "mcp.design.koryei.tech": "https://mcp.design.aarav.wtf",
-};
-
-export const API_HOSTS = new Set(["api.design.aarav.wtf", "api.localhost"]);
-export const MCP_HOSTS = new Set(["mcp.design.aarav.wtf", "mcp.localhost"]);
+// Both domains are served directly (no redirects): sign-in cookies belong to one
+// domain, and many clients drop the API key when following a redirect to another.
+export const API_HOSTS = new Set(["api.design.aarav.wtf", "api.design.koryei.tech", "api.localhost"]);
+export const MCP_HOSTS = new Set(["mcp.design.aarav.wtf", "mcp.design.koryei.tech", "mcp.localhost"]);
 
 export function createConfig(env: Partial<Env> = {}): AppConfig {
   return {
