@@ -1,12 +1,12 @@
 /** The filterable list of recordings. Its state lives in the address, so any view can be shared. */
-import { FILTER_KEYS, SORTS, query, toWords } from "./catalog.js";
+import { FILTER_KEYS, SORTS, featured, query, toWords } from "./catalog.js";
 import { announce, el, icon, number, plural } from "./dom.js";
 import { appIcon, chip, countLabel, emptyState, recordingGrid, recordingCard } from "./parts.js";
 
 const PER_PAGE = 48;
-const SHORT_LIST = 7;
+const SHORT_LIST = 6;
 const LABELS = { flow: "Flow", element: "Element", screen: "Screen", category: "Category", gesture: "Gesture", motion: "Motion", type: "Type", app: "App" };
-const OPEN_AT_FIRST = new Set(["flow", "element", "category"]);
+const OPEN_AT_FIRST = new Set(["flow", "element", "gesture", "category"]);
 const opened = new Map();
 const expanded = new Set();
 const wide = matchMedia("(min-width: 1000px)");
@@ -36,8 +36,15 @@ function filterGroup({ key, filters, counts, names, toggle, redraw }) {
 const heading = (filters, names, q) => {
   if (q) return `“${q}”`;
   const active = FILTER_KEYS.flatMap((key) => filters[key].map((slug) => names[key].get(slug) ?? slug));
-  return active.length === 1 ? active[0] : "Recordings";
+  return active.length === 1 ? active[0] : active.length ? "Recordings" : "All recordings";
 };
+
+/** Hand-picked recordings, one per gesture. */
+export function featuredRow(catalog) {
+  return el("section.featured", {}, el("h2", {}, "Featured gestures"),
+    el("div.featured-row", {}, featured(catalog).map(({ recording, gesture }) =>
+      recordingCard(recording, catalog.apps.get(recording.appSlug), { label: gesture, eager: true }))));
+}
 
 export function recordingsPage({ catalog, params, setParams, history, setSequence }) {
   const q = params.get("q") ?? "";
@@ -87,7 +94,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
         visible += PER_PAGE;
         history.save({ visible });
         grid.append(...next);
-        next[0].focus({ preventScroll: true });
+        next[0].querySelector("a").focus({ preventScroll: true });
         drawMore();
       } }, "Show more"));
   };
@@ -99,12 +106,17 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
     .sort((a, b) => b.recordings.length - a.recordings.length).slice(0, 4) : [];
   if (q || activeCount) announce(`${plural(items.length, "recording")} found`);
 
-  return el("div.results", {}, rail,
-    el("div.results-main", {},
+  // Phones get the common flows as one-tap chips next to the Filters button.
+  const topFlows = [...counts.flow].sort((a, b) => b[1] - a[1]).filter(([slug]) => !filters.flow.includes(slug)).slice(0, 8);
+  const quickBar = el("div.quick-bar", {},
+    el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
+    topFlows.map(([slug, count]) => el("button.quick", { type: "button", onclick: () => toggle("flow", slug) }, catalog.names.flow.get(slug), countLabel(count))));
+
+  const results = el("div.results", {}, rail,
+    el("div.results-main", {}, quickBar,
       el("header.results-head", {},
-        el("div", {}, el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("p.quiet", {}, plural(items.length, "recording"))),
+        el("div", {}, el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("span.quiet", {}, plural(items.length, "recording"))),
         el("div.results-tools", {},
-          el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
           el("label.select", {}, el("span.visually-hidden", {}, "Sort by"),
             el("select", { onchange: (e) => setParams({ sort: e.target.value }) },
               Object.entries({ ...SORTS, suggested: q ? "Best match" : SORTS.suggested }).map(([key, label]) =>
@@ -115,7 +127,8 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
         activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
       matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
         el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
-      items.length ? [grid, more] : emptyState("No recordings match",
-        activeCount && q ? "Try removing a filter, or search for something broader." : q ? "Try an app name, or a word like carousel, toast or swipe." : "These filters don’t overlap. Remove one to see more.",
+      items.length ? [grid, more] : emptyState("Nothing moves like that yet",
+        activeCount ? "Try removing a filter." : "Try an app name, or a word like carousel, toast or swipe.",
         el("button.button.is-primary", { type: "button", onclick: clear }, "Clear search and filters"))));
+  return q || activeCount ? results : el("div", {}, featuredRow(catalog), results);
 }

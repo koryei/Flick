@@ -1,5 +1,5 @@
 /** One recording, opened over the page it came from: player, tags, and its DESIGN.md. */
-import { similarTo } from "./catalog.js";
+import { mainGesture, similarTo } from "./catalog.js";
 import { copyButton, el, icon, seconds } from "./dom.js";
 import { copyGuideButton, guidePanel } from "./guide.js";
 import { githubUrl, mediaUrl, playFrom, stopPreviews } from "./media.js";
@@ -28,6 +28,7 @@ function buildPlayer(recording) {
     video.currentTime = Math.min(Math.max(video.currentTime + direction * FRAME, 0), length());
   };
   const play = button("Play", "play", toggle);
+  play.classList.add("is-play");
   const speed = el("button.speed", { type: "button", "aria-label": "Speed: 1×", onclick: () => {
     video.playbackRate = SPEEDS[(SPEEDS.indexOf(video.playbackRate) + 1) % SPEEDS.length];
     speed.textContent = `${video.playbackRate}×`;
@@ -66,7 +67,7 @@ function buildPlayer(recording) {
     if (!calm.matches) video.play().catch(() => {});
   };
   return { stage, toggle, step, start,
-    controls: el("div.controls", {}, play, button("Back one frame", "back", () => step(-1)), button("Forward one frame", "forward", () => step(1)), scrub, time, speed) };
+    controls: el("div.controls", {}, play, button("Back one frame", "left", () => step(-1)), button("Forward one frame", "right", () => step(1)), scrub, time, speed) };
 }
 
 function tagRows(recording, catalog) {
@@ -85,7 +86,9 @@ function build(recording, { catalog, sequence, go, close }) {
   const at = sequence.indexOf(recording.code);
   const neighbour = (offset) => (at < 0 ? undefined : sequence[at + offset]);
   const arrow = (label, name, code) => el("button.icon-button", { type: "button", "aria-label": label, title: label, disabled: !code, onclick: () => go(code) }, icon(name));
-  const fromApp = app.recordings.filter((r) => r !== recording).slice(0, 4);
+  const fromApp = app.recordings.filter((r) => r !== recording).slice(0, 5);
+  const gesture = mainGesture(catalog, recording);
+  const sameGesture = similarTo(catalog, recording, 5, gesture);
   const related = (title, items, options) => items.length > 0 && el("section", {}, el("h2", {}, title), el("div.grid.is-related", {}, items.map((r) => recordingCard(r, catalog.apps.get(r.appSlug), options))));
   player = buildPlayer(recording);
   player.previous = () => neighbour(-1) && go(neighbour(-1));
@@ -102,13 +105,13 @@ function build(recording, { catalog, sequence, go, close }) {
         el("h1", { id: "detail-title", tabIndex: -1 }, recording.title),
         el("p.detail-about", {}, recording.description),
         el("div.actions", {},
-          recording.guide && copyGuideButton(recording.guide, "button is-primary"),
+          recording.guide && copyGuideButton(recording.guide, { className: "button is-primary" }),
           copyButton("Copy link", () => `${location.origin}/?code=${recording.code}`, { iconName: "link" })),
         tagRows(recording, catalog),
-        el("p.source", {}, "Recording by ", el("a", { href: "https://openui.lol/" }, "Open UI"), ", played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Reference ", el("span.code", {}, recording.code), ". The interface belongs to its owner."))),
-    recording.guide && el("div.detail-guide", {}, guidePanel({ path: recording.guide })),
+        el("p.source", {}, "Recording and notes by ", el("a", { href: "https://openui.lol/" }, "Open UI"), ", played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Reference ", el("span.code", {}, recording.code), ". The interface belongs to its owner."),
+        recording.guide && guidePanel({ path: recording.guide, withCopy: false }))),
     el("div.detail-more", {},
-      related("Similar in other apps", similarTo(catalog, recording, 4)),
+      related(gesture ? "Same gesture, other apps" : "Similar in other apps", sameGesture),
       related(`More from ${app.name}`, fromApp, { hideApp: true })));
 }
 

@@ -19,7 +19,7 @@ const fromTemplate = (id) => () => {
   return page;
 };
 const PAGES = {
-  "/": { title: "App interactions, organised", view: homePage, needsCatalog: true },
+  "/": { title: "See how real apps move", view: homePage, needsCatalog: true },
   "/recordings": { title: "Recordings", view: recordingsPage, needsCatalog: true },
   "/apps": { title: "Apps", view: appsPage, needsCatalog: true },
   "/categories": { title: "Categories", view: categoriesPage, needsCatalog: true },

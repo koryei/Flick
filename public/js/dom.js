@@ -11,8 +11,6 @@ const ICONS = {
   filter: "M4 7h16M7 12h10M10 17h4",
   left: "M14.5 5.5 8 12l6.5 6.5",
   right: "M9.5 5.5 16 12l-6.5 6.5",
-  back: "M17.5 6v12L9 12l8.5-6ZM6 6v12",
-  forward: "M6.5 6v12L15 12 6.5 6ZM18 6v12",
 };
 
 export function icon(name) {
@@ -46,15 +44,15 @@ export const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? on
 export const seconds = (s) => (s == null ? "" : s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
 /** A button that copies text and confirms on itself. `getText` may load the text first. */
-export function copyButton(label, getText, { className = "button", iconName = "copy" } = {}) {
-  const text = el("span", {}, label);
+export function copyButton(label, getText, { className = "button", iconName = "copy", done = "Copied", iconOnly = false } = {}) {
+  const text = el(iconOnly ? "span.visually-hidden" : "span", {}, label);
   const mark = el("span.button-icon", {}, icon(iconName));
-  const button = el("button", { type: "button", className }, mark, text);
+  const button = el("button", { type: "button", className, title: iconOnly ? label : null }, mark, text);
   let timer;
-  const say = (message, name) => {
+  const say = (message, name, detail = message) => {
     text.textContent = message;
     mark.replaceChildren(icon(name));
-    announce(message);
+    toast(detail);
     clearTimeout(timer);
     timer = setTimeout(() => { text.textContent = label; mark.replaceChildren(icon(iconName)); }, 2200);
   };
@@ -62,7 +60,7 @@ export function copyButton(label, getText, { className = "button", iconName = "c
     event.preventDefault();
     try {
       await writeClipboard(getText);
-      say("Copied", "check");
+      say("Copied", "check", done);
     } catch {
       say("Couldn’t copy. Try again", "close");
     }
@@ -76,6 +74,19 @@ async function writeClipboard(getText) {
   if (typeof value === "string" || !globalThis.ClipboardItem) return navigator.clipboard.writeText(await value);
   const blob = value.then((text) => new Blob([text], { type: "text/plain" }));
   return navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+}
+
+const toastBox = el("div.toast", { role: "status" });
+let toastTimer;
+
+/** A short message at the bottom of the screen. It joins an open dialog, because everything outside one is silenced for screen readers. */
+export function toast(message) {
+  const host = document.querySelector("dialog[open]") ?? document.body;
+  if (toastBox.parentElement !== host) host.append(toastBox);
+  toastBox.textContent = "";
+  requestAnimationFrame(() => { toastBox.textContent = message; toastBox.classList.add("is-shown"); });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastBox.classList.remove("is-shown"), 2600);
 }
 
 export function announce(message) {

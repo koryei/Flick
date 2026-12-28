@@ -133,7 +133,7 @@ export function appsPage({ catalog, params, setParams, history }) {
 
   const categories = categoryOptions(catalog).filter((c) => c.apps.length);
   return el("div", {},
-    pageHead("Apps", "Sorted by how many recordings each one has."),
+    pageHead("Apps", "Sorted by how many recordings each one has.", el("nav.jump", { "aria-label": "Other views" }, el("a", { href: "/categories" }, "Browse by category"))),
     el("div.toolbar", {},
       el("div.segments", { role: "group", "aria-label": "Type" }, Object.entries(APP_TYPES).map(([key, label]) =>
         el("button", { type: "button", "aria-pressed": String(key === type), onclick: () => setParams({ type: key === "shots" ? null : key, category: null }) },

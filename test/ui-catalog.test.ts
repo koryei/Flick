@@ -6,7 +6,7 @@ import * as catalogModule from "../public/js/catalog.js";
 // @ts-expect-error The website ships as plain JavaScript without type files.
 import { groupTags } from "../public/js/taxonomy.js";
 
-const { createCatalog, facetSections, query, shortTitle } = catalogModule;
+const { createCatalog, facetSections, featured, query, shortTitle } = catalogModule;
 const readJson = async (path: string) => JSON.parse(await readFile(new URL(`../public/${path}`, import.meta.url), "utf8"));
 const catalog = createCatalog(await readJson("data/index.json"), await readJson("data/facets.json"), await readJson("media-hints.json"));
 
@@ -57,6 +57,19 @@ test("a flow missing from the built-in order still appears", () => {
   const entry = { code: "1", k: "shots", app: "A", as: "a", t: "A Pay", c: null, d: "", tags: [], flows: ["Checkout"], v: "x.mp4", p: "x.png" };
   const sections = facetSections(createCatalog({ meta: {}, entries: [entry] }), "flow");
   assert.deepEqual(sections.map((s: any) => [s.name, s.options[0].name]), [["More", "Checkout"]]);
+});
+
+test("featured picks are real recordings from different apps that use the gesture they are shown for", () => {
+  const picks = featured(catalog);
+  assert.equal(picks.length, 6);
+  assert.equal(new Set(picks.map((p: any) => p.recording.app)).size, 6);
+  for (const { recording, gesture } of picks) assert.ok(recording.groups.gesture.includes(gesture), `${recording.title}: ${gesture}`);
+});
+
+test("suggested order starts with clear gesture recordings and keeps one app from filling a row", () => {
+  const top = query(catalog, {}).items.slice(0, 60);
+  assert.ok(top.every((r: any) => r.posterKb >= 62 && r.values.gesture.size));
+  top.forEach((r: any, i: number) => assert.ok(!top.slice(i + 1, i + 6).some((next: any) => next.app === r.app), r.app));
 });
 
 test("titles drop the app name only when something useful is left", () => {

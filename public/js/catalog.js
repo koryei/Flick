@@ -1,7 +1,7 @@
 /** The library in memory: tidied entries, search, filters and counts. No page code here. */
 import { FACETS, SYNONYMS, TYPES, groupTags, slugify, taxonomyReader } from "./taxonomy.js";
 
-export const FILTER_KEYS = ["flow", "element", "screen", "category", "gesture", "motion", "type", "app"];
+export const FILTER_KEYS = ["flow", "element", "gesture", "category", "screen", "motion", "type", "app"];
 /** A poster this small (in KB) is nearly always an empty first frame. */
 const BLANK_POSTER_KB = 62;
 export const hasClearPreview = (recording) => !recording.posterKb || recording.posterKb >= BLANK_POSTER_KB;
@@ -63,6 +63,7 @@ export function createCatalog(index, facets = {}, hints = {}, taxonomy = null) {
     .filter((raw) => raw.k !== "apps" && raw.v)
     .map((raw) => toRecording(raw, hints.kb?.[raw.code]))
     .sort((a, b) => b.date - a.date);
+  rankSuggested(recordings);
   const apps = buildApps(entries, recordings, facets.apps ?? [], hints.icons ?? {});
   const names = { type: new Map(Object.entries(TYPES)), app: new Map(), category: new Map() };
   for (const facet of TAG_FACETS) names[facet] = new Map();
@@ -109,9 +110,36 @@ export const toWords = (query) => query.toLowerCase().split(/\s+/).filter(Boolea
 const passes = (recording, filters, skip) =>
   FILTER_KEYS.every((key) => key === skip || !filters[key]?.length || filters[key].some((v) => recording.values[key].has(v)));
 
+/** How useful a recording is at a glance: a visible preview counts most, then a gesture, then a watchable length. */
+const usefulness = (r) => (hasClearPreview(r) ? 4 : 0) + (r.values.gesture.size ? 2 : 0) + (r.seconds >= 2 && r.seconds <= 20 ? 1 : 0);
+
+const APP_GAP = 5;
+
+/** Sets the "Suggested" order: most useful first, then newest, keeping recordings from one app apart. */
+function rankSuggested(recordings) {
+  const waiting = [...recordings].sort((a, b) => usefulness(b) - usefulness(a) || b.date - a.date);
+  const recentApps = [];
+  for (let rank = 0; waiting.length; rank += 1) {
+    const at = Math.max(waiting.slice(0, 60).findIndex((r) => !recentApps.includes(r.appSlug)), 0);
+    const [next] = waiting.splice(at, 1);
+    next.rank = rank;
+    recentApps.push(next.appSlug);
+    if (recentApps.length > APP_GAP) recentApps.shift();
+  }
+}
+
+/** Chosen by watching them: one recording per gesture, each with a clear, visible response. */
+const FEATURED = [
+  ["1279711866", "pinch"], ["1819855401", "hold"], ["1832147650", "pull"],
+  ["1039069603", "scrub"], ["1409167746", "gyroscope"], ["1687563344", "long-press"],
+];
+/** @returns {{ recording: object, gesture: string }[]} Picks that left the library are skipped. */
+export const featured = (catalog) => FEATURED
+  .map(([code, gesture]) => ({ recording: catalog.byCode.get(code), gesture: catalog.names.gesture.get(gesture) ?? "" }))
+  .filter(({ recording }) => recording);
+
 const COMPARE = {
-  // Newest first, with recordings whose preview is an empty screen moved to the end.
-  suggested: (a, b) => hasClearPreview(b) - hasClearPreview(a) || b.date - a.date,
+  suggested: (a, b) => a.rank - b.rank,
   newest: (a, b) => b.date - a.date,
   longest: (a, b) => (b.seconds ?? 0) - (a.seconds ?? 0),
   app: (a, b) => a.app.localeCompare(b.app) || b.date - a.date,
@@ -180,14 +208,20 @@ export function pickCovers(items, count, usedApps = new Set()) {
   return chosen;
 }
 
-/** Recordings that share the most specific tags, other apps first. */
-export function similarTo(catalog, recording, count) {
+/** The least common gesture in a recording says the most about it. */
+export function mainGesture(catalog, recording) {
+  const size = (slug) => catalog.recordings.filter((r) => r.values.gesture.has(slug)).length;
+  return [...recording.values.gesture].map((slug) => [size(slug), slug]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null;
+}
+
+/** Recordings from other apps that share the most specific tags, optionally only those with one gesture. */
+export function similarTo(catalog, recording, count, gesture = null) {
   const tags = TAG_FACETS.flatMap((f) => [...recording.values[f]].map((v) => [f, v]));
   const rarity = new Map();
   for (const [f, v] of tags) rarity.set(v, 1 / Math.sqrt(catalog.recordings.filter((r) => r.values[f].has(v)).length));
   const score = (r) => tags.reduce((sum, [f, v]) => sum + (r.values[f].has(v) ? rarity.get(v) : 0), 0);
   return catalog.recordings
-    .filter((r) => r.appSlug !== recording.appSlug)
+    .filter((r) => r.appSlug !== recording.appSlug && (!gesture || r.values.gesture.has(gesture)))
     .map((r) => [score(r), r]).filter(([s]) => s > 0)
     .sort((a, b) => b[0] - a[0]).slice(0, count).map(([, r]) => r);
 }

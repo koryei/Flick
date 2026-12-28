@@ -7,8 +7,10 @@
     <meta name="description" content="Browse screen recordings of app interactions by app, category, flow and element, and copy the DESIGN.md notes for each one. Recordings by Open UI, used with permission.">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="/js/theme.js"></script>
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="preload" href="/fonts/instrument-sans/latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/bricolage-grotesque/latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/data/index.json" as="fetch" crossorigin>
     <link rel="stylesheet" href="/tokens.css">
     <link rel="stylesheet" href="/styles.css">
@@ -18,22 +20,22 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <a class="wordmark" href="/">Flick</a>
+      <a class="wordmark" href="/" aria-label="Flick, home"><img class="for-light" src="/logo/flick-wordmark-light.svg" alt="" width="64" height="30"><img class="for-dark" src="/logo/flick-wordmark-dark.svg" alt="" width="64" height="30"></a>
       <nav class="site-nav" aria-label="Library">
         <a href="/recordings">Recordings</a>
         <a href="/apps">Apps</a>
-        <a href="/categories">Categories</a>
         <a href="/flows">Flows</a>
         <a href="/elements">Elements</a>
       </nav>
       <form class="site-search" role="search" action="/recordings">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5"/></svg>
-        <input id="search" name="q" type="search" placeholder="Search apps, flows, gestures" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input id="search" name="q" type="search" placeholder="Search “swipe”, “paywall”, “streak”" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <kbd aria-hidden="true">/</kbd>
       </form>
       <nav class="site-links" aria-label="Account and tools">
-        <a href="/connect">Connect</a>
+        <button id="theme-button" class="icon-button" type="button" aria-label="Change theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17Z" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/></svg></button>
         <a href="/account">Account</a>
+        <a class="button" href="/connect">Connect</a>
       </nav>
     </header>
 
@@ -48,7 +50,7 @@
     <footer class="site-footer">
       <p>Recordings and DESIGN.md notes come from <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a>, used with permission. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here. App interfaces belong to their owners.</p>
       <p>Want something removed? Email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>.</p>
-      <nav aria-label="Footer"><a href="/about">About and credits</a><a href="/connect">API and MCP</a><a href="/about#privacy">Privacy</a></nav>
+      <nav aria-label="Footer"><a href="/categories">Categories</a><a href="/about">About and credits</a><a href="/connect">API and MCP</a><a href="/about#privacy">Privacy</a></nav>
     </footer>
 
     <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"></dialog>
@@ -65,8 +67,8 @@
 
     <template id="connect-page">
       <article class="document">
-        <h1 tabindex="-1">Connect your tools</h1>
-        <p class="lead">Let an AI tool or a script search the library and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
+        <h1 tabindex="-1">Let your agent search the library</h1>
+        <p class="lead">Connect an AI tool or a script, and it can find recordings and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
         <h2>Claude Code</h2>
         <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
         <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
@@ -104,6 +106,8 @@
         <h2>Credit</h2>
         <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. This site uses them with permission. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
         <p>Flick is a separate project and isn’t run by Open UI.</p>
+        <h2>How recordings are ordered</h2>
+        <p>“Suggested” starts with recordings that show a clear preview, involve a gesture and run for 2 to 20 seconds. Newer ones come first within each group, and one app never fills a whole row. The featured recordings are picked by hand, one for each gesture.</p>
         <h2>Who owns what</h2>
         <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
         <h2 id="removal">Ask for a removal</h2>

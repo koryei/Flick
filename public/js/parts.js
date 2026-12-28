@@ -1,5 +1,6 @@
 /** Reusable pieces of interface. They take data and return elements; they never load or store anything. */
 import { el, icon, number, plural, seconds } from "./dom.js";
+import { copyGuideButton } from "./guide.js";
 import { mediaUrl, previewOnHover } from "./media.js";
 
 export const recordingsLink = (params) => `/recordings?${new URLSearchParams(params)}`;
@@ -30,13 +31,15 @@ export function poster(recording, { eager = false } = {}) {
 }
 
 export function recordingCard(recording, app, options = {}) {
-  return el("a.card", { href: openLink(recording), "data-open": recording.code, "aria-label": `${recording.title}, ${seconds(recording.seconds)}` },
+  const link = el("a.card-link", { href: openLink(recording), "data-open": recording.code, "aria-label": `${recording.title}, ${seconds(recording.seconds)}` },
     poster(recording, options),
     el("span.card-text", {},
       !options.hideApp && appIcon(app),
       el("span.card-words", {},
+        options.label && el("span.card-label", {}, options.label),
         el("span.card-title", {}, recording.shortTitle),
-        el("span.card-meta", {}, !options.hideApp && el("span.card-app", {}, app.name), el("span", {}, seconds(recording.seconds))))));
+        el("span.card-meta", {}, !options.hideApp && el("span.card-app", {}, app.name), !options.hideApp && "·", el("span", {}, seconds(recording.seconds))))));
+  return el("article.card", {}, link, recording.guide && copyGuideButton(recording.guide, { className: "card-copy", iconOnly: true }));
 }
 
 export const recordingGrid = (recordings, apps, options) =>

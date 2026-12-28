@@ -33,10 +33,10 @@ export function readableGuide(markdown) {
   return lines.join("\n").replace(/^## Behavior\n[\s\S]*?(?=^## |(?![\s\S]))/m, "").replace(/^## Image references\s*(?=^## |(?![\s\S]))/m, "");
 }
 
-export const copyGuideButton = (path, className) =>
-  copyButton("Copy DESIGN.md", () => loadGuide(path).then((text) => portableGuide(text, path, getSource())), { className });
+export const copyGuideButton = (path, options) =>
+  copyButton("Copy DESIGN.md", () => loadGuide(path).then((text) => portableGuide(text, path, getSource())), { ...options, done: "Copied. Paste it into your project." });
 
-export function guidePanel({ path, title = "DESIGN.md" }) {
+export function guidePanel({ path, title = "DESIGN.md", withCopy = true }) {
   const body = el("div.guide-body", { "aria-busy": "true" }, el("div.lines", { "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i")));
   const modes = {};
   let markdown = "";
@@ -63,6 +63,6 @@ export function guidePanel({ path, title = "DESIGN.md" }) {
   }
   load();
   return el("div.guide", {},
-    el("div.guide-head", {}, el("h2", {}, title), el("div.segments", { role: "group", "aria-label": "View" }, Object.values(modes)), copyGuideButton(path, "button")),
+    el("div.guide-head", {}, el("h2", {}, title), el("div.segments", { role: "group", "aria-label": "View" }, Object.values(modes)), withCopy && copyGuideButton(path)),
     body);
 }
