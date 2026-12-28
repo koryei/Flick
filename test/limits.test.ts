@@ -164,3 +164,9 @@ test("addresses in one IPv6 /64 share a per-minute limit", () => {
   assert.notEqual(key("2001:db8:1:2::1"), key("2001:db8:1:3::1"));
   assert.equal(key("203.0.113.7"), "203.0.113.7");
 });
+
+test("leaving out limit uses the default page size", async () => {
+  const { library } = (await import("./fixtures.ts")).createTestContext();
+  const page = await library.searchEntries({ limit: null, offset: null });
+  assert.equal(page.limit, 24);
+});

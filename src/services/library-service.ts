@@ -28,6 +28,8 @@ const VALID_KINDS = new Set(["shots", "motion", "appsites", "apps"]);
 const VALID_SORTS = new Set<SortOrder>(["newest", "title", "app", "duration"]);
 
 export function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  // A missing value means "use the default"; Number(null) would read it as 0.
+  if (value === null || value === undefined || value === "") return fallback;
   const num = Number(value);
   if (!Number.isFinite(num)) return fallback;
   return Math.max(min, Math.min(max, Math.floor(num)));
