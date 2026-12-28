@@ -1,0 +1,186 @@
+/** The library in memory: tidied entries, search, filters and counts. No page code here. */
+import { FACETS, SYNONYMS, TYPES, groupTags, slugify } from "./taxonomy.js";
+
+export const FILTER_KEYS = ["flow", "element", "category", "gesture", "motion", "type", "app"];
+export const SORTS = { newest: "Newest", longest: "Longest", app: "App A–Z" };
+const TAG_FACETS = Object.keys(FACETS);
+
+/** "Cobot Toast Expand Interaction" under Cobot reads better as "Toast Expand Interaction". */
+export function shortTitle(title, app) {
+  if (!title.toLowerCase().startsWith(`${app.toLowerCase()} `)) return title;
+  const rest = title.slice(app.length + 1).trim();
+  return rest.length > 3 && !/^by\b/i.test(rest) ? rest : title;
+}
+
+function toRecording(raw, sizes) {
+  const app = raw.app === "[untitled]" ? "Untitled" : raw.app;
+  const groups = groupTags(raw);
+  const values = Object.fromEntries(TAG_FACETS.map((f) => [f, new Set(groups[f].map(slugify))]));
+  values.category = new Set(raw.c ? [slugify(raw.c)] : []);
+  values.type = new Set([raw.k]);
+  values.app = new Set([raw.as]);
+  const [posterKb = 0, videoKb = 0] = sizes ?? [];
+  return {
+    code: raw.code, kind: raw.k, app, appSlug: raw.as, category: raw.c, groups, values, posterKb, videoKb,
+    title: raw.t, shortTitle: shortTitle(raw.t, raw.app), description: raw.d,
+    poster: raw.p, video: raw.v, guide: raw.g, seconds: raw.s, date: raw.dt ?? 0,
+    search: {
+      app: app.toLowerCase(), title: raw.t.toLowerCase(),
+      tags: [...new Set([...(raw.tags ?? []), ...TAG_FACETS.flatMap((f) => groups[f])])].join("|").toLowerCase(),
+      rest: `${raw.c ?? ""} ${raw.d}`.toLowerCase(),
+    },
+  };
+}
+
+function buildApps(rawEntries, recordings, facetApps, icons) {
+  const apps = new Map();
+  const get = (raw) => {
+    if (!apps.has(raw.as)) {
+      const name = raw.app === "[untitled]" ? "Untitled" : raw.app;
+      apps.set(raw.as, { slug: raw.as, name, category: null, about: "", guide: null, recordings: [], icon: icons[raw.as] ?? null, type: "motion" });
+    }
+    return apps.get(raw.as);
+  };
+  for (const raw of rawEntries) {
+    const app = get(raw);
+    app.category ??= raw.c;
+    if (raw.k === "apps") Object.assign(app, { about: raw.d, guide: raw.g, type: "shots", profileCode: raw.code });
+    if (raw.k === "shots") app.type = "shots";
+    if (raw.k === "appsites" && app.type !== "shots") app.type = "appsites";
+  }
+  for (const recording of recordings) apps.get(recording.appSlug).recordings.push(recording);
+  for (const { slug, guide_path: guide } of facetApps) if (guide && apps.has(slug)) apps.get(slug).guide = guide;
+  return apps;
+}
+
+export function createCatalog(index, facets = {}, hints = {}) {
+  const recordings = index.entries
+    .filter((raw) => raw.k !== "apps" && raw.v)
+    .map((raw) => toRecording(raw, hints.kb?.[raw.code]))
+    .sort((a, b) => b.date - a.date);
+  const apps = buildApps(index.entries, recordings, facets.apps ?? [], hints.icons ?? {});
+  const names = { type: new Map(Object.entries(TYPES)), app: new Map(), category: new Map() };
+  for (const facet of TAG_FACETS) names[facet] = new Map();
+  for (const r of recordings) {
+    for (const facet of TAG_FACETS) for (const tag of r.groups[facet]) names[facet].set(slugify(tag), tag);
+    if (r.category) names.category.set(slugify(r.category), r.category);
+  }
+  for (const app of apps.values()) names.app.set(app.slug, app.name);
+  return {
+    meta: index.meta, recordings, apps, names,
+    byCode: new Map(recordings.map((r) => [r.code, r])),
+    profileByCode: new Map([...apps.values()].filter((a) => a.profileCode).map((a) => [a.profileCode, a])),
+  };
+}
+
+const startsWord = (text, word) => {
+  const at = text.indexOf(word);
+  return at === 0 || (at > 0 && (/[^a-z0-9]/.test(text[at - 1]) || startsWord(text.slice(at + 1), word)));
+};
+
+/** 0 means no match. App names beat titles, titles beat tags, tags beat descriptions. */
+function scoreWord({ app, title, tags, rest }, word) {
+  if (app === word) return 120;
+  if (startsWord(app, word)) return 80;
+  if (startsWord(title, word)) return 40;
+  if (startsWord(tags, word)) return 30;
+  if (word.length > 2 && title.includes(word)) return 15;
+  return startsWord(rest, word) ? 5 : 0;
+}
+
+export function scoreRecording(recording, words) {
+  let total = 0;
+  for (const word of words) {
+    const score = Math.max(scoreWord(recording.search, word), SYNONYMS[word] ? scoreWord(recording.search, SYNONYMS[word]) : 0);
+    if (!score) return 0;
+    total += score;
+  }
+  return total;
+}
+
+export const toWords = (query) => query.toLowerCase().split(/\s+/).filter(Boolean);
+
+/** Options in one group widen the results; options in different groups narrow them. */
+const passes = (recording, filters, skip) =>
+  FILTER_KEYS.every((key) => key === skip || !filters[key]?.length || filters[key].some((v) => recording.values[key].has(v)));
+
+const COMPARE = {
+  newest: (a, b) => b.date - a.date,
+  longest: (a, b) => (b.seconds ?? 0) - (a.seconds ?? 0),
+  app: (a, b) => a.app.localeCompare(b.app) || b.date - a.date,
+};
+
+/** @returns {{ items: object[], counts: Record<string, Map<string, number>> }} */
+export function query(catalog, { q = "", sort = "", filters = {} }) {
+  const words = toWords(q);
+  const scores = new Map();
+  const found = words.length
+    ? catalog.recordings.filter((r) => { const s = scoreRecording(r, words); if (s) scores.set(r, s); return s; })
+    : catalog.recordings;
+
+  const items = found.filter((r) => passes(r, filters));
+  if (words.length && !sort) items.sort((a, b) => scores.get(b) - scores.get(a) || b.date - a.date);
+  else items.sort(COMPARE[sort] ?? COMPARE.newest);
+
+  // Each group's counts ignore its own selection, so they show what choosing another option would add.
+  const counts = {};
+  for (const key of FILTER_KEYS) {
+    counts[key] = new Map();
+    for (const r of found) {
+      if (!passes(r, filters, key)) continue;
+      for (const value of r.values[key]) counts[key].set(value, (counts[key].get(value) ?? 0) + 1);
+    }
+  }
+  return { items, counts };
+}
+
+/** Groups of { slug, name, items } for a tag facet, in the order set by the taxonomy. */
+export function facetSections(catalog, facet) {
+  const members = new Map();
+  for (const r of catalog.recordings) for (const slug of r.values[facet]) members.set(slug, [...(members.get(slug) ?? []), r]);
+  const toOption = (slug) => ({ slug, name: catalog.names[facet].get(slug), items: members.get(slug) });
+  const placed = new Set();
+  const sections = FACETS[facet].sections.map(([name, tags]) => {
+    const slugs = tags.map(slugify).filter((slug) => members.has(slug));
+    slugs.forEach((slug) => placed.add(slug));
+    return { name, options: slugs.map(toOption) };
+  });
+  const rest = [...members.keys()].filter((slug) => !placed.has(slug)).map(toOption);
+  if (rest.length) sections.push({ name: "More", options: rest.sort((a, b) => b.items.length - a.items.length) });
+  return sections.filter((s) => s.options.length);
+}
+
+export function categoryOptions(catalog) {
+  const options = new Map([...catalog.names.category].map(([slug, name]) => [slug, { slug, name, items: [], apps: [] }]));
+  for (const r of catalog.recordings) if (r.category) options.get(slugify(r.category)).items.push(r);
+  for (const app of catalog.apps.values()) options.get(slugify(app.category))?.apps.push(app);
+  for (const option of options.values()) option.apps.sort((a, b) => b.recordings.length - a.recordings.length);
+  return [...options.values()].sort((a, b) => b.items.length - a.items.length);
+}
+
+/**
+ * Picks recordings whose still image shows something. Many posters are blank
+ * first frames, which compress to small files, so a mid-to-large file is a good sign.
+ */
+export function pickCovers(items, count, usedApps = new Set()) {
+  const ranked = [...items].sort((a, b) => Math.min(b.posterKb, 260) - Math.min(a.posterKb, 260) || b.date - a.date);
+  const chosen = [];
+  for (const r of ranked) {
+    if (chosen.length === count) break;
+    if (!usedApps.has(r.appSlug)) { usedApps.add(r.appSlug); chosen.push(r); }
+  }
+  for (const r of ranked) if (chosen.length < count && !chosen.includes(r)) chosen.push(r);
+  return chosen;
+}
+
+/** Recordings that share the most specific tags, other apps first. */
+export function similarTo(catalog, recording, count) {
+  const tags = TAG_FACETS.flatMap((f) => [...recording.values[f]].map((v) => [f, v]));
+  const rarity = new Map();
+  for (const [f, v] of tags) rarity.set(v, 1 / Math.sqrt(catalog.recordings.filter((r) => r.values[f].has(v)).length));
+  const score = (r) => tags.reduce((sum, [f, v]) => sum + (r.values[f].has(v) ? rarity.get(v) : 0), 0);
+  return catalog.recordings
+    .filter((r) => r.appSlug !== recording.appSlug)
+    .map((r) => [score(r), r]).filter(([s]) => s > 0)
+    .sort((a, b) => b[0] - a[0]).slice(0, count).map(([, r]) => r);
+}

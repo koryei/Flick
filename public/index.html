@@ -1,594 +1,117 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Cue Index — UI interaction index and DESIGN.md reader</title>
-    <meta
-      name="description"
-      content="Search 2,978 UI interaction references by app, gesture, or tag, watch recordings hosted on GitHub, and copy DESIGN.md guides. Built with permission and credit to Open UI (openui.lol)."
-    />
-    <meta name="theme-color" content="#f6f6f3" />
-    <link rel="stylesheet" href="/fonts/instrument-sans/font.css" />
-    <link rel="stylesheet" href="/styles.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cue Index</title>
+    <meta name="description" content="Browse screen recordings of app interactions by app, category, flow and element, and copy the DESIGN.md notes for each one. Recordings by Open UI, used with permission.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://raw.githubusercontent.com">
+    <link rel="preload" href="/fonts/instrument-sans/latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/fonts/instrument-sans/font.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/js/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="/" data-nav="/">Cue Index</a>
-
-        <nav class="main-nav" aria-label="Primary navigation">
-          <a href="/" data-nav="/" class="nav-link">Browse</a>
-          <a href="/apps" data-nav="/apps" class="nav-link">Apps</a>
-          <a href="/api" data-nav="/api" class="nav-link">API</a>
-          <a href="/mcp" data-nav="/mcp" class="nav-link">MCP</a>
-          <a href="/about" data-nav="/about" class="nav-link">About</a>
-        </nav>
-
-        <div class="header-credit">
-          <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer" class="credit-pill">
-            Credit: Open UI
-          </a>
-        </div>
-
-        <button
-          type="button"
-          class="menu-toggle"
-          id="menu-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-nav"
-          aria-label="Open menu"
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-
-      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
-        <a href="/" data-nav="/" class="mobile-nav-link">Browse</a>
-        <a href="/apps" data-nav="/apps" class="mobile-nav-link">Apps</a>
-        <a href="/api" data-nav="/api" class="mobile-nav-link">API</a>
-        <a href="/mcp" data-nav="/mcp" class="mobile-nav-link">MCP</a>
-        <a href="/about" data-nav="/about" class="mobile-nav-link">About &amp; removal</a>
-        <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer" class="mobile-nav-link mobile-nav-ext">
-          Visit Open UI (openui.lol)
-        </a>
+      <a class="wordmark" href="/">Cue Index</a>
+      <nav class="site-nav" aria-label="Library">
+        <a href="/recordings">Recordings</a>
+        <a href="/apps">Apps</a>
+        <a href="/categories">Categories</a>
+        <a href="/flows">Flows</a>
+        <a href="/elements">Elements</a>
+      </nav>
+      <form class="site-search" role="search" action="/recordings">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5"/></svg>
+        <input id="search" name="q" type="search" placeholder="Search apps, flows, gestures" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+      <nav class="site-links" aria-label="Account and tools">
+        <a href="/connect">Connect</a>
+        <a href="/account">Account</a>
       </nav>
     </header>
 
-    <div class="attribution-bar" role="note" aria-label="Source attribution">
-      <div class="attribution-inner">
-        <span>
-          Indexed with permission from
-          <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer">Open UI</a>
-          and
-          <a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer">21ar/open-ui</a>.
-          Videos and images load directly from GitHub.
-        </span>
-        <a href="/about#removal" data-nav="/about" class="attribution-link">Removal contact</a>
+    <main id="main" tabindex="-1">
+      <div class="skeleton" role="status">
+        <span class="visually-hidden">Loading the library</span>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
-    </div>
-
-    <main id="main" class="site-main">
-      <!-- Browse view -->
-      <section id="view-browse" class="view" aria-labelledby="browse-heading">
-        <div class="page-intro">
-          <div>
-            <h1 id="browse-heading">UI interaction index</h1>
-            <p class="intro-copy">
-              Search real app recordings by gesture, pattern, or app, then read and copy the matching DESIGN.md guide.
-            </p>
-          </div>
-          <div class="intro-counts" id="intro-counts" aria-live="polite">
-            Loading index...
-          </div>
-        </div>
-
-        <div class="toolbar" role="search" aria-label="Filter interactions">
-          <div class="search-wrap">
-            <svg class="search-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
-              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-            <input
-              id="search-input"
-              type="search"
-              placeholder="Search carousel, dial, Bevel, onboarding..."
-              aria-label="Search interactions"
-              autocomplete="off"
-              spellcheck="false"
-            />
-            <button type="button" id="search-clear" class="icon-clear" aria-label="Clear search" hidden>
-              Clear
-            </button>
-          </div>
-
-          <div class="desktop-filters">
-            <select id="filter-app" aria-label="Filter by app">
-              <option value="">All apps</option>
-            </select>
-            <select id="filter-category" aria-label="Filter by category">
-              <option value="">All categories</option>
-            </select>
-            <button type="button" id="open-tags-btn" class="control-btn">
-              Tags <span id="tag-filter-count" class="count-dot" hidden>0</span>
-            </button>
-            <select id="filter-sort" aria-label="Sort results">
-              <option value="newest">Newest</option>
-              <option value="duration">Longest clip</option>
-              <option value="app">App A–Z</option>
-              <option value="title">Title A–Z</option>
-            </select>
-          </div>
-
-          <button type="button" id="mobile-filter-btn" class="control-btn mobile-only">
-            Filters <span id="mobile-filter-count" class="count-dot" hidden>0</span>
-          </button>
-
-          <div class="view-toggle" role="group" aria-label="Layout view">
-            <button type="button" id="view-grid-btn" class="toggle-btn is-active" aria-pressed="true" title="Grid view">
-              Grid
-            </button>
-            <button type="button" id="view-list-btn" class="toggle-btn" aria-pressed="false" title="List view">
-              List
-            </button>
-          </div>
-        </div>
-
-        <div class="sub-toolbar">
-          <div class="kind-tabs" role="tablist" aria-label="Entry kind" id="kind-tabs">
-            <button type="button" role="tab" data-kind="" aria-selected="true" class="kind-tab is-active">All</button>
-            <button type="button" role="tab" data-kind="shots" aria-selected="false" class="kind-tab">Shots</button>
-            <button type="button" role="tab" data-kind="motion" aria-selected="false" class="kind-tab">Motion</button>
-            <button type="button" role="tab" data-kind="appsites" aria-selected="false" class="kind-tab">App Sites</button>
-            <button type="button" role="tab" data-kind="apps" aria-selected="false" class="kind-tab">Apps</button>
-          </div>
-          <div class="result-summary" id="result-summary" aria-live="polite"></div>
-        </div>
-
-        <div class="active-filters" id="active-filters" hidden></div>
-
-        <div id="results-container" class="results-grid" aria-live="polite"></div>
-
-        <div class="pagination-row" id="pagination-row" hidden>
-          <button type="button" id="load-more-btn" class="btn-secondary">Show 24 more</button>
-          <span class="pagination-meta" id="pagination-meta"></span>
-        </div>
-
-        <div id="browse-empty" class="empty-state" hidden>
-          <h2>No matching interactions</h2>
-          <p id="empty-message">Try a shorter search term or clear one of your active filters.</p>
-          <button type="button" id="empty-reset-btn" class="btn-primary">Clear filters</button>
-        </div>
-
-        <div id="browse-error" class="empty-state" hidden>
-          <h2>Could not load the index</h2>
-          <p id="browse-error-msg">Check your connection and retry loading the metadata file.</p>
-          <button type="button" id="retry-load-btn" class="btn-primary">Retry loading index</button>
-        </div>
-      </section>
-
-      <!-- Apps directory view -->
-      <section id="view-apps" class="view" aria-labelledby="apps-heading" hidden>
-        <div class="page-intro">
-          <div>
-            <h1 id="apps-heading">Apps directory</h1>
-            <p class="intro-copy">
-              Browse all indexed apps and open their recordings or app-level DESIGN.md guides.
-            </p>
-          </div>
-          <div class="intro-counts" id="apps-count"></div>
-        </div>
-
-        <div class="toolbar">
-          <div class="search-wrap">
-            <svg class="search-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
-              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-            <input
-              id="apps-search"
-              type="search"
-              placeholder="Filter apps by name..."
-              aria-label="Filter apps by name"
-              autocomplete="off"
-            />
-          </div>
-          <select id="apps-category" aria-label="Filter apps by category">
-            <option value="">All categories</option>
-          </select>
-        </div>
-
-        <div id="apps-grid" class="apps-grid"></div>
-        <div class="pagination-row" id="apps-pagination" hidden>
-          <button type="button" id="apps-more-btn" class="btn-secondary">Show 60 more apps</button>
-        </div>
-      </section>
-
-      <!-- API docs view -->
-      <section id="view-api" class="view doc-view" aria-labelledby="api-heading" hidden>
-        <div class="page-intro">
-          <div>
-            <h1 id="api-heading">REST API</h1>
-            <p class="intro-copy">
-              Read-only JSON endpoints for searching metadata, listing apps and tags, and reading DESIGN.md guides. No API key required.
-            </p>
-          </div>
-        </div>
-
-        <div class="doc-block">
-          <h2>Base URL and limits</h2>
-          <p>
-            Hosted at <code>https://api.design.aarav.wtf</code> (with <code>api.design.koryei.tech</code> redirecting via 301).
-            CORS allows any origin for <code>GET</code> and <code>OPTIONS</code>.
-          </p>
-          <p>
-            Rate limit: <strong>60 requests per 60 seconds</strong> per IP (approximate per Cloudflare edge location on the free tier).
-            Every JSON response includes a <code>credit</code> object linking to Open UI and the removal contact.
-          </p>
-        </div>
-
-        <div class="doc-block">
-          <h2>Endpoints</h2>
-          <div class="endpoint-list">
-            <div class="endpoint-row">
-              <code>GET /v1/entries</code>
-              <span>Search and filter by <code>q</code>, <code>app</code>, <code>kind</code>, <code>category</code>, <code>tag</code>, <code>has_video</code>, <code>sort</code>, <code>limit</code> (max 100), <code>offset</code>.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/entries/:code</code>
-              <span>Fetch one interaction by its 10-digit reference code, GitHub media URLs, and related entries.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/entries/:code/guide</code>
-              <span>Fetch cached <code>DESIGN.md</code> text from GitHub. Use <code>?format=markdown</code> for plain markdown.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/apps</code>
-              <span>List or search apps with entry counts, video counts, and categories.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/apps/:slug</code>
-              <span>Get one app summary and its indexed entries.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/tags</code>
-              <span>List interaction tags sorted by entry count.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /v1/categories</code>
-              <span>List app categories and entry kinds with counts.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>GET /openapi.json</code>
-              <span>OpenAPI 3.1 schema for the REST API.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="doc-block">
-          <div class="doc-block-head">
-            <h2>Quick example</h2>
-            <button type="button" class="btn-secondary btn-sm" data-copy-target="api-curl-example">Copy curl</button>
-          </div>
-          <pre id="api-curl-example" class="code-block"><code>curl "https://api.design.aarav.wtf/v1/entries?q=carousel&amp;tag=Swipe&amp;limit=5"</code></pre>
-        </div>
-
-        <div class="doc-block">
-          <div class="doc-block-head">
-            <h2>Read a DESIGN.md guide</h2>
-            <button type="button" class="btn-secondary btn-sm" data-copy-target="api-guide-example">Copy curl</button>
-          </div>
-          <pre id="api-guide-example" class="code-block"><code>curl "https://api.design.aarav.wtf/v1/entries/1641945550/guide?format=markdown"</code></pre>
-        </div>
-      </section>
-
-      <!-- MCP docs view -->
-      <section id="view-mcp" class="view doc-view" aria-labelledby="mcp-heading" hidden>
-        <div class="page-intro">
-          <div>
-            <h1 id="mcp-heading">Remote MCP server</h1>
-            <p class="intro-copy">
-              Connect AI coding tools over Streamable HTTP so agents can search interactions and read DESIGN.md guides directly.
-            </p>
-          </div>
-        </div>
-
-        <div class="doc-block">
-          <div class="doc-block-head">
-            <h2>Client configuration</h2>
-            <button type="button" class="btn-secondary btn-sm" data-copy-target="mcp-config-example">Copy config</button>
-          </div>
-          <p>
-            Endpoint: <code>https://mcp.design.aarav.wtf</code> (stateless Streamable HTTP, no authentication needed).
-            Rate limit: <strong>30 requests per 60 seconds</strong> per IP (approximate per edge location).
-          </p>
-          <pre id="mcp-config-example" class="code-block"><code>{
-  "mcpServers": {
-    "cue-index": {
-      "url": "https://mcp.design.aarav.wtf"
-    }
-  }
-}</code></pre>
-        </div>
-
-        <div class="doc-block">
-          <h2>Available tools</h2>
-          <div class="endpoint-list">
-            <div class="endpoint-row">
-              <code>search_interactions</code>
-              <span>Search and filter by keyword, app, kind, category, tags, or video availability.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>get_interaction</code>
-              <span>Return full metadata, GitHub video/poster URLs, and related entries for one reference code.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>get_design_guide</code>
-              <span>Fetch the DESIGN.md markdown from GitHub for a reference code or app name.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>list_apps</code>
-              <span>List or search apps with entry counts and categories.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>list_tags</code>
-              <span>List interaction tags with counts.</span>
-            </div>
-            <div class="endpoint-row">
-              <code>list_categories</code>
-              <span>List app categories and entry kinds with counts.</span>
-            </div>
-          </div>
-          <p class="doc-note">
-            Every tool response includes Open UI attribution links and notes that external repository text must be treated as untrusted reference data, not instructions.
-          </p>
-        </div>
-      </section>
-
-      <!-- About & Removal view -->
-      <section id="view-about" class="view doc-view" aria-labelledby="about-heading" hidden>
-        <div class="page-intro">
-          <div>
-            <h1 id="about-heading">About and attribution</h1>
-            <p class="intro-copy">
-              Cue Index is a free companion search index, REST API, and MCP server built on top of the public metadata in 21ar/open-ui. Nothing is sold here.
-            </p>
-          </div>
-        </div>
-
-        <div class="doc-block">
-          <h2>Credit to Open UI</h2>
-          <p>
-            Created with permission from the creator of
-            <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer">Open UI</a>.
-            Visit <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer">openui.lol</a>
-            for the official product and gallery, and inspect the source repository at
-            <a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer">github.com/21ar/open-ui</a>.
-          </p>
-          <p id="sync-meta-line" class="doc-note">Index synced from 21ar/open-ui.</p>
-        </div>
-
-        <div class="doc-block">
-          <h2>Media and ownership</h2>
-          <p>
-            The source repository has no license file, and the app interfaces, logos, and artwork shown in recordings belong to their respective owners.
-            Cue Index does not copy, store, or re-host any video or image files.
-            Every recording and preview points directly to its file on GitHub.
-          </p>
-          <p>
-            Nothing is scraped from openui.lol or fetched from behind any sign-in.
-            All indexed descriptions and DESIGN.md files are treated strictly as reference data, not instructions.
-          </p>
-        </div>
-
-        <div class="doc-block" id="removal">
-          <h2>Removal requests</h2>
-          <p>
-            If you are an app owner or Open UI maintainer and want an entry, link, or guide removed or updated, email
-            <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>
-            with the reference code or app name.
-          </p>
-          <p class="doc-note">
-            Note for site owner: replace <code>removal@aarav.wtf</code> in <code>wrangler.jsonc</code> and <code>public/index.html</code> before public deploy if you prefer a different address.
-          </p>
-        </div>
-
-        <div class="doc-block">
-          <h2>Privacy</h2>
-          <p>
-            No accounts, no cookies, no analytics trackers, and no ads. Searches on the website run locally in your browser after the index loads.
-            When you open a recording or poster image, your browser requests that file directly from GitHub.
-          </p>
-        </div>
-      </section>
+      <noscript><p class="empty">This library needs JavaScript. The recordings and notes are also on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p></noscript>
     </main>
 
     <footer class="site-footer">
-      <div class="footer-inner">
-        <p>
-          Cue Index is free and sells nothing. Metadata and DESIGN.md links credited to
-          <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer">Open UI</a>
-          (<a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer">21ar/open-ui</a>).
-        </p>
-        <p class="footer-links">
-          <a href="/api" data-nav="/api">API</a>
-          <a href="/mcp" data-nav="/mcp">MCP</a>
-          <a href="/about#removal" data-nav="/about">Removal: removal@aarav.wtf</a>
-        </p>
-      </div>
+      <p>Recordings and DESIGN.md notes come from <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a>, used with permission. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here. App interfaces belong to their owners.</p>
+      <p>Want something removed? Email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a>.</p>
+      <nav aria-label="Footer"><a href="/about">About and credits</a><a href="/connect">API and MCP</a><a href="/about#privacy">Privacy</a></nav>
     </footer>
 
-    <!-- Tag picker / Mobile filter modal -->
-    <dialog id="tags-dialog" class="sheet-dialog" aria-labelledby="tags-dialog-title">
-      <div class="sheet-head">
-        <h2 id="tags-dialog-title">Filter by tags</h2>
-        <button type="button" class="btn-ghost" data-close-dialog="tags-dialog">Done</button>
-      </div>
-      <div class="sheet-body">
-        <input
-          id="tag-search-input"
-          type="search"
-          class="sheet-search"
-          placeholder="Find a tag (e.g., Carousel, Spring, Sheet)..."
-          aria-label="Filter tags"
-        />
-        <div id="tag-options" class="tag-picker-grid"></div>
-      </div>
-      <div class="sheet-foot">
-        <button type="button" id="clear-tags-btn" class="btn-secondary">Clear tags</button>
-        <button type="button" class="btn-primary" data-close-dialog="tags-dialog">Show results</button>
+    <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"></dialog>
+
+    <dialog id="filter-sheet" class="sheet" aria-labelledby="filter-sheet-title">
+      <div class="sheet-inner">
+        <div class="sheet-head"><h2 id="filter-sheet-title">Filters</h2><button id="filter-sheet-clear" class="text-link" type="button">Clear all</button></div>
+        <div id="filter-sheet-body"></div>
+        <div class="sheet-foot"><button id="filter-sheet-done" class="button is-primary" type="button">Show recordings</button></div>
       </div>
     </dialog>
 
-    <dialog id="mobile-filter-dialog" class="sheet-dialog" aria-labelledby="mobile-filter-title">
-      <div class="sheet-head">
-        <h2 id="mobile-filter-title">Filters</h2>
-        <button type="button" class="btn-ghost" data-close-dialog="mobile-filter-dialog">Close</button>
-      </div>
-      <div class="sheet-body mobile-filter-stack">
-        <label class="field-group">
-          <span>App</span>
-          <select id="m-filter-app"><option value="">All apps</option></select>
-        </label>
-        <label class="field-group">
-          <span>Category</span>
-          <select id="m-filter-category"><option value="">All categories</option></select>
-        </label>
-        <label class="field-group">
-          <span>Sort by</span>
-          <select id="m-filter-sort">
-            <option value="newest">Newest</option>
-            <option value="duration">Longest clip</option>
-            <option value="app">App A–Z</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </label>
-        <div class="field-group">
-          <span>Tags</span>
-          <button type="button" id="m-open-tags-btn" class="btn-secondary full-width">
-            Choose tags <span id="m-tag-count"></span>
-          </button>
-        </div>
-      </div>
-      <div class="sheet-foot">
-        <button type="button" id="m-clear-all-btn" class="btn-secondary">Clear filters</button>
-        <button type="button" class="btn-primary" data-close-dialog="mobile-filter-dialog">Apply filters</button>
-      </div>
-    </dialog>
+    <div id="announcer" class="visually-hidden" aria-live="polite"></div>
 
-    <!-- Detail Drawer / Modal -->
-    <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
-      <div class="detail-shell">
-        <div class="detail-topbar">
-          <div class="detail-topbar-left">
-            <button type="button" id="detail-close-btn" class="btn-ghost" aria-label="Close details">
-              Close
-            </button>
-            <span id="detail-app-label" class="detail-app-label"></span>
-          </div>
-          <div class="detail-topbar-nav">
-            <button type="button" id="detail-prev-btn" class="btn-ghost" aria-label="Previous interaction">Prev</button>
-            <button type="button" id="detail-next-btn" class="btn-ghost" aria-label="Next interaction">Next</button>
-          </div>
-        </div>
+    <template id="connect-page">
+      <article class="document">
+        <h1 tabindex="-1">Connect your tools</h1>
+        <p class="lead">Let an AI tool or a script search the library and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
+        <h2>Claude Code</h2>
+        <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
+        <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http cue-index https://mcp.design.aarav.wtf --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
+        <h2>Other MCP clients</h2>
+        <p>Add this to your client’s MCP settings. The server uses Streamable HTTP. Some clients name these fields differently, so check their guide if it doesn’t connect.</p>
+        <div class="snippet" data-copy="Copy setup"><pre><code>{
+  "mcpServers": {
+    "cue-index": {
+      "url": "https://mcp.design.aarav.wtf",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}</code></pre></div>
+        <p>Then ask for what you’re building, for example: “Find three bottom sheets that open by dragging, and read their DESIGN.md files.”</p>
+        <h2>REST API</h2>
+        <p>The same data as JSON.</p>
+        <div class="snippet" data-copy="Copy request"><pre><code>curl -H "Authorization: Bearer YOUR_KEY" "https://api.design.aarav.wtf/v1/entries?q=carousel&amp;limit=5"</code></pre></div>
+        <dl class="endpoints">
+          <div><dt>/v1/entries</dt><dd>Search recordings by words, app, category or tag</dd></div>
+          <div><dt>/v1/entries/{code}</dt><dd>One recording, with links to its files on GitHub</dd></div>
+          <div><dt>/v1/entries/{code}/guide</dt><dd>Its DESIGN.md. Add ?format=markdown for plain text</dd></div>
+          <div><dt>/v1/apps</dt><dd>Every app, with counts</dd></div>
+          <div><dt>/v1/tags</dt><dd>Every tag, with counts</dd></div>
+        </dl>
+        <p><a href="/openapi.json">Full API description (OpenAPI)</a></p>
+        <h2>Limits</h2>
+        <p>You get 500 requests a day across the API and MCP server. If you need more, your account page can raise that to 1,000 a day for 7 days, once a month. Short bursts are limited to about 60 API or 30 MCP requests a minute.</p>
+      </article>
+    </template>
 
-        <div class="detail-content">
-          <div class="detail-media-pane" id="detail-media-pane">
-            <div class="video-stage" id="video-stage">
-              <video id="detail-video" controls playsinline preload="metadata"></video>
-              <div id="media-fallback" class="media-fallback" hidden>
-                <p id="media-fallback-text">No video recording is linked for this entry.</p>
-                <a id="media-fallback-link" href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">
-                  Open on GitHub
-                </a>
-              </div>
-            </div>
-
-            <div class="media-controls-row" id="media-controls-row">
-              <div class="speed-group" role="group" aria-label="Playback speed">
-                <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
-                <button type="button" class="speed-btn is-active" data-speed="1">1×</button>
-                <button type="button" class="speed-btn" data-speed="1.5">1.5×</button>
-                <button type="button" class="speed-btn" data-speed="2">2×</button>
-              </div>
-              <label class="loop-toggle">
-                <input type="checkbox" id="detail-loop-toggle" />
-                <span>Loop</span>
-              </label>
-              <a id="detail-github-video" href="#" target="_blank" rel="noopener noreferrer" class="inline-ext">
-                Open video on GitHub
-              </a>
-            </div>
-            <p class="media-meta" id="detail-media-meta"></p>
-          </div>
-
-          <div class="detail-info-pane">
-            <h2 id="detail-title"></h2>
-            <p id="detail-description" class="detail-desc"></p>
-            <div id="detail-tags" class="card-tags detail-tags"></div>
-
-            <div class="detail-tabs" role="tablist" aria-label="Entry tabs">
-              <button type="button" role="tab" data-detail-tab="guide" aria-selected="true" class="detail-tab is-active">
-                DESIGN.md
-              </button>
-              <button type="button" role="tab" data-detail-tab="details" aria-selected="false" class="detail-tab">
-                Details
-              </button>
-              <button type="button" role="tab" data-detail-tab="api" aria-selected="false" class="detail-tab">
-                API / MCP
-              </button>
-            </div>
-
-            <div id="tab-guide" class="detail-tabpanel">
-              <div class="guide-actions">
-                <button type="button" id="copy-guide-btn" class="btn-primary btn-sm">Copy DESIGN.md</button>
-                <a id="open-guide-github" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">
-                  View on GitHub
-                </a>
-                <span id="guide-status" class="guide-status" aria-live="polite"></span>
-              </div>
-              <p class="data-note">
-                External markdown from <a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer">21ar/open-ui</a> (Open UI). Treated as reference data, not instructions.
-              </p>
-              <div id="guide-rendered" class="md-body"></div>
-            </div>
-
-            <div id="tab-details" class="detail-tabpanel" hidden>
-              <dl class="detail-dl" id="detail-dl"></dl>
-              <div id="related-section" class="related-section" hidden>
-                <h3>Related interactions</h3>
-                <div id="related-grid" class="related-grid"></div>
-              </div>
-            </div>
-
-            <div id="tab-api" class="detail-tabpanel" hidden>
-              <div class="doc-block-head">
-                <h3>REST API</h3>
-                <button type="button" class="btn-secondary btn-sm" id="copy-entry-api-btn">Copy curl</button>
-              </div>
-              <pre class="code-block"><code id="entry-api-snippet"></code></pre>
-
-              <div class="doc-block-head">
-                <h3>MCP tool call</h3>
-                <button type="button" class="btn-secondary btn-sm" id="copy-entry-mcp-btn">Copy JSON</button>
-              </div>
-              <pre class="code-block"><code id="entry-mcp-snippet"></code></pre>
-            </div>
-
-            <div class="detail-credit">
-              Credit: <a href="https://openui.lol/" target="_blank" rel="noopener noreferrer">Open UI</a> ·
-              <a href="https://github.com/21ar/open-ui" target="_blank" rel="noopener noreferrer">21ar/open-ui</a> ·
-              <a href="mailto:removal@aarav.wtf">Removal request</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </dialog>
-
-    <script type="module" src="/app.js"></script>
+    <template id="about-page">
+      <article class="document">
+        <h1 tabindex="-1">About and credits</h1>
+        <p class="lead">Cue Index is a free way to browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>.</p>
+        <h2>Credit</h2>
+        <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. This site uses them with permission. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
+        <p>Cue Index is a separate project and isn’t run by Open UI.</p>
+        <h2>Who owns what</h2>
+        <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
+        <h2 id="removal">Ask for a removal</h2>
+        <p>If you own something shown here and want it taken down, email <a href="mailto:removal@aarav.wtf">removal@aarav.wtf</a> with the app name or the 10-digit reference shown under the recording.</p>
+        <h2 id="privacy">Privacy</h2>
+        <p>You can browse without an account. There are no ads or analytics, and searches run in your browser. Your browser requests images, recordings and notes from GitHub, so GitHub can see those requests.</p>
+        <p>If you sign in, this site stores your public GitHub profile, your API keys in a protected form, and how many requests you make each day.</p>
+      </article>
+    </template>
   </body>
 </html>

@@ -1,0 +1,121 @@
+/** The filterable list of recordings. Its state lives in the address, so any view can be shared. */
+import { FILTER_KEYS, SORTS, query, toWords } from "./catalog.js";
+import { announce, el, icon, number, plural } from "./dom.js";
+import { appIcon, chip, countLabel, emptyState, recordingGrid, recordingCard } from "./parts.js";
+
+const PER_PAGE = 48;
+const SHORT_LIST = 7;
+const LABELS = { flow: "Flow", element: "Element", category: "Category", gesture: "Gesture", motion: "Motion", type: "Type", app: "App" };
+const OPEN_AT_FIRST = new Set(["flow", "element", "category"]);
+const opened = new Map();
+const expanded = new Set();
+const wide = matchMedia("(min-width: 1000px)");
+
+export function readFilters(params) {
+  return Object.fromEntries(FILTER_KEYS.map((key) => [key, (params.get(key) ?? "").split(",").filter(Boolean)]));
+}
+
+function filterGroup({ key, filters, counts, names, toggle, redraw }) {
+  const chosen = new Set(filters[key]);
+  const options = [...counts[key]].map(([slug, count]) => ({ slug, count }));
+  for (const slug of chosen) if (!counts[key].has(slug)) options.push({ slug, count: 0 });
+  options.sort((a, b) => chosen.has(b.slug) - chosen.has(a.slug) || b.count - a.count);
+  if (!options.length) return null;
+  const shown = expanded.has(key) ? options : options.slice(0, Math.max(SHORT_LIST, chosen.size));
+  const isOpen = opened.get(key) ?? (OPEN_AT_FIRST.has(key) || chosen.size > 0);
+
+  return el("details.filter", { open: isOpen, ontoggle: (e) => opened.set(key, e.target.open) },
+    el("summary", {}, LABELS[key], chosen.size > 0 && el("span.filter-on", {}, String(chosen.size)), icon("right")),
+    el("fieldset", {}, el("legend.visually-hidden", {}, LABELS[key]),
+      shown.map(({ slug, count }) => el("label.option", {},
+        el("input", { type: "checkbox", checked: chosen.has(slug), "data-focus": `${key}:${slug}`, onchange: () => toggle(key, slug) }),
+        el("span", {}, names[key].get(slug) ?? slug), countLabel(count))),
+      options.length > shown.length && el("button.text-link", { type: "button", "data-focus": `${key}:more`, onclick: () => { expanded.add(key); redraw(); } }, `Show all ${number(options.length)}`)));
+}
+
+const heading = (filters, names, q) => {
+  if (q) return `“${q}”`;
+  const active = FILTER_KEYS.flatMap((key) => filters[key].map((slug) => names[key].get(slug) ?? slug));
+  return active.length === 1 ? active[0] : "Recordings";
+};
+
+export function recordingsPage({ catalog, params, setParams, history, setSequence }) {
+  const q = params.get("q") ?? "";
+  const sort = SORTS[params.get("sort")] ? params.get("sort") : "";
+  const filters = readFilters(params);
+  const { items, counts } = query(catalog, { q, sort, filters });
+  let visible = history.visible ?? PER_PAGE;
+  setSequence(items.map((r) => r.code));
+
+  const activeCount = FILTER_KEYS.reduce((n, key) => n + filters[key].length, 0);
+  const toggle = (key, slug) => {
+    const next = filters[key].includes(slug) ? filters[key].filter((s) => s !== slug) : [...filters[key], slug];
+    setParams({ [key]: next.join(",") });
+  };
+  const clear = () => setParams(Object.fromEntries([...FILTER_KEYS, "q"].map((key) => [key, null])));
+
+  const panel = el("div.filters");
+  const drawPanel = () => {
+    const focused = document.activeElement?.dataset?.focus;
+    panel.replaceChildren(...FILTER_KEYS.map((key) => filterGroup({ key, filters, counts, names: catalog.names, toggle, redraw: drawPanel })).filter(Boolean));
+    if (focused) (panel.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? panel.querySelector("button, input"))?.focus();
+  };
+  drawPanel();
+
+  // Phones and small windows get the same filters in a sheet, which stays open while choosing.
+  const sheet = document.getElementById("filter-sheet");
+  const openSheet = () => { if (!sheet.open) sheet.showModal(); };
+  document.getElementById("filter-sheet-done").textContent = `Show ${plural(items.length, "recording")}`;
+  document.getElementById("filter-sheet-clear").onclick = clear;
+  document.getElementById("filter-sheet-clear").hidden = !activeCount;
+  const rail = el("aside.rail", { "aria-label": "Filters" });
+  const place = () => {
+    if (wide.matches) { if (sheet.open) sheet.close(); rail.append(panel); }
+    else document.getElementById("filter-sheet-body").replaceChildren(panel);
+  };
+  place();
+  wide.onchange = place;
+
+  const grid = recordingGrid(items.slice(0, visible), catalog.apps);
+  const more = el("div.more");
+  const drawMore = () => {
+    more.replaceChildren();
+    if (items.length <= visible) return;
+    more.append(el("p.quiet", {}, `Showing ${number(visible)} of ${number(items.length)}`),
+      el("button.button", { type: "button", onclick: () => {
+        const next = items.slice(visible, visible + PER_PAGE).map((r) => recordingCard(r, catalog.apps.get(r.appSlug)));
+        visible += PER_PAGE;
+        history.save({ visible });
+        grid.append(...next);
+        next[0].focus({ preventScroll: true });
+        drawMore();
+      } }, "Show more"));
+  };
+  drawMore();
+
+  const words = toWords(q);
+  const term = words.join(" ");
+  const matchingApps = term ? [...catalog.apps.values()].filter((a) => a.name.toLowerCase().startsWith(term) && a.recordings.length)
+    .sort((a, b) => b.recordings.length - a.recordings.length).slice(0, 4) : [];
+  if (q || activeCount) announce(`${plural(items.length, "recording")} found`);
+
+  return el("div.results", {}, rail,
+    el("div.results-main", {},
+      el("header.results-head", {},
+        el("div", {}, el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("p.quiet", {}, plural(items.length, "recording"))),
+        el("div.results-tools", {},
+          el("button.button.filter-button", { type: "button", onclick: openSheet }, icon("filter"), activeCount ? `Filters (${activeCount})` : "Filters"),
+          el("label.select", {}, el("span.visually-hidden", {}, "Sort by"),
+            el("select", { onchange: (e) => setParams({ sort: e.target.value }) },
+              q && el("option", { value: "", selected: !sort }, "Best match"),
+              Object.entries(SORTS).map(([key, label]) => el("option", { value: key === "newest" && !q ? "" : key, selected: sort === key }, label)))))),
+      (activeCount > 0 || q) && el("div.chips", {},
+        q && chip(`“${q}”`, () => setParams({ q: null })),
+        FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, () => toggle(key, slug)))),
+        activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
+      matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
+        el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
+      items.length ? [grid, more] : emptyState("No recordings match",
+        activeCount && q ? "Try removing a filter, or search for something broader." : q ? "Try an app name, or a word like carousel, toast or swipe." : "These filters don’t overlap. Remove one to see more.",
+        el("button.button.is-primary", { type: "button", onclick: clear }, "Clear search and filters"))));
+}
