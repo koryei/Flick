@@ -6,6 +6,8 @@ pageType: reference
 
 ## Get a key
 
+AI tools sign in [in your browser](/connect), so they need no key. Keys are for scripts and the API.
+
 1. Go to [your account](https://design.koryei.tech/account).
 2. Click **Sign in with GitHub**. Flick only sees your public profile.
 3. Click **Create key**.
@@ -21,14 +23,14 @@ Keep it secret. If it leaks, click **Delete** next to it and create another. You
 | Every account | 500 |
 | After **Get more** | 1,000, for 7 days |
 
-- One limit covers the API, your AI tools and all your keys.
+- One limit covers the API, your connected AI tools and all your keys.
 - It resets at midnight UTC.
 - You can get more once a calendar month, on your account page.
 - Browsing the website doesn't count.
 
 ## What counts
 
-Every request with a valid key counts, even one that ends in an error. Your AI tool also uses
+Every signed-in request counts, even one that ends in an error. Your AI tool also uses
 a few requests to connect. Each message in a batch counts. Requests refused for going over a
 limit don't count.
 

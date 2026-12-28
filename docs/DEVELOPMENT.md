@@ -10,10 +10,10 @@ The website reads plain data files and never calls the API, so browsing doesn’
 
 Flick runs on two Cloudflare Workers sharing one D1 database:
 
-1. **`flick-site`** (`wrangler.jsonc`) serves `design.koryei.tech` via Workers Static Assets. Only `/api`, `/api/*`, `/auth/*`, `/v1/*`, `/mcp`, `/mcp/*`, and `/openapi.json` run the Worker (`run_worker_first`).
+1. **`flick-site`** (`wrangler.jsonc`) serves `design.koryei.tech` via Workers Static Assets. Only `/api`, `/api/*`, `/auth/*`, `/oauth/*`, `/.well-known/*`, `/v1/*`, `/mcp`, `/mcp/*`, `/openapi.json`, and `/docs` run the Worker (`run_worker_first`).
 2. **`flick-api`** (`wrangler.api.jsonc`) serves `api.design.koryei.tech` and `mcp.design.koryei.tech` with no static assets binding, so root `/` always hits the API or MCP handler.
 
-Account tables (`users`, `sessions`, `api_keys`) live in the same `db/schema.sql` using `CREATE TABLE IF NOT EXISTS` so re-syncing the index never wipes accounts or keys.
+Account tables (`users`, `sessions`, `api_keys`) live in the same `db/schema.sql` using `CREATE TABLE IF NOT EXISTS` so re-syncing the index never wipes accounts or keys. Browser login's tables are in `db/oauth.sql`, which only ever adds.
 
 Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
 
@@ -56,6 +56,7 @@ npm run cf:dev
 2. Apply the combined schema and load the generated seed (once per day max on the free tier):
    ```sh
    npx wrangler d1 execute flick --remote --file=db/schema.sql
+   npx wrangler d1 execute flick --remote --file=db/oauth.sql
    npx wrangler d1 execute flick --remote --file=db/seed.sql
    ```
 3. Create a GitHub OAuth App (no scopes requested):
