@@ -56,14 +56,7 @@ const ENTRY_COLUMNS = [
   "has_video", "app_category", "user_flow", "screen_type", "ui_elements_json", "interaction_types_json",
 ].map((column) => `e.${column}`).join(", ");
 
-const SORT_SQL = {
-  newest: "e.sort_key, e.reference_code",
-  title: "e.title",
-  app: "e.app, e.title",
-  duration: "e.duration_seconds DESC",
-} as const;
-
-const SORTERS: Record<keyof typeof SORT_SQL | "relevance", (a: Candidate, b: Candidate) => number> = {
+const SORTERS: Record<NonNullable<EntryQuery["sort"]> | "relevance", (a: Candidate, b: Candidate) => number> = {
   newest: (a, b) => a.sort_key - b.sort_key || a.reference_code.localeCompare(b.reference_code),
   title: (a, b) => a.title.localeCompare(b.title),
   app: (a, b) => a.app.localeCompare(b.app) || a.title.localeCompare(b.title),
@@ -98,6 +91,13 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "item";
+}
+
+/** D1 rejects LIKE patterns over 50 bytes; 46 leaves room for quotes and wildcards. */
+function likeTerm(value: string): string {
+  let term = value.trim().toLowerCase();
+  while (new TextEncoder().encode(term).length > 46) term = term.slice(0, -1);
+  return term;
 }
 
 function mapEntryRow(row: EntryRow): EntryRecord {
@@ -166,10 +166,10 @@ export class D1Repository implements IndexRepository {
     const sort = query.sort ?? "newest";
     const page = { limit: query.limit, offset: query.offset };
 
-    // Nothing to filter: walk the sort index and read only this page.
-    if (!match && filters.length === 0) {
+    // Nothing to filter, newest first: walk the index and read only this page.
+    if (!match && filters.length === 0 && sort === "newest") {
       const rows = await this.db
-        .prepare(`SELECT ${ENTRY_COLUMNS} FROM entries e ORDER BY ${SORT_SQL[sort]} LIMIT ? OFFSET ?`)
+        .prepare(`SELECT ${ENTRY_COLUMNS} FROM entries e ORDER BY e.sort_key, e.reference_code LIMIT ? OFFSET ?`)
         .bind(query.limit, query.offset)
         .all<EntryRow>();
       return { items: rows.results.map(mapEntryRow), total: await this.count("stat", "entries"), ...page };
@@ -192,19 +192,21 @@ export class D1Repository implements IndexRepository {
     }
 
     // Everything else: list matching ids once, then load only the requested page.
-    // Title, app and duration sorts need every match, so only the other orders are capped.
-    const capped = sort === "newest";
-    const cap = capped ? Math.max(MATCH_CAP, query.offset + query.limit) + 1 : -1;
+    // Every order works on at most the newest MATCH_CAP matches (one extra row
+    // tells us there are more), so no single search can scan the whole library.
+    const cap = MATCH_CAP + 1;
     const candidates = await this.findCandidates(match, ordered.map((o) => o.filter), cap);
+    const total = Math.min(candidates.length, MATCH_CAP);
+    const overflow = candidates.length > total;
+    candidates.length = total;
     candidates.sort(SORTERS[match && sort === "newest" ? "relevance" : sort]);
-    const total = capped ? Math.min(candidates.length, MATCH_CAP) : candidates.length;
     const codes = candidates.slice(query.offset, query.offset + query.limit).map((c) => c.reference_code);
 
     return {
       items: await this.getEntriesByCodes(codes),
       total,
       ...page,
-      ...(candidates.length > total ? { total_capped: true } : {}),
+      ...(overflow ? { total_capped: true } : {}),
     };
   }
 
@@ -236,6 +238,8 @@ export class D1Repository implements IndexRepository {
       from = "entries_fts CROSS JOIN entries e ON e.reference_code = entries_fts.reference_code";
       where.push("entries_fts MATCH ?");
       params.push(match);
+    } else if (!driver) {
+      from = "entries e";
     } else {
       from = "entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code";
       where.push("d.facet = ?", "d.value = ?");
@@ -253,8 +257,8 @@ export class D1Repository implements IndexRepository {
     const rows = await this.db
       .prepare(
         `SELECT e.reference_code, e.title, e.app, e.duration_seconds, e.sort_key, ` +
-          `${match ? "bm25(entries_fts)" : "0"} AS rank FROM ${from} WHERE ${where.join(" AND ")} ` +
-          (match ? "" : "ORDER BY d.sort_key, d.reference_code ") +
+          `${match ? "bm25(entries_fts)" : "0"} AS rank FROM ${from} ${where.length ? `WHERE ${where.join(" AND ")} ` : ""}` +
+          (match ? "" : driver ? "ORDER BY d.sort_key, d.reference_code " : "ORDER BY e.sort_key, e.reference_code ") +
           `LIMIT ?`
       )
       .bind(...params, cap)
@@ -306,14 +310,14 @@ export class D1Repository implements IndexRepository {
     const sqlParams: unknown[] = [];
 
     if (params.q?.trim()) {
-      const pattern = `%${params.q.trim().toLowerCase()}%`;
+      const pattern = `%${likeTerm(params.q)}%`;
       where.push("(LOWER(name) LIKE ? OR slug LIKE ?)");
       sqlParams.push(pattern, pattern);
     }
     if (params.category?.trim()) {
       // Accepts either the source category name or the canonical app_category.
       where.push("(LOWER(categories_json) LIKE ? OR app_category = ?)");
-      sqlParams.push(`%"${params.category.trim().toLowerCase()}"%`, slugify(params.category));
+      sqlParams.push(`%"${likeTerm(params.category)}"%`, slugify(params.category));
     }
 
     const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
@@ -353,7 +357,7 @@ export class D1Repository implements IndexRepository {
   async listTags(params: { q?: string; limit: number }): Promise<{ items: TagCount[]; total: number }> {
     const whereSql = params.q?.trim() ? "WHERE LOWER(name) LIKE ? OR slug LIKE ?" : "";
     const sqlParams = params.q?.trim()
-      ? [`%${params.q.trim().toLowerCase()}%`, `%${params.q.trim().toLowerCase()}%`]
+      ? [`%${likeTerm(params.q)}%`, `%${likeTerm(params.q)}%`]
       : [];
 
     const rows = await this.db

@@ -77,9 +77,19 @@ export function createMemoryRateLimiter(
   };
 }
 
+/** A home connection gets a whole IPv6 /64, so limit by that, not the single address. */
+function networkOf(ip: string): string {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  const gap = tail === undefined ? [] : Array(Math.max(8 - start.length - end.length, 0)).fill("0");
+  return [...start, ...gap, ...end].slice(0, 4).join(":");
+}
+
 export function getClientKey(request: Request): string {
   const cfIp = request.headers.get("CF-Connecting-IP");
-  if (cfIp) return cfIp.trim();
+  if (cfIp) return networkOf(cfIp.trim());
   const forwarded = request.headers.get("X-Forwarded-For");
   if (forwarded) return forwarded.split(",")[0].trim();
   return "local";

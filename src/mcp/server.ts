@@ -19,7 +19,7 @@ interface JsonRpcRequest {
   params?: Record<string, unknown>;
 }
 
-const MAX_BODY_BYTES = 64 * 1024;
+export const MAX_BODY_BYTES = 64 * 1024;
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const MCP_TOOLS = [
@@ -45,7 +45,7 @@ const MCP_TOOLS = [
         ui_elements: { type: "array", items: { type: "string" }, description: "UI element slugs that must all be present." },
         interaction_types: { type: "array", items: { type: "string" }, description: "Interaction slugs that must all be present." },
         has_video: { type: "boolean", description: "Set true to include only entries with video recordings." },
-        sort: { type: "string", enum: ["newest", "title", "app", "duration"] },
+        sort: { type: "string", enum: ["newest", "title", "app", "duration"], description: "title, app and duration order the newest 500 matches." },
         limit: { type: "integer", minimum: 1, maximum: 50, default: 12 },
         offset: { type: "integer", minimum: 0, default: 0 },
       },

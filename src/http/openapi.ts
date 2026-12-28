@@ -41,7 +41,7 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
               schema: { type: "string" },
               description: `Taxonomy filter; values are listed by /v1/taxonomy.`,
             })),
-            { name: "sort", in: "query", schema: { type: "string", enum: ["newest", "title", "app", "duration"] } },
+            { name: "sort", in: "query", description: "title, app and duration order the newest 500 matches.", schema: { type: "string", enum: ["newest", "title", "app", "duration"] } },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 24 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
           ],

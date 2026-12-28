@@ -4,7 +4,7 @@ import type { Domain } from "./domains.ts";
 import { dailyLimit, nextUtcMidnight, utcDay } from "./quota.ts";
 import type { AuthRepository, User } from "./repository.ts";
 
-const KEY_PATTERN = /^(aarav|koryei)-[A-Za-z0-9_-]{43}$/;
+export const KEY_PATTERN = /^(aarav|koryei)-[A-Za-z0-9_-]{43}$/;
 
 /** The full key is returned once; only its fingerprint and last 4 characters are kept. */
 export async function createApiKey(repo: AuthRepository, user: User, now: number): Promise<string | null> {
