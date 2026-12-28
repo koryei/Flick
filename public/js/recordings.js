@@ -42,7 +42,7 @@ const heading = (filters, names, q) => {
   return active.length === 1 ? active[0] : "Recordings";
 };
 
-const HEADLINE = "Copy the motion from real apps";
+const HEADLINE = "World-\u2060class design for your next app"; // \u2060 keeps "World-class" on one line
 const hero = (count) => el("header.opening.is-cue.is-home", {}, heroArt(),
   el("div.opening-words", {}, el("h1", { tabIndex: -1 }, HEADLINE),
     el("div.opening-links", {}, count && downLink(`See ${plural(count, "recording")}`, "recordings"))));

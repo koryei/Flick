@@ -59,8 +59,8 @@ async function main() {
     const ext = extname(file).toLowerCase();
 
     if (MEDIA_EXTS.has(ext)) {
-      // Allow Flick's own README screenshots under docs/screenshots/ only.
-      if (!rel.startsWith("docs/screenshots/")) {
+      // Allow only Flick's own art: README screenshots and the link preview card.
+      if (!rel.startsWith("docs/screenshots/") && rel !== "public/og.png") {
         errors.push(`Forbidden media file present in repo: ${rel}`);
       }
       continue;

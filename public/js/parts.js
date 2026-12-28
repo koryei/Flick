@@ -26,7 +26,7 @@ export function appIcon(app, size = "") {
   const letter = () => el("span.app-letter", {}, [...app.name][0].toUpperCase());
   const box = el(`span.app-icon${size && `.is-${size}`}`, { "aria-hidden": "true" });
   if (!app.icon) { box.append(letter()); return box; }
-  box.append(el("img", { src: mediaUrl(app.icon), alt: "", loading: "lazy", decoding: "async", onerror: () => box.replaceChildren(letter()) }));
+  box.append(el("img", { src: app.icon.startsWith("/") ? app.icon : mediaUrl(app.icon), alt: "", loading: "lazy", decoding: "async", onerror: () => box.replaceChildren(letter()) }));
   return box;
 }
 

@@ -36,12 +36,15 @@ function toRecording(raw, sizes) {
   };
 }
 
+/** Icons we host for apps the source has none for. See docs/LOGOS.md. */
+const OWN_ICONS = { apple: "/logos/apple.svg" };
+
 function buildApps(rawEntries, recordings, facetApps, icons) {
   const apps = new Map();
   const get = (raw) => {
     if (!apps.has(raw.as)) {
       const name = raw.app === "[untitled]" ? "Untitled" : raw.app;
-      apps.set(raw.as, { slug: raw.as, name, category: null, about: "", guide: null, recordings: [], icon: icons[raw.as] ?? null, type: "motion" });
+      apps.set(raw.as, { slug: raw.as, name, category: null, about: "", guide: null, recordings: [], icon: icons[raw.as] ?? OWN_ICONS[raw.as] ?? null, type: "motion" });
     }
     return apps.get(raw.as);
   };
