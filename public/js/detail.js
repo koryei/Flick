@@ -16,11 +16,11 @@ let shown = null;
 let player = null;
 
 function buildPlayer(recording) {
-  const video = el("video", { muted: true, loop: true, playsInline: true, preload: "auto", poster: mediaUrl(recording.poster), "aria-label": `Recording: ${recording.title}` });
+  const video = el("video", { muted: true, loop: true, playsInline: true, preload: "auto", poster: mediaUrl(recording.poster), "aria-label": `Video: ${recording.title}` });
   const stage = el(`div.stage.is-${recording.kind}`, {}, video);
   const button = (label, name, onclick) => el("button.icon-button", { type: "button", "aria-label": label, title: label, onclick }, icon(name));
   const time = el("span.time", {}, `0:00 / ${seconds(recording.seconds)}`);
-  const scrub = el("input.scrub", { type: "range", min: 0, max: recording.seconds ?? 1, step: 0.01, value: 0, "aria-label": "Position in recording" });
+  const scrub = el("input.scrub", { type: "range", min: 0, max: recording.seconds ?? 1, step: 0.01, value: 0, "aria-label": "Position in video" });
   const length = () => video.duration || recording.seconds || 1;
 
   const toggle = () => (video.paused ? video.play().catch(() => {}) : video.pause());
@@ -63,7 +63,7 @@ function buildPlayer(recording) {
     stage.classList.add("is-loading");
     release = playFrom(video, mediaUrl(recording.video), { onFail: () => {
       stage.classList.remove("is-loading");
-      stage.append(el("p.stage-error", {}, "GitHub didn’t send this recording. ", el("a", { href: githubUrl(recording.video, true) }, "Watch it on GitHub")));
+      stage.append(el("p.stage-error", {}, "This video didn’t load. ", el("a", { href: githubUrl(recording.video, true) }, "Watch it on GitHub")));
     } });
     if (!calm.matches) video.play().catch(() => {});
   };
@@ -98,7 +98,7 @@ function build(recording, { catalog, sequence, go, close }) {
   return el("div.detail", {},
     el("div.detail-bar", {},
       el("a.detail-app", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name)),
-      arrow("Previous recording", "left", neighbour(-1), -1), arrow("Next recording", "right", neighbour(1), 1),
+      arrow("Previous reference", "left", neighbour(-1), -1), arrow("Next reference", "right", neighbour(1), 1),
       el("button.icon-button", { type: "button", "aria-label": "Close", title: "Close", onclick: close }, icon("close"))),
     el("div.detail-body", {},
       el("div.detail-stage", {}, player.stage, player.controls),
@@ -109,7 +109,7 @@ function build(recording, { catalog, sequence, go, close }) {
           recording.guide && copyGuideButton(recording.guide, { className: "button is-primary" }),
           copyButton("Copy link", () => `${location.origin}/?code=${recording.code}`, { iconName: "link" })),
         tagRows(recording, catalog),
-        el("p.source", {}, "Full credit to ", el("a", { href: "https://openui.lol/" }, "Open UI"), " for this recording and its notes. Played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Reference ", el("span.code", {}, recording.code), ". The interface belongs to its owner."),
+        el("p.source", {}, "Full credit to ", el("a", { href: "https://openui.lol/" }, "Open UI"), " for this reference and its notes. Played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Code ", el("span.code", {}, recording.code), ". The design belongs to its owner."),
         recording.guide && guidePanel({ path: recording.guide, withCopy: false }))),
     el("div.detail-more", {},
       related(gesture ? "Same gesture, other apps" : "Similar in other apps", sameGesture),

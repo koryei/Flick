@@ -222,8 +222,8 @@ async function start() {
     pageKey(location) === shownPage ? render() : move("fade", show);
   } catch (error) {
     console.error(error);
-    main.replaceChildren(pageHead({ colour: "butter", scene: "lost", title: "The library didn’t load", lead: "Check your connection, then try again." },
-      el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => location.reload() }, "Load again"))));
+    main.replaceChildren(pageHead({ colour: "butter", scene: "lost", title: "References didn’t load", lead: "Check your internet and try again." },
+      el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => location.reload() }, "Try again"))));
   }
 }
 

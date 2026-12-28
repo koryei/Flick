@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Flick</title>
-    <meta name="description" content="Browse screen recordings of app interactions by app, category, flow and element, and copy the DESIGN.md notes for each one. Full credit to Open UI for every reference.">
+    <meta name="description" content="See how real apps move, then copy the notes. References from Open UI. Full credit to Open UI for every reference.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Flick">
     <meta property="og:title" content="Flick">
@@ -33,14 +33,14 @@
     <header class="site-header">
       <a class="wordmark" href="/">Flick</a>
       <nav class="site-nav" aria-label="Library">
-        <a href="/">Recordings</a>
+        <a href="/">References</a>
         <a href="/apps">Apps</a>
         <a href="/flows">Flows</a>
         <a href="/elements">Elements</a>
       </nav>
       <form class="site-search" role="search" action="/">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5"/></svg>
-        <input id="search" name="q" type="search" placeholder="Search “swipe”, “paywall”, “streak”" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input id="search" name="q" type="search" placeholder="Try “swipe” or “paywall”" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <kbd aria-hidden="true">/</kbd>
       </form>
       <nav class="site-links" aria-label="Account and tools">
@@ -52,18 +52,18 @@
 
     <main id="main" tabindex="-1">
       <div role="status">
-        <span class="visually-hidden">Loading the library</span>
+        <span class="visually-hidden">Loading</span>
       </div>
-      <noscript><p class="empty">Flick needs JavaScript. The recordings and notes are also on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p></noscript>
+      <noscript><p class="empty">Turn on JavaScript to use Flick. Or see the files on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p></noscript>
     </main>
 
     <footer class="site-footer">
       <div class="footer-top">
         <div class="footer-credit">
-          <p>Full credit to <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a> for every reference here. Visit openui.lol for their gallery. Media plays from their GitHub and isn’t copied here.</p>
-          <p>App interfaces belong to their owners. To have something removed, <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt">open a pull request on GitHub</a>.</p>
+          <p>Full credit to <a href="https://openui.lol/">Open UI</a> by <a href="https://github.com/21ar/open-ui">21ar</a> for every reference here. The references and DESIGN.md notes come from them. Visit openui.lol for their gallery. Videos and images play from their GitHub. Nothing is copied here.</p>
+          <p>App designs belong to their owners. Want yours removed? <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt">Open a pull request on GitHub</a>.</p>
         </div>
-        <nav aria-label="Browse"><h2>Browse</h2><a href="/">Recordings</a><a href="/apps">Apps</a><a href="/categories">Categories</a><a href="/flows">Flows</a><a href="/elements">Elements</a></nav>
+        <nav aria-label="Browse"><h2>Browse</h2><a href="/">References</a><a href="/apps">Apps</a><a href="/categories">Categories</a><a href="/flows">Flows</a><a href="/elements">Elements</a></nav>
         <nav aria-label="Tools"><h2>Tools</h2><a href="/connect">MCP and API</a><a href="/connect#limits">Limits</a><a href="/account">Account</a></nav>
         <nav aria-label="About Flick"><h2>Flick</h2><a href="/about">About and credits</a><a href="/about#removal">Removals</a><a href="/about#privacy">Privacy</a><a href="https://github.com/koryei/Flick">Source</a></nav>
       </div>
@@ -76,29 +76,29 @@
       <div class="sheet-inner">
         <div class="sheet-head"><h2 id="filter-sheet-title">Filters</h2><button id="filter-sheet-clear" class="text-link" type="button">Clear all</button></div>
         <div id="filter-sheet-body"></div>
-        <div class="sheet-foot"><button id="filter-sheet-done" class="button is-primary" type="button">Show recordings</button></div>
+        <div class="sheet-foot"><button id="filter-sheet-done" class="button is-primary" type="button">Show references</button></div>
       </div>
     </dialog>
 
     <div id="announcer" class="visually-hidden" aria-live="polite"></div>
 
     <template id="about-page">
-      <p class="lead">Browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>. Free.</p>
+      <p class="lead">See how apps move. Free. References from <a href="https://openui.lol/">Open UI</a>.</p>
       <article class="document">
         <h2>Credit</h2>
-        <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. Full credit to them for every reference here. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
-        <p>Flick is a separate project and isn’t run by Open UI.</p>
-        <h2>How recordings are ordered</h2>
-        <p>“Suggested” puts recordings first when they have a clear preview, use a gesture and run for 2 to 20 seconds. Newer ones come first within each group, and one app never fills a whole row. The featured recordings are picked by hand, one for each gesture.</p>
+        <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, made these references and wrote the DESIGN.md notes. Full credit to Open UI for every reference here. See their gallery at <a href="https://openui.lol/">openui.lol</a> and their files on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
+        <p>Flick is a separate project. Open UI doesn’t run it.</p>
+        <h2>What comes first</h2>
+        <p>“Suggested” starts with clear previews of gestures, 2 to 20 seconds long. Then newest. One app never fills a row. We pick the ones below by hand, one per gesture.</p>
         <div class="picks" data-featured></div>
         <h2>Who owns what</h2>
-        <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
-        <h2 id="removal">Ask for a removal</h2>
-        <p>If you own something shown here and want it taken down, open a pull request on <a href="https://github.com/koryei/Flick">github.com/koryei/Flick</a> adding a line to <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt"><code>REMOVALS.txt</code></a>. Use the app slug (like <code>example-app</code>) to remove all entries for an app, or the 10-digit reference shown under a recording to remove one entry.</p>
-        <p>Once your pull request is merged and the site is updated, Flick and its API stop showing what you listed.</p>
+        <p>The designs, logos and art belong to the companies that made them. Flick stores titles, descriptions and tags. Videos and images load from Open UI’s GitHub. No copies are kept here.</p>
+        <h2 id="removal">Remove your work</h2>
+        <p>Open a pull request on <a href="https://github.com/koryei/Flick">github.com/koryei/Flick</a> that adds one line to <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt"><code>REMOVALS.txt</code></a>. An app slug (like <code>example-app</code>) removes the whole app. The 10-digit code under a reference removes just that one.</p>
+        <p>After it’s merged and the site updates, Flick and its API stop showing it.</p>
         <h2 id="privacy">Privacy</h2>
-        <p>You can browse without an account. There are no ads or analytics, and searches run in your browser. Your browser requests images, recordings and notes from GitHub, so GitHub can see those requests.</p>
-        <p>If you sign in, this site stores your public GitHub profile, your API keys as one-way hashes, and how many requests you make each day.</p>
+        <p>No account needed to browse. There are no ads or analytics. Searches run in your browser. Videos, images and notes load from GitHub, so GitHub can see those requests.</p>
+        <p>If you sign in, Flick stores your public GitHub profile, your daily request count, and your API keys as one-way hashes.</p>
       </article>
     </template>
   </body>

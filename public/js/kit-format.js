@@ -46,15 +46,15 @@ export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = fa
   if (app.about) lines.push(cleanLine(app.about), "");
   lines.push(
     count
-      ? `${count === 1 ? "1 recording" : `${count} recordings`} grouped by flow. Videos play from GitHub and aren’t included.`
-      : "No recordings are listed for this app yet.",
+      ? `${count === 1 ? "1 reference" : `${count} references`} grouped by flow. Videos play from GitHub and aren’t included.`
+      : "No references are listed for this app yet.",
     ""
   );
   const commit = source.repo && source.commit
     ? `commit [${source.commit.slice(0, 7)}](${treeUrl(source)})`
     : "Open UI’s GitHub";
   lines.push(
-    `Full credit to [Open UI](${website}) by [21ar](https://github.com/21ar/open-ui) for every reference here. App interfaces belong to their owners. Files come from ${commit}. To ask for a removal, [open a pull request](${removals}).`,
+    `Full credit to [Open UI](${website}) by [21ar](https://github.com/21ar/open-ui) for every reference here. References and DESIGN.md notes come from them. App interfaces belong to their owners. Files come from ${commit}. To ask for a removal, [open a pull request](${removals}).`,
     ""
   );
 
@@ -63,14 +63,14 @@ export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = fa
   if (contactSheetIncluded) lines.push(`- \`${CONTACT_SHEET_FILE}\` — all posters in the order numbered below`);
   if (appGuideIncluded) lines.push(`- \`${APP_NOTES_FILE}\` — the app’s design notes`);
   if (entries.some((recording) => recording.guide && !failed.has(notesFile(recording.code)))) {
-    lines.push("- `notes/` — DESIGN.md notes for each recording that has them");
+    lines.push("- `notes/` — DESIGN.md notes for each reference that has them");
   }
   if (entries.some((recording) => recording.poster && !failed.has(posterFile(recording.code)))) {
-    lines.push("- `posters/` — poster PNG for each recording");
+    lines.push("- `posters/` — poster PNG for each reference");
   }
   lines.push("");
 
-  if (!count) lines.push("## Recordings", "", "No recordings for this app yet.", "");
+  if (!count) lines.push("## References", "", "No references for this app yet.", "");
   for (const group of groups) {
     lines.push(`## ${cleanLine(group.label)}`, "");
     for (const { number, recording } of group.recordings) {
@@ -78,7 +78,7 @@ export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = fa
       const facts = [];
       const duration = seconds(recording.seconds);
       if (duration) facts.push(duration);
-      facts.push(`reference \`${recording.code}\``);
+      facts.push(`code \`${recording.code}\``);
       lines.push(facts.join(" · "), "");
       if (recording.description) lines.push(cleanLine(recording.description), "");
 

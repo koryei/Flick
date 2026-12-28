@@ -62,17 +62,17 @@ function removeChip(chip, remove, key, slug) {
 const heading = (filters, names, q) => {
   if (q) return `“${q}”`;
   const active = FILTER_KEYS.flatMap((key) => filters[key].map((slug) => names[key].get(slug) ?? slug));
-  return active.length === 1 ? active[0] : "Recordings";
+  return active.length === 1 ? active[0] : "References";
 };
 
 const HEADLINE = "World-\u2060class design for your next app"; // \u2060 keeps "World-class" on one line
 const hero = (count) => el("header.opening.is-cue.is-home", {}, heroArt(),
   el("div.opening-words", {}, el("h1", { tabIndex: -1 }, HEADLINE),
-    el("div.opening-links", {}, count && downLink(`See ${plural(count, "recording")}`, "recordings"))));
+    el("div.opening-links", {}, count && downLink(`See ${plural(count, "reference")}`, "recordings"))));
 
 /** The home page while the library downloads: the hero is ready at once, over a window of dotted tiles. */
 export const loadingHome = (isHome) => el("div", { "aria-busy": "true" }, isHome && hero(),
-  el("span.visually-hidden", { role: "status" }, "Loading the library"),
+  el("span.visually-hidden", { role: "status" }, "Loading"),
   el("div.shelf-block", {}, el("div.halftone-side", {}, halftone()),
     el("div.window", {}, el("aside.rail"), el("div.results-main", {}, el("div.skeleton", { "aria-hidden": "true" }, Array.from({ length: 12 }, () => el("span.tile.is-loading"))))),
     el("div.halftone-side", {}, halftone())));
@@ -86,7 +86,7 @@ function gestureCards(catalog) {
     const count = catalog.recordings.filter((r) => r.values.gesture.has(filterGroup)).length;
     return el("article.gesture", {},
       el("a.gesture-link", { href: recordingsLink({ gesture: filterGroup }) }, dotPicture(slug),
-        el("span.gesture-name", {}, gesture), el("span.gesture-count", {}, plural(count, "recording"))),
+        el("span.gesture-name", {}, gesture), el("span.gesture-count", {}, plural(count, "reference"))),
       el("a.gesture-shot", { href: openLink(recording), "data-open": recording.code, "aria-label": recording.title }, poster(recording)));
   }));
 }
@@ -120,7 +120,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   // Phones and small windows get the same filters in a sheet, which stays open while choosing.
   const sheet = document.getElementById("filter-sheet");
   const openSheet = () => { if (!sheet.open) sheet.showModal(); };
-  document.getElementById("filter-sheet-done").textContent = `Show ${plural(items.length, "recording")}`;
+  document.getElementById("filter-sheet-done").textContent = `Show ${plural(items.length, "reference")}`;
   document.getElementById("filter-sheet-clear").onclick = clear;
   document.getElementById("filter-sheet-clear").hidden = !activeCount;
   const rail = el("aside.rail", { "aria-label": "Filters" });
@@ -137,7 +137,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   const drawMore = () => {
     more.replaceChildren();
     if (items.length <= visible) return;
-    more.append(el("p.quiet", {}, `Showing ${number(visible)} of ${number(items.length)}`),
+    more.append(el("p.quiet", {}, `${number(visible)} of ${number(items.length)}`),
       el("button.button", { type: "button", onclick: () => {
         const next = items.slice(visible, visible + PER_PAGE).map((r) => recordingCard(r, catalog.apps.get(r.appSlug)));
         visible += PER_PAGE;
@@ -153,7 +153,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   const term = words.join(" ");
   const matchingApps = term ? [...catalog.apps.values()].filter((a) => a.name.toLowerCase().startsWith(term) && a.recordings.length)
     .sort((a, b) => b.recordings.length - a.recordings.length).slice(0, 4) : [];
-  if (q || activeCount) announce(`${plural(items.length, "recording")} found`);
+  if (q || activeCount) announce(`${plural(items.length, "reference")} found`);
 
   // Phones get the common flows as one-tap chips next to the Filters button.
   const topFlows = searchMissed ? [] : [...counts.flow].sort((a, b) => b[1] - a[1]).filter(([slug]) => !filters.flow.includes(slug)).slice(0, 8);
@@ -164,7 +164,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   const results = el("div.window", {}, rail,
     el("div.results-main", {}, quickBar,
       el("header.results-head", {},
-        el("div", {}, isHome ? el("h2", {}, "All recordings") : el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("span.quiet", {}, plural(items.length, "recording"))),
+        el("div", {}, isHome ? el("h2", {}, "All references") : el("h1", { tabIndex: -1 }, heading(filters, catalog.names, q)), el("span.quiet", {}, plural(items.length, "reference"))),
         el("div.results-tools", {},
           el("label.select", {}, el("span.visually-hidden", {}, "Sort by"),
             el("select", { onchange: (e) => setParams({ sort: e.target.value }) },
@@ -176,8 +176,8 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
         activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
       matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
         el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
-      items.length ? [grid, more] : emptyState(q ? `Nothing matches “${q}”` : "Nothing matches those filters",
-        activeCount ? "Drop a filter and try again." : "Try an app name, or a word like carousel, toast or swipe.",
+      items.length ? [grid, more] : emptyState(q ? `Nothing matches “${q}”` : "No matches",
+        activeCount ? "Remove a filter and try again." : "Try an app name, or “swipe”.",
         el("button.button.is-primary", { type: "button", onclick: clear }, q && activeCount ? "Clear search and filters" : q ? "Clear search" : "Clear filters"))));
   return el("div", {},
     isHome && hero(catalog.recordings.length),

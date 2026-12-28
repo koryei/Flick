@@ -60,14 +60,14 @@ export const recordingGrid = (recordings, apps, options) =>
 
 /** Cover + name + count, used wherever a flow or element is shown as a picture. */
 export function coverCard({ name, count, cover, href }) {
-  return el("a.cover", { href }, poster(cover), el("span.cover-name", {}, name), el("span.cover-count", {}, plural(count, "recording")));
+  return el("a.cover", { href }, poster(cover), el("span.cover-name", {}, name), el("span.cover-count", {}, plural(count, "reference")));
 }
 
 export function appRow(app) {
   return el("a.app-row", { href: `/apps/${app.slug}` }, appIcon(app, "large"),
     el("span.app-row-words", {},
       el("span.app-row-name", {}, app.name),
-      el("span.app-row-meta", {}, plural(app.recordings.length, "recording"))));
+      el("span.app-row-meta", {}, plural(app.recordings.length, "reference"))));
 }
 
 export function chip(label, onRemove, picture = null) {
