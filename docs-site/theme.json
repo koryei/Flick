@@ -1,0 +1,16 @@
+{
+  "brand": "#ff4b1f",
+  "temperature": "warm",
+  "radius": "soft",
+  "fonts": { "body": "fonts/instrument-sans.woff2", "heading": "fonts/newsreader.woff2" },
+  "colors": {
+    "light": {
+      "bg": "#fff5ee", "bgInset": "#fcece2", "surface": "#fffaf7", "text": "#1b181c",
+      "textMuted": "#6a5d60", "border": "#eedfd6", "codeBg": "#f9e8dd", "accent": "#b02c04"
+    },
+    "dark": {
+      "bg": "#141115", "bgInset": "#1f1b21", "surface": "#1f1b21", "text": "#fff5ee",
+      "textMuted": "#b5abb4", "border": "#322c35", "codeBg": "#0d0b0e", "accent": "#ff8b6b"
+    }
+  }
+}

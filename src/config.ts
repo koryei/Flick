@@ -10,6 +10,13 @@ export const APP_VERSION = "1.0.0";
 export const API_HOSTS = new Set(["api.design.aarav.wtf", "api.design.koryei.tech", "api.localhost"]);
 export const MCP_HOSTS = new Set(["mcp.design.aarav.wtf", "mcp.design.koryei.tech", "mcp.localhost"]);
 
+/** The documentation site on the same domain as the address that was called. */
+export function docsUrlFor(hostname: string): string {
+  return hostname.toLowerCase().endsWith("aarav.wtf")
+    ? "https://docs.design.aarav.wtf"
+    : "https://docs.design.koryei.tech";
+}
+
 export function createConfig(env: Partial<Env> = {}, hostname = ""): AppConfig {
   const isAarav = hostname.toLowerCase().endsWith("aarav.wtf");
   return {

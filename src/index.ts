@@ -1,7 +1,7 @@
 import { handleAccountRequest, isAccountPath } from "./auth/account-routes.ts";
 import { withApiKey } from "./auth/key-gate.ts";
 import { AuthRepository } from "./auth/repository.ts";
-import { API_HOSTS, MCP_HOSTS, createConfig } from "./config.ts";
+import { API_HOSTS, MCP_HOSTS, createConfig, docsUrlFor } from "./config.ts";
 import { handleApiRequest } from "./http/api-router.ts";
 import { errorResponse } from "./http/cors.ts";
 import { BadRequestError } from "./lib/entry-filters.ts";
@@ -81,6 +81,12 @@ async function route(request: Request, env: Env): Promise<Response> {
         ? handleMcpRequest(req, { config, library, guides, rateLimiter })
         : handleApiRequest(req, { config, library, guides, rateLimiter })
     );
+  }
+
+  // The docs have their own address (wrangler.docs.jsonc). /docs is a shortcut to it.
+  const docsPath = url.pathname.match(/^\/docs(\/.*)?$/);
+  if (docsPath) {
+    return Response.redirect(`${docsUrlFor(host)}${docsPath[1] ?? "/"}${url.search}`, 301);
   }
 
   // 2. Serve the website from Workers Static Assets (free & unlimited on Workers Free).
