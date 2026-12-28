@@ -1,5 +1,5 @@
 /** The "Allow this app?" page. Server-rendered so it needs no JavaScript to work. */
-import { isLoopbackUri, type Client } from "./clients.ts";
+import { CURSOR_APP_URI, isLoopbackUri, type Client } from "./clients.ts";
 
 /** Every value on the page passes through this: much of it is chosen by the app asking. */
 function escapeHtml(value: string): string {
@@ -64,7 +64,9 @@ export interface Consent {
 
 export function consentPage({ client, redirectUri, login, fields }: Consent): Response {
   const host = new URL(redirectUri).host;
-  const onThisComputer = isLoopbackUri(redirectUri);
+  const isCursorApp = redirectUri === CURSOR_APP_URI;
+  const onThisComputer = isCursorApp || isLoopbackUri(redirectUri);
+  const destination = isCursorApp ? "the Grok Build or Cursor app on this computer" : onThisComputer ? `this computer (${host})` : host;
   const source = client.publisher
     ? `Details published by ${escapeHtml(client.publisher)}.`
     : "The app chose this name itself. Flick can’t check it.";
@@ -81,7 +83,7 @@ export function consentPage({ client, redirectUri, login, fields }: Consent): Re
     `<p class="quiet">Signed in as <strong>${escapeHtml(login)}</strong>.</p>
 <dl>
 <div><dt>App</dt><dd><strong>${escapeHtml(client.name)}</strong><span>${source}</span></dd></div>
-<div><dt>After you answer, you go back to</dt><dd><strong>${escapeHtml(onThisComputer ? `this computer (${host})` : host)}</strong><code>${escapeHtml(redirectUri)}</code></dd></div>
+<div><dt>After you answer, you go back to</dt><dd><strong>${escapeHtml(destination)}</strong><code>${escapeHtml(redirectUri)}</code></dd></div>
 </dl>
 <p>It can search Flick as you, and its requests count towards your daily limit. It can’t see your keys or change your account. You can disconnect it on your <a href="/account">account page</a>.</p>
 <p class="warning">${warning}</p>

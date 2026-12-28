@@ -29,11 +29,16 @@ const LOOPBACK = /^(http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]))(?::[0-9]{1,5})?
 // Spaces, control characters and backslashes make two programs read one address differently.
 const UNSAFE_CHARACTERS = /[\u0000- \\#\u007f]/;
 
+// Grok Build (formerly Cursor) asks to be sent back to its own app. Only this exact address:
+// no other app-specific scheme, host or path. PKCE means a code caught by another app is useless.
+export const CURSOR_APP_URI = "cursor://anysphere.cursor-mcp/oauth/callback";
+
 export function isLoopbackUri(uri: string): boolean {
   return LOOPBACK.test(uri);
 }
 
 export function isAllowedRedirectUri(uri: string): boolean {
+  if (uri === CURSOR_APP_URI) return true;
   if (uri.length > MAX_REDIRECT_LENGTH || UNSAFE_CHARACTERS.test(uri)) return false;
   let url: URL;
   try {

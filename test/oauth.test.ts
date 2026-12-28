@@ -500,6 +500,23 @@ describe("registration", () => {
     assert.equal(body.client_secret, undefined);
   });
 
+  test("accepts Grok Build's app address exactly, and nothing that only looks like it", async () => {
+    const app = createApp();
+    const exact = "cursor://anysphere.cursor-mcp/oauth/callback";
+    assert.equal((await register(app, { redirect_uris: [exact, CALLBACK] })).status, 201);
+    for (const near of [`${exact}/x`, `${exact}?a=1`, "cursor://evil/oauth/callback", "cursor://anysphere.cursor-mcp/other", "vscode://anysphere.cursor-mcp/oauth/callback"]) {
+      assert.equal((await register(app, { redirect_uris: [near] })).status, 400, near);
+    }
+    const user = await signIn(app);
+    const clientId = await newClient(app, [exact]);
+    const { url } = await authorizeUrl(clientId, { redirect_uri: exact });
+    const page = await app.call(url, { headers: user.headers });
+    const html = await page.text();
+    assert.match(html, /Grok Build or Cursor app on this computer/);
+    const allowed = await answer(app, user.headers, { ...formFields(html), decision: "allow" }, SITE);
+    assert.ok(allowed.headers.get("Location")?.startsWith(`${exact}?code=`));
+  });
+
   test("a hand-made client ID is held to the same rules", async () => {
     const app = createApp();
     const user = await signIn(app);
