@@ -166,7 +166,7 @@ async function routeAccountRequest(request: Request, deps: AccountDeps): Promise
     const key = await createApiKey(deps.repo, user, deps.now());
     return key
       ? reply(201, { key })
-      : fail(409, "key_limit", `You can have ${MAX_KEYS_PER_USER} keys. Revoke one first.`);
+      : fail(409, "key_limit", `You can have ${MAX_KEYS_PER_USER} keys. Delete one first.`);
   }
 
   const keyId = pathname.match(/^\/api\/me\/keys\/([A-Za-z0-9-]{1,64})$/)?.[1];
