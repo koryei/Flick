@@ -3,6 +3,7 @@ import { mainGesture, similarTo } from "./catalog.js";
 import { copyButton, el, icon, seconds } from "./dom.js";
 import { copyGuideButton, guidePanel } from "./guide.js";
 import { githubUrl, mediaUrl, playFrom, stopPreviews } from "./media.js";
+import { move } from "./motion.js";
 import { appIcon, recordingCard, recordingsLink } from "./parts.js";
 
 const FRAME = 1 / 30;
@@ -85,19 +86,19 @@ function build(recording, { catalog, sequence, go, close }) {
   const app = catalog.apps.get(recording.appSlug);
   const at = sequence.indexOf(recording.code);
   const neighbour = (offset) => (at < 0 ? undefined : sequence[at + offset]);
-  const arrow = (label, name, code) => el("button.icon-button", { type: "button", "aria-label": label, title: label, disabled: !code, onclick: () => go(code) }, icon(name));
+  const arrow = (label, name, code, step) => el("button.icon-button", { type: "button", "aria-label": label, title: label, disabled: !code, onclick: (event) => go(code, event.detail ? step : 0) }, icon(name));
   const fromApp = app.recordings.filter((r) => r !== recording).slice(0, 5);
   const gesture = mainGesture(catalog, recording);
   const sameGesture = similarTo(catalog, recording, 5, gesture);
   const related = (title, items, options) => items.length > 0 && el("section", {}, el("h2", {}, title), el("div.grid.is-related", {}, items.map((r) => recordingCard(r, catalog.apps.get(r.appSlug), options))));
   player = buildPlayer(recording);
-  player.previous = () => neighbour(-1) && go(neighbour(-1));
-  player.next = () => neighbour(1) && go(neighbour(1));
+  player.previous = () => neighbour(-1) && go(neighbour(-1), 0);
+  player.next = () => neighbour(1) && go(neighbour(1), 0);
 
   return el("div.detail", {},
     el("div.detail-bar", {},
       el("a.detail-app", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name)),
-      arrow("Previous recording", "left", neighbour(-1)), arrow("Next recording", "right", neighbour(1)),
+      arrow("Previous recording", "left", neighbour(-1), -1), arrow("Next recording", "right", neighbour(1), 1),
       el("button.icon-button", { type: "button", "aria-label": "Close", title: "Close", onclick: close }, icon("close"))),
     el("div.detail-body", {},
       el("div.detail-stage", {}, player.stage, player.controls),
@@ -115,23 +116,18 @@ function build(recording, { catalog, sequence, go, close }) {
       related(`More from ${app.name}`, fromApp, { hideApp: true })));
 }
 
-/** Moves the picture from its tile into the player, so it is clear what opened. */
-function morph(from, change, to) {
-  if (!from || !document.startViewTransition || calm.matches) return change();
-  from.style.viewTransitionName = "recording";
-  const transition = document.startViewTransition(() => {
-    from.style.viewTransitionName = "";
-    change();
-    const target = to();
-    if (target) target.style.viewTransitionName = "recording";
-  });
-  transition.finished.finally(() => { const target = to(); if (target) target.style.viewTransitionName = ""; });
-}
+/** Lends the travelling name to the tile, then to the player, so the browser moves one into the other. */
+const pictureTravels = (from, to) => ({
+  before() { if (from) from.style.viewTransitionName = "recording"; },
+  after() { if (from) from.style.viewTransitionName = ""; const target = to(); if (target) target.style.viewTransitionName = "recording"; },
+  done() { for (const node of [from, to()]) if (node) node.style.viewTransitionName = ""; },
+});
 
-const visibleTile = (code) => [...document.querySelectorAll(`#main .tile[data-code="${code}"]`)].find((tile) => {
+const visibleTile = (code, place = "#main") => [...document.querySelectorAll(`${place} .tile[data-code="${code}"]`)].find((tile) => {
   const box = tile.getBoundingClientRect();
   return box.bottom > 0 && box.top < innerHeight;
 });
+const stageNow = () => dialog.querySelector(".stage");
 
 export function showDetail(recording, context) {
   if (shown === recording.code) return;
@@ -140,12 +136,17 @@ export function showDetail(recording, context) {
   release();
   shown = recording.code;
   const content = build(recording, context);
-  morph(wasOpen ? null : visibleTile(recording.code), () => {
+  const change = () => {
     dialog.replaceChildren(content);
     dialog.scrollTop = 0;
     if (!wasOpen) dialog.showModal();
     dialog.querySelector("h1").focus({ preventScroll: true });
-  }, () => dialog.querySelector(".stage"));
+  };
+  // Opened from a tile, the tile grows into the player. The arrow buttons slide sideways; arrow keys only fade.
+  if (!wasOpen) move("open", change, { parts: pictureTravels(visibleTile(recording.code), stageNow) });
+  else if (context.step === undefined) move("open", change, { parts: pictureTravels(visibleTile(recording.code, "#detail"), stageNow) });
+  else if (context.step === 0) move("fade", change);
+  else move(context.step > 0 ? "next" : "previous", change, { parts: pictureTravels(stageNow(), stageNow) });
   player.start();
 }
 
@@ -155,7 +156,7 @@ export function hideDetail() {
   shown = null;
   release();
   release = () => {};
-  morph(tile ? dialog.querySelector(".stage") : null, () => { dialog.close(); dialog.replaceChildren(); }, () => tile);
+  move("close", () => { dialog.close(); dialog.replaceChildren(); }, { parts: pictureTravels(tile && stageNow(), () => tile) });
 }
 
 export function wireDetail(close) {

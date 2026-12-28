@@ -17,10 +17,12 @@
   device.addEventListener("change", apply);
   document.addEventListener("DOMContentLoaded", () => {
     apply();
-    document.getElementById("theme-button").addEventListener("click", () => {
+    document.getElementById("theme-button").addEventListener("click", (event) => {
       choice = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("theme", choice); } catch { /* Private browsing: the choice lasts until reload. */ }
-      apply();
+      const { x, y, width, height } = event.currentTarget.getBoundingClientRect();
+      const from = { x: x + width / 2, y: y + height / 2 };
+      import("/js/motion.js").then(({ move }) => move("theme", apply, { from }), apply);
     });
   });
 })();

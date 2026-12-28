@@ -1,56 +1,77 @@
 /**
  * Flick's dot artwork, drawn here from simple shapes on a grid: the hero
  * picture, the halftone edges, the footer name, gesture icons and meters.
+ * The pictures at the top of each page are in scenes.js.
  * Colours come from tokens.css, so the art follows the theme.
  */
 import { el } from "./dom.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const clamp = (n, low = 0, high = 1) => Math.min(Math.max(n, low), high);
-const easeOut = (t) => 1 - (1 - t) ** 3;
+export const clamp = (n, low = 0, high = 1) => Math.min(Math.max(n, low), high);
+export const easeOut = (t) => 1 - (1 - t) ** 3;
 
 /** An even scatter of thresholds: a shade of 0.5 fills half the dots, without visible rows. */
 const SCATTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16);
 const fills = (shade, x, y) => shade > SCATTER[(y & 3) * 4 + (x & 3)];
 
 /** Distance from a point to a rounded, turned rectangle. Negative means inside. */
-function box(x, y, { cx, cy, w, h, r = 0, turn = 0 }) {
+export function box(x, y, { cx, cy, w, h, r = 0, turn = 0 }) {
   const dx = x - cx, dy = y - cy, c = Math.cos(turn), s = Math.sin(turn);
   const qx = Math.abs(dx * c + dy * s) - w / 2 + r, qy = Math.abs(dy * c - dx * s) - h / 2 + r;
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
 }
-const inside = (x, y, { cx, cy, turn = 0 }) => {
+export const inside = (x, y, { cx, cy, turn = 0 }) => {
   const dx = x - cx, dy = y - cy, c = Math.cos(turn), s = Math.sin(turn);
   return [dx * c + dy * s, dy * c - dx * s];
 };
 
 /** Paints a canvas dot by dot. `pick(column, row)` returns [colour token, size 0–1] or nothing. */
-function paint(canvas, columns, rows, pick) {
+export function paint(canvas, columns, rows, pick, height = (canvas.clientWidth / columns) * rows) {
   const width = canvas.clientWidth;
-  if (!width) return;
+  if (!width || !height) return;
   const scale = Math.min(devicePixelRatio || 1, 2);
   const cell = width / columns;
   canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(cell * rows * scale);
+  canvas.height = Math.round(height * scale);
   const pen = canvas.getContext("2d");
   pen.scale(scale, scale);
-  const style = getComputedStyle(canvas);
-  const colours = new Map();
-  const colour = (token) => {
-    if (!colours.has(token)) colours.set(token, style.getPropertyValue(`--${token}`).trim());
-    return colours.get(token);
-  };
+  // One shape per colour, filled once: thousands of separate fills would be too slow to animate.
+  const shapes = new Map();
   for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < columns; x += 1) {
-      const dot = pick(x, y);
-      if (!dot) continue;
-      pen.fillStyle = colour(dot[0]);
-      pen.beginPath();
-      pen.arc((x + 0.5) * cell, (y + 0.5) * cell, cell * 0.43 * (dot[1] ?? 1), 0, Math.PI * 2);
-      pen.fill();
+      const [token, size = 1] = pick(x, y) ?? [];
+      if (!token || size < 0.04) continue;
+      if (!shapes.has(token)) shapes.set(token, new Path2D());
+      const radius = cell * 0.43 * size, cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+      const shape = shapes.get(token);
+      shape.moveTo(cx + radius, cy);
+      shape.arc(cx, cy, radius, 0, Math.PI * 2);
     }
   }
+  const style = getComputedStyle(canvas);
+  for (const [token, shape] of shapes) {
+    pen.fillStyle = style.getPropertyValue(`--${token}`).trim();
+    pen.fill(shape);
+  }
+}
+
+/**
+ * Fills a whole section with dots and places a picture in it: right of the words on
+ * a wide screen, below them on a phone. `scene.dot(x, y, t, speckle)` works in the picture's own
+ * units, so the same drawing fits any screen. `speckle(shade)` scatters dots evenly for half-tones.
+ */
+export function paintScene(canvas, scene, t) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const beside = width >= 700;
+  const columns = Math.round(width / (beside ? clamp(width / 160, 8, 13) : 6));
+  const rows = height / (width / columns);
+  const area = beside ? { x: columns * 0.42, y: 0, w: columns * 0.58, h: rows } : { x: 0, y: rows * 0.44, w: columns, h: rows * 0.56 };
+  const unit = Math.min(area.w / scene.columns, area.h / scene.rows);
+  const left = area.x + (area.w - scene.columns * unit) / 2;
+  const top = area.y + (area.h - scene.rows * unit) * (scene.grounded ? 1 : 0.5);
+  paint(canvas, columns, Math.ceil(rows), (x, y) => scene.dot((x - left) / unit, (y - top) / unit, t, (shade) => fills(shade, x, y)), height);
 }
 
 /** Redraws when the canvas changes size or the theme changes, and stops once it leaves the page. */
@@ -61,13 +82,49 @@ function keepDrawn(canvas, draw) {
   return canvas;
 }
 
+/**
+ * A dot picture that plays once from t = 0 to 1, and again when pointed at.
+ * The loading page and the finished page both draw it, so a picture that has just
+ * started carries on from where it was instead of starting over.
+ */
+const started = new Map();
+export function playOnce(canvas, name, draw, { duration = 900, delay = 250 } = {}) {
+  let t = calm.matches ? 1 : 0;
+  let frame;
+  const play = (began) => {
+    cancelAnimationFrame(frame);
+    const tick = () => {
+      if (!canvas.isConnected) return;
+      const progress = clamp((performance.now() - began) / duration);
+      t = easeOut(progress);
+      draw(t);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  if (!calm.matches) {
+    const now = performance.now();
+    const last = started.get(name) ?? -Infinity;
+    const began = now - last < 3000 ? last : now + delay;
+    started.set(name, began);
+    play(began);
+    // The picture fills the section, so the pointer crosses it often. Leave a pause between replays.
+    canvas.addEventListener("pointerenter", () => {
+      const again = performance.now();
+      if (again - started.get(name) < 5000) return;
+      started.set(name, again);
+      play(again);
+    });
+  }
+  return keepDrawn(canvas, () => draw(t));
+}
+
 /* ---- The hero picture: a card flicked out of a phone ---- */
 
-const ART = { columns: 84, rows: 52 };
 const PHONE = { cx: 30, cy: 34, w: 28, h: 56, r: 6, turn: -0.12 };
 const cardAt = (t) => ({ cx: 30 + 37 * t, cy: 32 - 15 * Math.sin(t * Math.PI * 0.62), w: 21, h: 14, r: 2.6, turn: -0.12 + 0.4 * t });
 
-function heroDot(x, y, t) {
+function heroDot(x, y, t, speckle) {
   const now = cardAt(t);
   // The card in flight, lit from the top left.
   if (box(x, y, now) < 0) {
@@ -81,12 +138,12 @@ function heroDot(x, y, t) {
   for (let i = 1; i <= 6; i += 1) {
     const past = t - i * 0.12;
     if (past < 0.05) break;
-    if (box(x, y, cardAt(past)) < 0) return fills(0.86 - i * 0.13, x, y) ? ["pink"] : (box(x, y, PHONE) < -2 ? ["night"] : null);
+    if (box(x, y, cardAt(past)) < 0) return speckle(0.86 - i * 0.13) ? ["pink"] : (box(x, y, PHONE) < -2 ? ["night"] : null);
   }
   const edge = box(x, y, PHONE);
   if (edge < 0) {
     const [u, v] = inside(x, y, PHONE);
-    if (edge > -2) return u + v * 0.4 < 7 || fills(0.3, x, y) ? ["pink"] : ["night"];
+    if (edge > -2) return u + v * 0.4 < 7 || speckle(0.3) ? ["pink"] : ["night"];
     if (Math.abs(v + 20) < 1 && Math.abs(u) < 3.5) return ["pink"];
     // Rows in the list. The gap is where the card was.
     const row = Math.floor((v + 14) / 9), within = (v + 14) - row * 9;
@@ -101,29 +158,12 @@ function heroDot(x, y, t) {
   return ["cue-shade", clamp((x - 16) / 90) * 0.62];
 }
 
+/** Grounded, because the phone rises out of the bottom edge. */
+const HERO = { columns: 84, rows: 52, grounded: true, dot: heroDot };
+
 export function heroArt() {
-  const canvas = el("canvas.hero-art", { role: "img", "aria-label": "A card being flicked out of a phone, drawn in dots" });
-  // Start where the flick starts, so the finished picture never flashes first.
-  let t = calm.matches ? 1 : 0;
-  const draw = () => paint(canvas, ART.columns, ART.rows, (x, y) => heroDot(x, y, t));
-  let frame;
-  const flick = () => {
-    cancelAnimationFrame(frame);
-    const began = performance.now();
-    const tick = (time) => {
-      if (!canvas.isConnected) return;
-      const progress = clamp((time - began) / 900);
-      t = easeOut(progress);
-      draw();
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-  };
-  if (!calm.matches) {
-    canvas.addEventListener("pointerenter", flick);
-    setTimeout(flick, 250);
-  }
-  return keepDrawn(canvas, draw);
+  const canvas = el("canvas.scene-art", { role: "img", "aria-label": "A card being flicked out of a phone, drawn in dots" });
+  return playOnce(canvas, "hero", (t) => paintScene(canvas, HERO, t));
 }
 
 /* ---- Halftone edge: dots that grow towards the bottom ---- */
@@ -246,6 +286,7 @@ const PICTURES = {
   pinch: ["###......", "##.......", "#.#......", "...o.....", "....o....", ".....o...", "......#.#", ".......##", "......###"],
   pull: ["#########", ".........", "....o....", "....o....", "....#....", "..#.#.#..", "...###...", "....#....", "........."],
   gyroscope: ["...###...", "..#...#..", ".#..o..#.", "#...o...#", "#.ooooo.#", "#...o...#", ".#..o..#.", "..#...#..", "...###..."],
+  search: ["..ooo....", ".o...o...", "o.....o..", "o.....o..", "o.....o..", ".o...o...", "..ooo.#..", ".......#.", "........#"],
   hold: ["..#####..", ".#.....#.", "#..ooo..#", "#.ooooo.#", "#.ooooo.#", "#.ooooo.#", "#..ooo..#", ".#.....#.", "..#####.."],
 };
 

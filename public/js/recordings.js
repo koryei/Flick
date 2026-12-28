@@ -2,7 +2,7 @@
 import { FILTER_KEYS, SORTS, featured, query, toWords } from "./catalog.js";
 import { announce, el, icon, number, plural } from "./dom.js";
 import { dotPicture, halftone, heroArt } from "./dots.js";
-import { appIcon, chip, countLabel, emptyState, openLink, poster, recordingGrid, recordingCard, recordingsLink } from "./parts.js";
+import { appIcon, chip, countLabel, downLink, emptyState, openLink, poster, recordingGrid, recordingCard, recordingsLink } from "./parts.js";
 import { slugify } from "./taxonomy.js";
 
 const PER_PAGE = 48;
@@ -17,7 +17,7 @@ export function readFilters(params) {
   return Object.fromEntries(FILTER_KEYS.map((key) => [key, (params.get(key) ?? "").split(",").filter(Boolean)]));
 }
 
-function filterGroup({ key, filters, counts, names, toggle, redraw }) {
+function filterGroup({ key, filters, counts, names, apps, toggle, redraw }) {
   const chosen = new Set(filters[key]);
   const options = [...counts[key]].map(([slug, count]) => ({ slug, count }));
   for (const slug of chosen) if (!counts[key].has(slug)) options.push({ slug, count: 0 });
@@ -31,6 +31,7 @@ function filterGroup({ key, filters, counts, names, toggle, redraw }) {
     el("fieldset", {}, el("legend.visually-hidden", {}, LABELS[key]),
       shown.map(({ slug, count }) => el("label.option", {},
         el("input", { type: "checkbox", checked: chosen.has(slug), "data-focus": `${key}:${slug}`, onchange: () => toggle(key, slug) }),
+        key === "app" && apps.has(slug) && appIcon(apps.get(slug), "small"),
         el("span", {}, names[key].get(slug) ?? slug), countLabel(count))),
       options.length > shown.length && el("button.text-link", { type: "button", "data-focus": `${key}:more`, onclick: () => { expanded.add(key); redraw(); } }, `Show all ${number(options.length)}`)));
 }
@@ -42,6 +43,16 @@ const heading = (filters, names, q) => {
 };
 
 const HEADLINE = "Copy the motion from real apps";
+const hero = (count) => el("header.opening.is-cue.is-home", {}, heroArt(),
+  el("div.opening-words", {}, el("h1", { tabIndex: -1 }, HEADLINE),
+    el("div.opening-links", {}, count && downLink(`See ${plural(count, "recording")}`, "recordings"))));
+
+/** The home page while the library downloads: the hero is ready at once, over a window of dotted tiles. */
+export const loadingHome = (isHome) => el("div", { "aria-busy": "true" }, isHome && hero(),
+  el("span.visually-hidden", { role: "status" }, "Loading the library"),
+  el("div.shelf-block", {}, el("div.halftone-side", {}, halftone()),
+    el("div.window", {}, el("aside.rail"), el("div.results-main", {}, el("div.skeleton", { "aria-hidden": "true" }, Array.from({ length: 12 }, () => el("span.tile.is-loading"))))),
+    el("div.halftone-side", {}, halftone())));
 const CARDS_BEFORE_GESTURES = 8;
 
 /** Hand-picked recordings, one per gesture, on coloured cards that also open that gesture's list. */
@@ -76,7 +87,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
   const panel = el("div.filters");
   const drawPanel = () => {
     const focused = document.activeElement?.dataset?.focus;
-    panel.replaceChildren(...FILTER_KEYS.map((key) => filterGroup({ key, filters, counts, names: catalog.names, toggle, redraw: drawPanel })).filter(Boolean));
+    panel.replaceChildren(...FILTER_KEYS.map((key) => filterGroup({ key, filters, counts, names: catalog.names, apps: catalog.apps, toggle, redraw: drawPanel })).filter(Boolean));
     if (focused) (panel.querySelector(`[data-focus="${CSS.escape(focused)}"]`) ?? panel.querySelector("button, input"))?.focus();
   };
   drawPanel();
@@ -136,7 +147,7 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
                 el("option", { value: key === "suggested" ? "" : key, selected: sort === key }, label)))))),
       (activeCount > 0 || q) && el("div.chips", {},
         q && chip(`“${q}”`, () => setParams({ q: null })),
-        FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, () => toggle(key, slug)))),
+        FILTER_KEYS.flatMap((key) => filters[key].map((slug) => chip(catalog.names[key].get(slug) ?? slug, () => toggle(key, slug), key === "app" && catalog.apps.has(slug) && appIcon(catalog.apps.get(slug), "small")))),
         activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
       matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
         el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
@@ -144,6 +155,6 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
         activeCount ? "Drop a filter and try again." : "Try an app name, or a word like carousel, toast or swipe.",
         el("button.button.is-primary", { type: "button", onclick: clear }, q && activeCount ? "Clear search and filters" : q ? "Clear search" : "Clear filters"))));
   return el("div", {},
-    isHome && el("header.hero", {}, el("h1", { tabIndex: -1 }, HEADLINE), heroArt()),
-    el("div.shelf-block", {}, el("div.halftone-side", {}, halftone()), results, el("div.halftone-side", {}, halftone())));
+    isHome && hero(catalog.recordings.length),
+    el("div.shelf-block", { id: "recordings" }, el("div.halftone-side", {}, halftone()), results, el("div.halftone-side", {}, halftone())));
 }

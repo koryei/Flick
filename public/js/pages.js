@@ -2,7 +2,7 @@
 import { appFlowGroups, categoryOptions, facetSections, hasClearPreview, pickCovers } from "./catalog.js";
 import { el, number, plural } from "./dom.js";
 import { downloadKit } from "./kit.js";
-import { appIcon, appRow, countLabel, coverCard, emptyState, poster, openLink, recordingGrid, recordingsLink } from "./parts.js";
+import { appIcon, appRow, countLabel, coverCard, downLink, emptyState, openLink, pageHead, poster, recordingGrid, recordingsLink } from "./parts.js";
 import { guidePanel } from "./guide.js";
 
 const APPS_PER_PAGE = 120;
@@ -10,14 +10,28 @@ const APPS_PER_PAGE = 120;
 const byCount = (a, b) => b.recordings.length - a.recordings.length || a.name.localeCompare(b.name);
 export const appsOfType = (catalog, type) => [...catalog.apps.values()].filter((a) => a.type === type && a.recordings.length).sort(byCount);
 
-const pageHead = (colour, title, lead, ...extra) =>
-  el(`header.page-head.is-${colour}`, {}, el("h1", { tabIndex: -1 }, title), lead && el("p.lead", {}, lead), ...extra);
+const HEADS = {
+  apps: { colour: "pink", scene: "apps", title: "Apps" },
+  categories: { colour: "butter", scene: "categories", title: "Categories" },
+  flows: { colour: "cue", scene: "flows", title: "Flows", lead: "What people do in an app, from first open to paying." },
+  elements: { colour: "night", scene: "elements", title: "Elements", lead: "How buttons, sheets and cards move when you touch them." },
+};
+
+const waitingTiles = (count) => el("div.skeleton", { "aria-hidden": "true" }, Array.from({ length: count }, () => el("span.tile.is-loading")));
+
+/** What a library page shows while the library downloads: its real heading, over tiles made of dots. */
+export function loadingPage(name) {
+  return el("div", { "aria-busy": "true" }, HEADS[name] ? pageHead(HEADS[name], el("div.opening-links")) : el("div.app-head", { "aria-hidden": "true" }, el("span.app-icon.is-giant"),
+      el("div.lines", {}, el("i"), el("i"), el("i")),
+      el("div.app-shots", {}, Array.from({ length: 3 }, () => el("span.pick", {}, el("span.tile.is-loading"))))),
+    el("span.visually-hidden", { role: "status" }, "Loading the library"), waitingTiles(12));
+}
 
 export function categoriesPage({ catalog }) {
   const options = categoryOptions(catalog);
   return el("div", {},
-    pageHead("butter", "Categories", "App Store categories. The apps with the most recordings come first."),
-    el("div.category-list", {}, options.map((c) =>
+    pageHead(HEADS.categories, el("div.opening-links", {}, downLink(`See all ${number(options.length)}`, "list"))),
+    el("div.category-list", { id: "list" }, options.map((c) =>
       el("section.category-block", {},
         el("div", {}, el("h2", {}, c.name),
           el("a.text-link", { href: recordingsLink({ category: c.slug }) }, `See ${plural(c.items.length, "recording")}`),
@@ -31,7 +45,7 @@ export function flowsPage({ catalog }) {
   const sections = facetSections(catalog, "flow");
   const usedApps = new Set();
   return el("div", {},
-    pageHead("cue", "Flows", "The moments in an app, like onboarding or paying, grouped by when they happen.", jumpLinks(sections)),
+    pageHead(HEADS.flows, jumpLinks(sections)),
     sections.map((section) => el("section.flow-section", { id: anchor(section.name) }, el("h2", {}, section.name),
       section.options.map((flow) => el("div.flow", {},
         el("div.flow-name", {}, el("h3", {}, flow.name),
@@ -41,13 +55,13 @@ export function flowsPage({ catalog }) {
 
 const miniCard = (recording, app) =>
   el("a.mini", { href: openLink(recording), "data-open": recording.code, "aria-label": recording.title },
-    poster(recording), el("span.mini-name", {}, app.name));
+    poster(recording), el("span.mini-app", {}, appIcon(app, "small"), el("span.mini-name", {}, app.name)));
 
 export function elementsPage({ catalog }) {
   const sections = facetSections(catalog, "element");
   const usedApps = new Set();
   return el("div", {},
-    pageHead("night", "Elements", "Buttons, sheets, cards and more, and how they move when you touch them.", jumpLinks(sections)),
+    pageHead(HEADS.elements, jumpLinks(sections)),
     sections.map((section) => el("section", { id: anchor(section.name) }, el("h2", {}, section.name),
       el("div.cover-grid", {}, section.options.map((o) =>
         coverCard({ name: o.name, count: o.items.length, cover: pickCovers(o.items, 1, usedApps)[0], href: recordingsLink({ element: o.slug }) }))))));
@@ -55,7 +69,7 @@ export function elementsPage({ catalog }) {
 
 const anchor = (name) => name.toLowerCase().replaceAll(" ", "-");
 const jumpLinks = (sections) =>
-  el("nav.jump", { "aria-label": "On this page" }, sections.map((s) => el("a", { href: `#${anchor(s.name)}` }, s.name)));
+  el("nav.opening-links.jump", { "aria-label": "On this page" }, sections.map((s) => el("a", { href: `#${anchor(s.name)}` }, s.name)));
 
 const APP_TYPES = { shots: "Apps", appsites: "Websites", motion: "Brands" };
 
@@ -89,8 +103,8 @@ export function appsPage({ catalog, params, setParams, history }) {
 
   const categories = categoryOptions(catalog).filter((c) => c.apps.length);
   return el("div", {},
-    pageHead("pink", "Apps", "Most recordings first.", el("nav.jump", { "aria-label": "Other views" }, el("a", { href: "/categories" }, "Browse by category"))),
-    el("div.toolbar", {},
+    pageHead(HEADS.apps, el("div.opening-links", {}, downLink(`See all ${number(appsOfType(catalog, "shots").length)}`, "list"), el("a.text-link", { href: "/categories" }, "Browse by category"))),
+    el("div.toolbar", { id: "list" },
       el("div.segments", { role: "group", "aria-label": "Type" }, Object.entries(APP_TYPES).map(([key, label]) =>
         el("button", { type: "button", "aria-pressed": String(key === type), onclick: () => setParams({ type: key === "shots" ? null : key, category: null }) },
           label, countLabel(appsOfType(catalog, key).length)))),
@@ -117,7 +131,8 @@ export function appPage({ catalog, slug }) {
         el("p.app-facts", {}, app.category && el("a", { href: recordingsLink({ category: catalogSlug(catalog, app.category) }) }, app.category), el("span", {}, plural(app.recordings.length, "recording"))),
         app.about && el("p.lead", {}, app.about),
         el("div.actions", {}, kit.button, app.recordings.length > 1 && el("a.button", { href: recordingsLink({ app: app.slug }) }, "Filter recordings")),
-        kit.status)),
+        kit.status),
+      el("div.app-shots", {}, pickCovers(recordings, 3).map((r) => el("a.pick", { href: openLink(r), "data-open": r.code, "aria-label": r.title }, poster(r, { eager: true }))))),
     worthGrouping
       ? groups.map((group) => el("section", {}, el("h2", {}, group.label, " ", countLabel(group.recordings.length)),
           recordingGrid(group.recordings, catalog.apps, { hideApp: true })))
@@ -128,4 +143,4 @@ export function appPage({ catalog, slug }) {
 const catalogSlug = (catalog, name) => [...catalog.names.category].find(([, n]) => n === name)?.[0] ?? "";
 
 export const notFound = (title = "Page not found", body = "The address may be mistyped, or the page has moved.") =>
-  el("div", {}, el("h1.visually-hidden", { tabIndex: -1 }, title), emptyState(title, body, el("a.button.is-primary", { href: "/" }, "Browse recordings")));
+  el("div", {}, pageHead({ colour: "butter", scene: "lost", title, lead: body }, el("div.opening-links", {}, el("a.button", { href: "/" }, "Browse recordings"))));

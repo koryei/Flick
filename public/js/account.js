@@ -1,6 +1,9 @@
 /** Account page: GitHub sign-in, API keys and daily usage. */
 import { copyButton, el, number } from "./dom.js";
 import { dotMeter } from "./dots.js";
+import { move } from "./motion.js";
+import { pageHead } from "./parts.js";
+import { sceneArt } from "./scenes.js";
 
 export const SIGNING_IN = "signing-in";
 const MESSAGES = {
@@ -24,13 +27,26 @@ async function call(path, method = "GET") {
 const notice = (text, kind = "error") => el(`p.notice.is-${kind}`, { role: kind === "error" ? "alert" : "status" }, text);
 
 function signedOut(message) {
-  const remember = () => { try { sessionStorage.setItem(SIGNING_IN, "1"); } catch { /* Only used to return here after sign-in. */ } };
-  return el("div.account.is-narrow", {},
-    el("h1", { tabIndex: -1 }, "Sign in to get an API key"),
+  return pageHead({ colour: "butter", scene: "account", title: "Sign in to get an API key", lead: "Free, with 500 requests a day. You don’t need an account to browse." },
     message && notice(message),
-    el("p.lead", {}, "A key lets your scripts and AI tools search the library. It’s free, with 500 requests a day. You don’t need an account to browse."),
-    el("div.actions", {}, el("a.button.is-primary", { href: "/auth/github/login", onclick: remember }, "Sign in with GitHub")),
-    el("p.quiet", {}, "GitHub shares your public profile with this site. Your code and private repositories stay private."));
+    el("div.opening-links", {}, signInButton()),
+    el("p.opening-note", {}, "GitHub shares your public profile. Your code and private repositories stay private."));
+}
+
+/** GitHub takes a moment to answer, so the button says what it is waiting for. */
+function signInButton() {
+  const label = el("span", {}, "Sign in with GitHub");
+  const button = el("a.button.is-dark", { href: "/auth/github/login", onclick: () => {
+    try { sessionStorage.setItem(SIGNING_IN, "1"); } catch { /* Only used to return here after sign-in. */ }
+    waiting(true);
+  } }, label);
+  const waiting = (on) => {
+    button.classList.toggle("is-waiting", on);
+    label.textContent = on ? "Opening GitHub" : "Sign in with GitHub";
+  };
+  // Coming back with the browser's back button shows the page as it was left, so put the label back.
+  addEventListener("pageshow", (event) => { if (event.persisted) waiting(false); }, { once: true });
+  return button;
 }
 
 function usagePanel(usage, act) {
@@ -88,7 +104,7 @@ export const mcpConfig = (key) => JSON.stringify({ mcpServers: { flick: { url: m
 function signedIn({ user, keys, usage }, { act, newKey, message }) {
   const name = user.name || user.login;
   return el("div.account", {},
-    el("header.account-head", {},
+    el("header.account-head.is-butter", {}, sceneArt("account"),
       user.avatarUrl && el("img.avatar", { src: user.avatarUrl, alt: "", width: 56, height: 56, referrerPolicy: "no-referrer" }),
       el("div", {}, el("h1", { tabIndex: -1 }, name), el("p.quiet", {}, `Signed in with GitHub as ${user.login}`)),
       el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/auth/logout", "POST")) }, "Sign out")),
@@ -105,9 +121,12 @@ function signedIn({ user, keys, usage }, { act, newKey, message }) {
 }
 
 export function accountPage({ params }) {
-  const page = el("div", { "aria-busy": "true" }, el("h1.visually-hidden", { tabIndex: -1 }, "Account"), el("div.lines", { "aria-hidden": "true" }, el("i"), el("i"), el("i")));
+  const page = el("div", { "aria-busy": "true" }, el("h1.visually-hidden", { tabIndex: -1 }, "Account"), el("div.opening.is-butter", { "aria-hidden": "true" }, sceneArt("account")));
   let account = null;
-  const draw = (view) => { page.removeAttribute("aria-busy"); page.replaceChildren(view); };
+  const draw = (view) => {
+    const change = () => { page.removeAttribute("aria-busy"); page.replaceChildren(view); };
+    page.isConnected && page.hasAttribute("aria-busy") ? move("fade", change) : change();
+  };
 
   const refresh = async (extras = {}) => {
     try {
@@ -115,9 +134,8 @@ export function accountPage({ params }) {
       draw(signedIn(account, { act, ...extras }));
     } catch (error) {
       if (error.status === 401) return draw(signedOut(MESSAGES[params.get("auth_error")]));
-      draw(el("div.account.is-narrow", {}, el("h1", { tabIndex: -1 }, "Your account didn’t load"),
-        el("p.lead", {}, `${error.message} You can still browse the whole library.`),
-        el("div.actions", {}, el("button.button.is-primary", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/" }, "Browse recordings"))));
+      draw(pageHead({ colour: "butter", scene: "lost", title: "Your account didn’t load", lead: `${error.message} You can still browse the whole library.` },
+        el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/" }, "Browse recordings"))));
     }
   };
   /** Runs one change, then reloads the account so the page shows what the server now has. */
