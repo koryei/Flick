@@ -535,6 +535,11 @@ main > .skeleton { padding-top: 40px; }
   .endpoints div { grid-template-columns: 1fr; }
 }
 
+/* The narrowest phones: tighten the space around each menu word so all four links fit without sideways scrolling. */
+@media (max-width: 379px) {
+  .site-nav a { padding-inline: 6px; }
+}
+
 /* Less motion: nothing moves or loops. Fades and colour changes stay, so changes are still easy to follow. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, overlay, display !important; }
