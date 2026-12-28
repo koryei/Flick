@@ -195,7 +195,7 @@ Lines starting with `#` are ignored. Both the sync/build scripts (`scripts/sync-
 
 ## Credits
 
-Recordings, descriptions, and `DESIGN.md` notes come from **[Open UI](https://openui.lol/)** by **[21ar](https://github.com/21ar/open-ui)**, indexed with permission. Flick claims no rights or license over Open UI's data, videos, images, or notes, and does not copy or re-host any media. App interfaces belong to their respective owners.
+Full credit to **[Open UI](https://openui.lol/)** for every reference here: the recordings, descriptions and `DESIGN.md` notes are by **[21ar](https://github.com/21ar/open-ui)**. Flick claims no rights or license over Open UI's data, videos, images, or notes, and does not copy or re-host any media. App interfaces belong to their respective owners.
 
 ## Privacy & safety
 

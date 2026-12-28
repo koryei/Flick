@@ -58,7 +58,7 @@ export function buildKitMarkdown({ app, groups, meta = {}, appGuideIncluded = fa
     ? `commit [${source.commit.slice(0, 7)}](${treeUrl(source)})`
     : "Open UI’s GitHub";
   lines.push(
-    `Recordings and DESIGN.md notes come from [Open UI](${website}) by [21ar](https://github.com/21ar/open-ui), used with permission. App interfaces belong to their owners. Files come from ${commit}. To ask for a removal, [open a pull request](${removals}).`,
+    `Full credit to [Open UI](${website}) by [21ar](https://github.com/21ar/open-ui) for every reference here. App interfaces belong to their owners. Files come from ${commit}. To ask for a removal, [open a pull request](${removals}).`,
     ""
   );
 

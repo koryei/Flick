@@ -109,7 +109,7 @@ function build(recording, { catalog, sequence, go, close }) {
           recording.guide && copyGuideButton(recording.guide, { className: "button is-primary" }),
           copyButton("Copy link", () => `${location.origin}/?code=${recording.code}`, { iconName: "link" })),
         tagRows(recording, catalog),
-        el("p.source", {}, "Recording and notes by ", el("a", { href: "https://openui.lol/" }, "Open UI"), ", played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Reference ", el("span.code", {}, recording.code), ". The interface belongs to its owner."),
+        el("p.source", {}, "Full credit to ", el("a", { href: "https://openui.lol/" }, "Open UI"), " for this recording and its notes. Played from ", el("a", { href: githubUrl(recording.video, true) }, "their GitHub"), ". Reference ", el("span.code", {}, recording.code), ". The interface belongs to its owner."),
         recording.guide && guidePanel({ path: recording.guide, withCopy: false }))),
     el("div.detail-more", {},
       related(gesture ? "Same gesture, other apps" : "Similar in other apps", sameGesture),
