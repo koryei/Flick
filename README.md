@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>World-class design for your next app. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
+  <strong>World-class design for your next app. The open-source Mobbin alternative. Powered by OpenUI..</strong>
 </p>
 
 <p align="center">
