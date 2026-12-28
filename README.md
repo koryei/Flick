@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <strong>Search real mobile interaction recordings and DESIGN.md notes, from a browser, REST API, or MCP client.</strong>
+  <strong>Copy the motion from real apps. Search recordings and DESIGN.md notes in your browser, scripts or AI tools.</strong>
 </p>
 
 <p align="center">
@@ -26,19 +26,19 @@
   </picture>
 </p>
 
-Flick indexes the public metadata and GitHub media paths from [Open UI](https://openui.lol/) (`21ar/open-ui`) so you can filter 2,978 entries across 753 apps by user flow, screen type, UI element, gesture, and motion. Videos and posters play straight from GitHub; nothing is copied or re-hosted here.
+See how real apps move, then grab the notes and build it. Flick indexes the public details and GitHub file paths from [Open UI](https://openui.lol/) (`21ar/open-ui`): 2,978 entries across 753 apps. Filter them by flow (what someone is doing), screen, UI element, gesture and motion. Videos and images play straight from GitHub. Nothing is copied or hosted here.
 
 ## What you get
 
 ### Browse without signing in
-Open the site and filter all 2,475 interaction recordings and 503 app overviews straight from static JSON. The gallery makes zero API calls, so browsing never spends a daily quota and works on desktop and phone in light or dark mode.
+Open the site and filter 2,475 interaction recordings and 503 app overviews. No account needed. The gallery reads plain data files and never calls the API, so browsing doesn’t use up your daily requests. It works on desktop and phone, in light or dark.
 
 <p align="center">
   <img alt="Flick recording detail modal with DESIGN.md notes" src="docs/screenshots/detail-light.png" width="100%">
 </p>
 
-### Structured taxonomy across flows, screens, elements, and motion
-Every entry is classified deterministically into canonical vocabularies (`src/lib/taxonomy-vocab.ts`) covering 18 user flows, 24 screen types, 32 UI elements, 28 interaction types, and 22 app categories.
+### Sorted by flow, screen, element and motion
+A script tags every entry from a fixed word list (`src/lib/taxonomy-vocab.ts`), so the same input always gets the same tags. The list has 18 user flows, 24 screen types, 32 UI elements, 28 interaction types, and 22 app categories.
 
 <table>
   <tr>
@@ -47,8 +47,8 @@ Every entry is classified deterministically into canonical vocabularies (`src/li
   </tr>
 </table>
 
-### Keyed REST API and remote MCP server
-Sign in with GitHub on `design.koryei.tech/account` to create API keys (starting with `koryei-`). Each account gets **500 requests per day** shared across REST and MCP, resetting at midnight UTC. When you need extra room, request a **1,000/day bonus for 7 days** once per calendar month from the account page.
+### An API for scripts, MCP for AI tools
+The REST API gives your scripts the data as JSON. MCP (Model Context Protocol) lets AI tools such as Claude Code search Flick themselves. Both need a key: sign in with GitHub at `design.koryei.tech/account` and create one (keys start with `koryei-`). Each account gets **500 requests a day**, shared between the two, and the count resets at midnight UTC. Need more? Once a month you can get **1,000 a day for 7 days** from the account page.
 
 <table>
   <tr>
@@ -60,7 +60,7 @@ Sign in with GitHub on `design.koryei.tech/account` to create API keys (starting
 ## Quick start
 
 ### Connect an MCP client
-Endpoint: `https://mcp.design.koryei.tech` (stateless Streamable HTTP, JSON-RPC 2.0).
+Point your client at `https://mcp.design.koryei.tech` (stateless Streamable HTTP, JSON-RPC 2.0).
 
 Claude Code:
 ```sh
@@ -82,7 +82,7 @@ Other MCP clients:
 }
 ```
 
-MCP tools exposed:
+Your AI tool gets these:
 - `search_interactions`
 - `get_interaction`
 - `get_design_guide`
@@ -92,7 +92,7 @@ MCP tools exposed:
 - `get_library_stats`
 
 ### Query the REST API
-Base URL: `https://api.design.koryei.tech` (also reachable under `https://design.koryei.tech/api/v1/*`). Pass your key via `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
+Base URL: `https://api.design.koryei.tech` (`https://design.koryei.tech/api/v1/*` works too). Send your key as `Authorization: Bearer YOUR_KEY` or `X-API-Key: YOUR_KEY`.
 
 ```sh
 curl -H "Authorization: Bearer $FLICK_KEY" \
@@ -108,9 +108,9 @@ curl -H "Authorization: Bearer $FLICK_KEY" \
   "https://api.design.koryei.tech/v1/apps?q=bevel"
 ```
 
-Responses carry `X-Quota-Limit`, `X-Quota-Remaining`, and `X-Quota-Reset` headers and `Cache-Control: private, no-store`. The OpenAPI 3.1 schema is public at `https://api.design.koryei.tech/openapi.json`.
+Every response tells you where you stand in the `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and is marked `Cache-Control: private, no-store`. The full API description (OpenAPI 3.1) is public at `https://api.design.koryei.tech/openapi.json`.
 
-## Architecture & measured free-tier fit
+## How it runs, and why it fits the free tier
 
 Flick runs on two Cloudflare Workers sharing one D1 database:
 
@@ -132,11 +132,11 @@ Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
 | `public/data/taxonomy.json` (raw / gzip) | 1,052.9 KB / 114.3 KB | 25 MiB per file |
 | `public/data/facets.json` (raw / gzip) | 135.4 KB / 21.3 KB | 25 MiB per file |
 
-Because a full reseed writes ~89,945 rows (lower bound), reseed production D1 at most once per day.
+Reloading the whole database writes at least ~89,945 rows, so do it on the live database once a day at most.
 
 ## Local development
 
-Requires Node.js 22+ (uses built-in `node:test`, `node:sqlite`, and type-stripping; no `node_modules` needed for tests or sync scripts).
+You need Node.js 22.6 or newer. Tests and sync scripts run on what Node ships with, so there’s nothing to install.
 
 ```sh
 npm test                  # unit, API, MCP, auth, quota, removals, taxonomy, and compliance tests
@@ -172,13 +172,12 @@ npm run cf:dev
    ```
 5. Deploy both Workers (ensure `koryei.tech` is active in your Cloudflare account so custom domains attach automatically):
    ```sh
-   npm run cf:deploy:site
-   npm run cf:deploy:api
+   npm run cf:deploy
    ```
 
 ## Removals
 
-If you own an app or recording shown in Flick and want it removed, open a pull request on [`github.com/koryei/Flick`](https://github.com/koryei/Flick) adding one entry per line to [`REMOVALS.txt`](REMOVALS.txt):
+Own an app or recording on Flick and want it gone? Open a pull request on [`github.com/koryei/Flick`](https://github.com/koryei/Flick) adding one entry per line to [`REMOVALS.txt`](REMOVALS.txt):
 
 - An **app slug** (for example `example-app`) removes every entry for that app.
 - A **10-digit reference code** (for example `1641945550`, shown under each recording) removes that single entry.
@@ -191,7 +190,7 @@ Recordings, descriptions, and `DESIGN.md` notes come from **[Open UI](https://op
 
 ## Privacy & safety
 
-- No personal data is collected when browsing the site.
+- Browsing collects no personal data.
 - GitHub sign-in requests zero OAuth scopes and stores only your GitHub numeric ID, login, display name, and avatar URL.
 - Session tokens and API keys are stored only as SHA-256 hashes.
 - Indexed descriptions and `DESIGN.md` guides are treated strictly as untrusted reference data in both the UI and MCP responses.

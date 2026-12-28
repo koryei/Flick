@@ -45,8 +45,8 @@ function usagePanel(usage, act) {
   if (bonusUntil) extra = el("p.quiet", {}, `Your limit is ${number(limit)} a day until ${day(bonusUntil)}.`);
   else if (canRequestMore) {
     extra = el("div.request-more", {},
-      el("p", {}, "Need more? Get 1,000 requests a day for 7 days. You can do this once a month."),
-      el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/bonus", "POST")) }, "Request more"));
+      el("p", {}, "Need more? Get 1,000 requests a day for 7 days, once a month."),
+      el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/bonus", "POST")) }, "Get more requests"));
   } else extra = el("p.quiet", {}, `You’ve used this month’s extra requests. You can ask again on ${day(nextMonth)}.`);
 
   return el("section.panel.usage", {}, el("h2", {}, "Today’s requests"),
@@ -75,7 +75,7 @@ function keyRow(key, act) {
 function newKeyPanel(key) {
   return el("div.new-key", { role: "status" },
     el("h3", {}, "Your new key"),
-    el("p", {}, "Copy it now. For your security, it won’t be shown again."),
+    el("p", {}, "Copy it now. You won’t see it again."),
     el("code.key-value", {}, key),
     el("div.actions", {}, copyButton("Copy key", () => key, { className: "button is-primary" }),
       copyButton("Copy MCP setup", () => mcpConfig(key))));

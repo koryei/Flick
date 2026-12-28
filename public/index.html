@@ -44,7 +44,7 @@
         <span class="visually-hidden">Loading the library</span>
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
-      <noscript><p class="empty">This library needs JavaScript. The recordings and notes are also on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p></noscript>
+      <noscript><p class="empty">Flick needs JavaScript. The recordings and notes are also on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p></noscript>
     </main>
 
     <footer class="site-footer">
@@ -75,7 +75,7 @@
     <template id="connect-page">
       <header class="page-head is-butter">
         <h1 tabindex="-1">Let your agent search the library</h1>
-        <p class="lead">Connect an AI tool or a script, and it can find recordings and read any DESIGN.md. It’s free and needs a key from your <a href="/account">account page</a>.</p>
+        <p class="lead">Plug in an AI tool or a script. It can find recordings and read any DESIGN.md. It’s free, with a key from your <a href="/account">account page</a>.</p>
       </header>
       <div class="document-columns">
       <article class="document">
@@ -83,7 +83,7 @@
         <p>Run this in your terminal, with your own key in place of YOUR_KEY.</p>
         <div class="snippet" data-copy="Copy command"><pre><code>claude mcp add --transport http flick https://mcp.design.koryei.tech --header "Authorization: Bearer YOUR_KEY"</code></pre></div>
         <h2>Other MCP clients</h2>
-        <p>Add this to your client’s MCP settings. The server uses Streamable HTTP. Some clients name these fields differently, so check their guide if it doesn’t connect.</p>
+        <p>Add this to your client’s MCP settings. The server uses Streamable HTTP. Won’t connect? Some clients name these fields differently, so check their docs.</p>
         <div class="snippet" data-copy="Copy setup"><pre><code>{
   "mcpServers": {
     "flick": {
@@ -112,7 +112,7 @@
           <section class="limit-card is-cream"><h3>Every day</h3><span data-dots="50"></span><p class="limit-number">500</p><p>requests across the API and MCP server. Resets at midnight UTC.</p></section>
           <section class="limit-card is-night"><h3>When you need more</h3><span data-dots="100"></span><p class="limit-number">1,000</p><p>a day for 7 days. Ask on your account page, once a month.</p></section>
         </div>
-        <p>Each dot is 10 requests. Short bursts are held to about 60 API or 30 MCP requests a minute.</p>
+        <p>Each dot is 10 requests. Go too fast and you’re capped at about 60 API or 30 MCP requests a minute.</p>
       </aside>
       </div>
     </template>
@@ -120,22 +120,22 @@
     <template id="about-page">
       <header class="page-head is-pink">
         <h1 tabindex="-1">About and credits</h1>
-        <p class="lead">Flick is a free way to browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>.</p>
+        <p class="lead">Browse and search the interaction recordings collected by <a href="https://openui.lol/">Open UI</a>. Free.</p>
       </header>
       <article class="document">
         <h2>Credit</h2>
         <p>Open UI and its creator, <a href="https://github.com/21ar">21ar</a>, recorded these interactions and wrote the DESIGN.md notes. This site uses them with permission. For their own gallery, go to <a href="https://openui.lol/">openui.lol</a>. The files are on <a href="https://github.com/21ar/open-ui">GitHub</a>.</p>
         <p>Flick is a separate project and isn’t run by Open UI.</p>
         <h2>How recordings are ordered</h2>
-        <p>“Suggested” starts with recordings that show a clear preview, involve a gesture and run for 2 to 20 seconds. Newer ones come first within each group, and one app never fills a whole row. The featured recordings are picked by hand, one for each gesture.</p>
+        <p>“Suggested” puts recordings first when they have a clear preview, use a gesture and run for 2 to 20 seconds. Newer ones come first within each group, and one app never fills a whole row. The featured recordings are picked by hand, one for each gesture.</p>
         <h2>Who owns what</h2>
         <p>The interfaces, logos and artwork in the recordings belong to the companies that made them. This site stores titles, descriptions and tags. Images and recordings load straight from Open UI’s GitHub, and no copies are kept here.</p>
         <h2 id="removal">Ask for a removal</h2>
         <p>If you own something shown here and want it taken down, open a pull request on <a href="https://github.com/koryei/Flick">github.com/koryei/Flick</a> adding a line to <a href="https://github.com/koryei/Flick/blob/main/REMOVALS.txt"><code>REMOVALS.txt</code></a>. Use the app slug (like <code>example-app</code>) to remove all entries for an app, or the 10-digit reference shown under a recording to remove one entry.</p>
-        <p>Both the sync and build scripts and the API skip every slug or reference code listed in <code>REMOVALS.txt</code>.</p>
+        <p>Once your pull request is merged and the site is updated, Flick and its API stop showing what you listed.</p>
         <h2 id="privacy">Privacy</h2>
         <p>You can browse without an account. There are no ads or analytics, and searches run in your browser. Your browser requests images, recordings and notes from GitHub, so GitHub can see those requests.</p>
-        <p>If you sign in, this site stores your public GitHub profile, your API keys in a protected form, and how many requests you make each day.</p>
+        <p>If you sign in, this site stores your public GitHub profile, your API keys as one-way hashes, and how many requests you make each day.</p>
       </article>
     </template>
   </body>

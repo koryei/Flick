@@ -15,7 +15,7 @@ const pageHead = (colour, title, lead, ...extra) =>
 export function categoriesPage({ catalog }) {
   const options = categoryOptions(catalog);
   return el("div", {},
-    pageHead("butter", "Categories", "App Store categories, with the apps that have the most recordings in each."),
+    pageHead("butter", "Categories", "App Store categories. The apps with the most recordings come first."),
     el("div.category-list", {}, options.map((c) =>
       el("section.category-block", {},
         el("div", {}, el("h2", {}, c.name),
@@ -30,7 +30,7 @@ export function flowsPage({ catalog }) {
   const sections = facetSections(catalog, "flow");
   const usedApps = new Set();
   return el("div", {},
-    pageHead("cue", "Flows", "Moments people pass through in an app, grouped by when they happen.", jumpLinks(sections)),
+    pageHead("cue", "Flows", "The moments in an app, like onboarding or paying, grouped by when they happen.", jumpLinks(sections)),
     sections.map((section) => el("section.flow-section", { id: anchor(section.name) }, el("h2", {}, section.name),
       section.options.map((flow) => el("div.flow", {},
         el("div.flow-name", {}, el("h3", {}, flow.name),
@@ -46,7 +46,7 @@ export function elementsPage({ catalog }) {
   const sections = facetSections(catalog, "element");
   const usedApps = new Set();
   return el("div", {},
-    pageHead("night", "Elements", "Interface parts, and how they behave when someone touches them.", jumpLinks(sections)),
+    pageHead("night", "Elements", "Buttons, sheets, cards and more, and how they move when you touch them.", jumpLinks(sections)),
     sections.map((section) => el("section", { id: anchor(section.name) }, el("h2", {}, section.name),
       el("div.cover-grid", {}, section.options.map((o) =>
         coverCard({ name: o.name, count: o.items.length, cover: pickCovers(o.items, 1, usedApps)[0], href: recordingsLink({ element: o.slug }) }))))));
@@ -65,13 +65,21 @@ export function appsPage({ catalog, params, setParams, history }) {
   let find = params.get("find") ?? "";
   let visible = history.visible ?? APPS_PER_PAGE;
 
+  // A typed name lives only in the box, so empty it here as well as in the address.
+  const clearFind = () => {
+    find = "";
+    list.closest("main").querySelector(".toolbar .field").value = "";
+    if (params.has("find") || category) setParams({ find: null, category: null });
+    else draw();
+  };
   const draw = () => {
     const term = find.trim().toLowerCase();
     const matches = appsOfType(catalog, type).filter((a) =>
       (!term || a.name.toLowerCase().includes(term)) && (!category || a.category === catalog.names.category.get(category)));
     list.replaceChildren(matches.length
       ? el("div.app-grid", {}, matches.slice(0, visible).map(appRow))
-      : emptyState("No apps match", `Nothing here is called “${find}”.`, el("button.button", { type: "button", onclick: () => setParams({ find: null, category: null }) }, "Clear filters")));
+      : emptyState("No apps match", find ? `No name here contains “${find}”.` : "Nothing in this category yet.",
+        el("button.button", { type: "button", onclick: clearFind }, "Clear filters")));
     if (matches.length > visible) {
       list.append(el("div.more", {}, el("button.button", { type: "button", onclick: () => { visible += APPS_PER_PAGE; history.save({ visible }); draw(); } }, "Show more apps")));
     }
@@ -80,7 +88,7 @@ export function appsPage({ catalog, params, setParams, history }) {
 
   const categories = categoryOptions(catalog).filter((c) => c.apps.length);
   return el("div", {},
-    pageHead("pink", "Apps", "Sorted by how many recordings each one has.", el("nav.jump", { "aria-label": "Other views" }, el("a", { href: "/categories" }, "Browse by category"))),
+    pageHead("pink", "Apps", "Most recordings first.", el("nav.jump", { "aria-label": "Other views" }, el("a", { href: "/categories" }, "Browse by category"))),
     el("div.toolbar", {},
       el("div.segments", { role: "group", "aria-label": "Type" }, Object.entries(APP_TYPES).map(([key, label]) =>
         el("button", { type: "button", "aria-pressed": String(key === type), onclick: () => setParams({ type: key === "shots" ? null : key, category: null }) },
@@ -124,4 +132,4 @@ export function appPage({ catalog, slug }) {
 const catalogSlug = (catalog, name) => [...catalog.names.category].find(([, n]) => n === name)?.[0] ?? "";
 
 export const notFound = (title = "Page not found", body = "The address may be mistyped, or the page has moved.") =>
-  el("div", {}, el("h1.visually-hidden", { tabIndex: -1 }, title), emptyState(title, body, el("a.button.is-primary", { href: "/" }, "Go to the library")));
+  el("div", {}, el("h1.visually-hidden", { tabIndex: -1 }, title), emptyState(title, body, el("a.button.is-primary", { href: "/" }, "Browse recordings")));

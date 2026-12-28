@@ -140,9 +140,9 @@ export function recordingsPage({ catalog, params, setParams, history, setSequenc
         activeCount + (q ? 1 : 0) > 1 && el("button.text-link", { type: "button", onclick: clear }, "Clear all")),
       matchingApps.length > 0 && el("div.app-matches", {}, matchingApps.map((app) =>
         el("a.app-match", { href: `/apps/${app.slug}` }, appIcon(app), el("span", {}, app.name), countLabel(app.recordings.length)))),
-      items.length ? [grid, more] : emptyState("Nothing moves like that yet",
-        activeCount ? "Try removing a filter." : "Try an app name, or a word like carousel, toast or swipe.",
-        el("button.button.is-primary", { type: "button", onclick: clear }, "Clear search and filters"))));
+      items.length ? [grid, more] : emptyState(q ? `Nothing matches “${q}”` : "Nothing matches those filters",
+        activeCount ? "Drop a filter and try again." : "Try an app name, or a word like carousel, toast or swipe.",
+        el("button.button.is-primary", { type: "button", onclick: clear }, q && activeCount ? "Clear search and filters" : q ? "Clear search" : "Clear filters"))));
   return el("div", {},
     isHome && el("header.hero", {}, el("h1", { tabIndex: -1 }, HEADLINE), heroArt()),
     el("div.shelf-block", {}, el("div.halftone-side", {}, halftone()), results, el("div.halftone-side", {}, halftone())));
