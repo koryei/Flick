@@ -24,7 +24,7 @@ const CLIENTS = [
     setup: (url) => `gemini mcp add -s user --transport http --header "Authorization: Bearer ${KEY}" flick ${url}` },
   { name: "Grok Build", icon: "window", where: ["This was Cursor. Add this to ", "~/.cursor/mcp.json", "."],
     setup: () => mcpConfig(KEY) },
-  { name: "Other", icon: "window", where: "Add this to your tool’s MCP settings. Some tools name these fields differently, so check their docs if it won’t connect.",
+  { name: "Other", icon: "window", where: "Add this to your tool’s MCP settings. Won’t connect? Your tool may use other field names, so check its docs.",
     setup: () => mcpConfig(KEY) },
 ];
 
@@ -65,30 +65,30 @@ function example(whenCatalog) {
     answers.replaceChildren(...pickCovers(items, 3).map((r) => recordingCard(r, catalog.apps.get(r.appSlug))));
   });
   return el("section.example", {}, el("h2", {}, "Then ask"),
-    el("p.question", {}, "Find three pull gestures and read their DESIGN.md files."), answers);
+    el("p.question", {}, "Show me three pull gestures and their notes."), answers);
 }
 
 const ENDPOINTS = [
-  ["/v1/entries", "Search recordings by words, app, category or tag"],
-  ["/v1/entries/{code}", "One recording, with links to its files on GitHub"],
-  ["/v1/entries/{code}/guide", "Its DESIGN.md. Add ?format=markdown for plain text"],
-  ["/v1/apps", "Every app, with counts"],
-  ["/v1/apps/{slug}/kit", "Every recording for one app, grouped by flow, with links"],
-  ["/v1/tags", "Every tag, with counts"],
+  ["/v1/entries", "Search references"],
+  ["/v1/entries/{code}", "One reference and its files"],
+  ["/v1/entries/{code}/guide", "Its notes. Add ?format=markdown for plain text"],
+  ["/v1/apps", "All apps, with counts"],
+  ["/v1/apps/{slug}/kit", "One app’s videos, by flow"],
+  ["/v1/tags", "All tags, with counts"],
 ];
 
 // These numbers are set in the auth code (src/auth/quota.ts and src/config.ts). Change both together.
 const limits = () => el("aside.document-side", { "aria-labelledby": "limits" }, el("h2", { id: "limits" }, "Limits"),
   el("div.limit-cards", {},
-    el("section.limit-card.is-cream", {}, el("h3", {}, "Every day"), dotMeter(100, 50), el("p.limit-number", {}, "500"), el("p", {}, "requests across the API and MCP server. Resets at midnight UTC.")),
-    el("section.limit-card.is-night", {}, el("h3", {}, "When you need more"), dotMeter(100, 100), el("p.limit-number", {}, "1,000"), el("p", {}, "a day for 7 days. Ask on your account page, once a month."))),
-  el("p", {}, "Each dot is 10 requests. Go too fast and you’re capped at about 60 API or 30 MCP requests a minute."));
+    el("section.limit-card.is-cream", {}, el("h3", {}, "Each day"), dotMeter(100, 50), el("p.limit-number", {}, "500"), el("p", {}, "requests, shared by the API and MCP server. Resets at midnight UTC.")),
+    el("section.limit-card.is-night", {}, el("h3", {}, "Need more?"), dotMeter(100, 100), el("p.limit-number", {}, "1,000"), el("p", {}, "a day for 7 days. Ask on your account page, once a month."))),
+  el("p", {}, "Each dot is 10 requests. Speed limit: about 60 API or 30 MCP requests a minute."));
 
 export function connectPage({ whenCatalog }) {
   const api = mcpUrlFor().replace("//mcp.", "//api.");
   return el("div", {},
-    pageHead({ colour: "butter", scene: "connect", title: "Let your agent search the library" },
-      el("p.lead", {}, "Works with tools that speak ", el("a.mcp-link", { href: "https://modelcontextprotocol.io" }, el("img", { src: "/logos/mcp.svg", alt: "", width: 20, height: 20 }), "Model Context Protocol"), "."),
+    pageHead({ colour: "butter", scene: "connect", title: "Let your AI search Flick" },
+      el("p.lead", {}, "For tools that support ", el("a.mcp-link", { href: "https://modelcontextprotocol.io" }, el("img", { src: "/logos/mcp.svg", alt: "", width: 20, height: 20 }), "Model Context Protocol"), "."),
       el("div.opening-links", {}, downLink("Pick your tool", "tools"), el("a.text-link", { href: "/account" }, "Get a free key"))),
     el("div.document-columns", {},
       el("div.document", {},
@@ -96,9 +96,9 @@ export function connectPage({ whenCatalog }) {
         clientPicker(),
         example(whenCatalog),
         el("h2", {}, "REST API"),
-        el("p", {}, "The same data as JSON."),
+        el("p", {}, "The same data, as JSON."),
         snippet(`curl -H "Authorization: Bearer ${KEY}" "${api}/v1/entries?q=carousel&limit=5"`, "Copy request"),
         el("dl.endpoints", {}, ENDPOINTS.map(([path, what]) => el("div", {}, el("dt", {}, path), el("dd", {}, what)))),
-        el("p", {}, el("a", { href: "/openapi.json" }, "Full API description (OpenAPI)"))),
+        el("p", {}, el("a", { href: "/openapi.json" }, "All API details (OpenAPI)"))),
       limits()));
 }

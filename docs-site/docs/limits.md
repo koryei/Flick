@@ -1,0 +1,54 @@
+---
+title: Limits and keys
+description: Flick is free. Here's what you get.
+pageType: reference
+---
+
+## Get a key
+
+1. Go to [your account](https://design.koryei.tech/account).
+2. Click **Sign in with GitHub**. Flick only sees your public profile.
+3. Click **Create key**.
+4. Click **Copy key**. You won't see it again.
+
+Keep it secret. If it leaks, click **Delete** next to it and create another. You can have
+10 keys.
+
+## Daily limit
+
+| Account | Requests a day |
+| --- | --- |
+| Every account | 500 |
+| After **Get more** | 1,000, for 7 days |
+
+- One limit covers the API, your AI tools and all your keys.
+- It resets at midnight UTC.
+- You can get more once a calendar month, on your account page.
+- Browsing the website doesn't count.
+
+## What counts
+
+Every request with a valid key counts, even one that ends in an error. Your AI tool also uses
+a few requests to connect. Each message in a batch counts. Requests refused for going over a
+limit don't count.
+
+## Speed limit
+
+| Used by | Requests a minute, about |
+| --- | --- |
+| API | 60 |
+| AI tools (MCP) | 30 |
+
+The speed limit is per network address.
+
+## Check what's left
+
+Your account page shows today's use. Answers to your requests carry it too:
+
+| Header | What it tells you |
+| --- | --- |
+| `X-Quota-Limit` | Your limit today |
+| `X-Quota-Remaining` | Requests left |
+| `X-Quota-Reset` | When it resets |
+
+Over a limit, you get status 429. The `Retry-After` header says how many seconds to wait.

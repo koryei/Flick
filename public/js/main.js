@@ -151,6 +151,12 @@ function wirePage() {
     const url = new URL(link.href);
     if (url.origin !== location.origin || url.pathname.startsWith("/auth/") || url.pathname.endsWith(".json")) return;
     event.preventDefault();
+    // The skip link moves the keyboard past the header. It is not a new page, so the address stays as it is:
+    // a leftover "#main" would make every later filter change jump back to the top of the content.
+    if (link.classList.contains("skip-link")) {
+      main.focus({ preventScroll: true });
+      return main.scrollIntoView();
+    }
     const code = link.dataset.open;
     if (code && document.getElementById("detail").open) return navigate(url.href, { replace: true });
     // A keyboard "click" has no position, and people who use one move often, so it gets the short fade.
@@ -216,8 +222,8 @@ async function start() {
     pageKey(location) === shownPage ? render() : move("fade", show);
   } catch (error) {
     console.error(error);
-    main.replaceChildren(pageHead({ colour: "butter", scene: "lost", title: "The library didn’t load", lead: "Check your connection, then try again." },
-      el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => location.reload() }, "Load again"))));
+    main.replaceChildren(pageHead({ colour: "butter", scene: "lost", title: "References didn’t load", lead: "Check your internet and try again." },
+      el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => location.reload() }, "Try again"))));
   }
 }
 

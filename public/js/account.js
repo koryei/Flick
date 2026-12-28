@@ -8,7 +8,7 @@ import { sceneArt } from "./scenes.js";
 export const SIGNING_IN = "signing-in";
 const MESSAGES = {
   cancelled: "Sign-in was cancelled. Nothing changed.",
-  github: "GitHub didn’t confirm the sign-in. Try again.",
+  github: "Sign-in didn’t work. Try again.",
 };
 const day = (value) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -20,17 +20,17 @@ async function call(path, method = "GET") {
   const response = await fetch(path, { method, headers: { Accept: "application/json" }, credentials: "same-origin" });
   if (response.status === 204) return null;
   const body = await response.json().catch(() => null);
-  if (!response.ok || !body) throw new ApiError(body ? response.status : 0, body?.message ?? "The account service didn’t answer. Try again in a minute.");
+  if (!response.ok || !body) throw new ApiError(body ? response.status : 0, body?.message ?? "No answer. Try again in a minute.");
   return body;
 }
 
 const notice = (text, kind = "error") => el(`p.notice.is-${kind}`, { role: kind === "error" ? "alert" : "status" }, text);
 
 function signedOut(message) {
-  return pageHead({ colour: "butter", scene: "account", title: "Sign in to get an API key", lead: "Free, with 500 requests a day. You don’t need an account to browse." },
+  return pageHead({ colour: "butter", scene: "account", title: "Sign in to get an API key", lead: "Free. 500 requests a day. You can browse without one." },
     message && notice(message),
     el("div.opening-links", {}, signInButton()),
-    el("p.opening-note", {}, "GitHub shares your public profile. Your code and private repositories stay private."));
+    el("p.opening-note", {}, "GitHub shares your public profile. Your private code stays private."));
 }
 
 /** GitHub takes a moment to answer, so the button says what it is waiting for. */
@@ -61,14 +61,14 @@ function usagePanel(usage, act) {
   if (bonusUntil) extra = el("p.quiet", {}, `Your limit is ${number(limit)} a day until ${day(bonusUntil)}.`);
   else if (canRequestMore) {
     extra = el("div.request-more", {},
-      el("p", {}, "Need more? Get 1,000 requests a day for 7 days, once a month."),
-      el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/bonus", "POST")) }, "Get more requests"));
-  } else extra = el("p.quiet", {}, `You’ve used this month’s extra requests. You can ask again on ${day(nextMonth)}.`);
+      el("p", {}, "Need more? Get 1,000 a day for 7 days, once a month."),
+      el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/bonus", "POST")) }, "Get more"));
+  } else extra = el("p.quiet", {}, `Used this month. Ask again on ${day(nextMonth)}.`);
 
   return el("section.panel.usage", {}, el("h2", {}, "Today’s requests"),
     el("p.usage-number", {}, el("strong", {}, number(used)), ` of ${number(limit)} used`),
     el("div", { role: "progressbar", "aria-label": "Requests used today", "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(used, limit) }, dotMeter(DOTS, used > 0 ? Math.max(Math.round(share * DOTS), 1) : 0)),
-    el("p.quiet", {}, used >= limit ? `You’ve reached today’s limit. It resets at ${resetTime} your time.` : `Resets at ${resetTime} your time.`),
+    el("p.quiet", {}, used >= limit ? `None left today. Resets at ${resetTime} your time.` : `Resets at ${resetTime} your time.`),
     extra);
 }
 
@@ -77,11 +77,11 @@ function keyRow(key, act) {
   const created = `Created ${day(key.createdAt)}`;
   const rest = () => row.replaceChildren(
     el("span", {}, el("span.code", {}, `${key.prefix}…${key.last4}`), el("span.quiet", {}, created)),
-    el("button.button", { type: "button", onclick: ask, "aria-label": `Revoke key ending ${key.last4}` }, "Revoke"));
+    el("button.button", { type: "button", onclick: ask, "aria-label": `Delete key ending ${key.last4}` }, "Delete"));
   const ask = () => {
     const keep = el("button.button", { type: "button", onclick: () => { rest(); row.querySelector("button").focus(); } }, "Keep key");
-    row.replaceChildren(el("span", {}, el("span.code", {}, `…${key.last4}`), el("span.quiet", {}, "Anything using this key will stop working.")),
-      el("span.actions", {}, keep, el("button.button.is-danger", { type: "button", onclick: (e) => act(e.target, () => call(`/api/me/keys/${encodeURIComponent(key.id)}`, "DELETE")) }, "Revoke key")));
+    row.replaceChildren(el("span", {}, el("span.code", {}, `…${key.last4}`), el("span.quiet", {}, "Apps using this key will stop working.")),
+      el("span.actions", {}, keep, el("button.button.is-danger", { type: "button", onclick: (e) => act(e.target, () => call(`/api/me/keys/${encodeURIComponent(key.id)}`, "DELETE")) }, "Delete key")));
     keep.focus();
   };
   rest();
@@ -116,7 +116,7 @@ function signedIn({ user, keys, usage }, { act, newKey, message }) {
           el("button.button", { type: "button", onclick: (e) => act(e.target, () => call("/api/me/keys", "POST")) }, "Create key")),
         newKey && newKeyPanel(newKey),
         keys.length ? el("ul.keys", {}, keys.map((key) => keyRow(key, act)))
-          : el("p.quiet", {}, "No keys yet. Create one to use the API or connect an AI tool."),
+          : el("p.quiet", {}, "No keys yet. Create one to connect your AI or scripts."),
         el("p.quiet", {}, "Not sure where the key goes? ", el("a", { href: "/connect" }, "See how to connect"), "."))));
 }
 
@@ -131,11 +131,12 @@ export function accountPage({ params }) {
   const refresh = async (extras = {}) => {
     try {
       account = await call("/api/me");
-      draw(signedIn(account, { act, ...extras }));
+      // An empty answer means nobody is signed in.
+      draw(account ? signedIn(account, { act, ...extras }) : signedOut(MESSAGES[params.get("auth_error")]));
     } catch (error) {
       if (error.status === 401) return draw(signedOut(MESSAGES[params.get("auth_error")]));
-      draw(pageHead({ colour: "butter", scene: "lost", title: "Your account didn’t load", lead: `${error.message} You can still browse the whole library.` },
-        el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => refresh() }, "Load again"), el("a.button", { href: "/" }, "Browse recordings"))));
+      draw(pageHead({ colour: "butter", scene: "lost", title: "Your account didn’t load", lead: `${error.message} You can still browse everything.` },
+        el("div.opening-links", {}, el("button.button.is-dark", { type: "button", onclick: () => refresh() }, "Try again"), el("a.button", { href: "/" }, "See references"))));
     }
   };
   /** Runs one change, then reloads the account so the page shows what the server now has. */

@@ -46,8 +46,8 @@ export function guidePanel({ path, title = "DESIGN.md", withCopy = true }) {
       markdown = await loadGuide(path);
       show("read");
     } catch {
-      body.replaceChildren(el("p", {}, "GitHub didn’t send this file. Check your connection and load it again."),
-        el("div.actions", {}, el("button.button", { type: "button", onclick: load }, "Load again"), el("a.button", { href: githubUrl(path) }, "Open on GitHub")));
+      body.replaceChildren(el("p", {}, "The notes didn’t load. Check your internet."),
+        el("div.actions", {}, el("button.button", { type: "button", onclick: load }, "Try again"), el("a.button", { href: githubUrl(path) }, "Open on GitHub")));
     }
     body.removeAttribute("aria-busy");
   };

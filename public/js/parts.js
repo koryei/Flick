@@ -21,12 +21,11 @@ export const pageHead = ({ colour, scene, title, lead }, ...extra) =>
 /** Moves down to the content below the opening section. */
 export const downLink = (label, id) => el("a.button.down-link", { href: `#${id}` }, label, icon("down"));
 
-/** The app's own icon from GitHub, or its first letter when the library has none. */
+/** The app's icon. If the picture fails to load, Flick's own mark stands in, never a letter. */
 export function appIcon(app, size = "") {
-  const letter = () => el("span.app-letter", {}, [...app.name][0].toUpperCase());
   const box = el(`span.app-icon${size && `.is-${size}`}`, { "aria-hidden": "true" });
-  if (!app.icon) { box.append(letter()); return box; }
-  box.append(el("img", { src: app.icon.startsWith("/") ? app.icon : mediaUrl(app.icon), alt: "", loading: "lazy", decoding: "async", onerror: () => box.replaceChildren(letter()) }));
+  const image = el("img", { src: app.icon.startsWith("/") ? app.icon : mediaUrl(app.icon), alt: "", loading: "lazy", decoding: "async", onerror: () => { image.onerror = null; image.src = "/favicon.svg"; } });
+  box.append(image);
   return box;
 }
 
@@ -60,14 +59,14 @@ export const recordingGrid = (recordings, apps, options) =>
 
 /** Cover + name + count, used wherever a flow or element is shown as a picture. */
 export function coverCard({ name, count, cover, href }) {
-  return el("a.cover", { href }, poster(cover), el("span.cover-name", {}, name), el("span.cover-count", {}, plural(count, "recording")));
+  return el("a.cover", { href }, poster(cover), el("span.cover-name", {}, name), el("span.cover-count", {}, plural(count, "reference")));
 }
 
 export function appRow(app) {
   return el("a.app-row", { href: `/apps/${app.slug}` }, appIcon(app, "large"),
     el("span.app-row-words", {},
       el("span.app-row-name", {}, app.name),
-      el("span.app-row-meta", {}, plural(app.recordings.length, "recording"))));
+      el("span.app-row-meta", {}, plural(app.recordings.length, "reference"))));
 }
 
 export function chip(label, onRemove, picture = null) {

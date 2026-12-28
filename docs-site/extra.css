@@ -1,0 +1,17 @@
+/* Flick's look on top of the built-in theme. Colours mirror public/tokens.css. */
+
+/* Headings use the site's light serif. */
+h1, h2 { font-weight: 300; letter-spacing: -.025em; font-variation-settings: "opsz" 72; }
+
+/* Warm the greys behind the current page, table headings and search matches. */
+:root { --surface-active: #f4dccd; --surface-hover: #fcece2; --surface-sunken: #f9e8dd; --mark-soft: #ffdf5e; --accent-subtle: #ffdf5e; }
+[data-theme="dark"] { --surface-active: #3a343d; --surface-hover: #2b262d; --surface-sunken: #2b262d; --mark-soft: #7a3a1f; --accent-subtle: #7a3a1f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --surface-active: #3a343d; --surface-hover: #2b262d; --surface-sunken: #2b262d; --mark-soft: #7a3a1f; --accent-subtle: #7a3a1f; }
+}
+
+/* The main button is hot orange with near-black text, like the website's. */
+.ds-btn--primary { background: #ff4b1f; border-color: #ff4b1f; color: #1b181c; }
+.ds-btn--primary:hover { background: #ff6b46; border-color: #ff6b46; color: #1b181c; }
+
+::selection { background: #ffdf5e; color: #1b181c; }

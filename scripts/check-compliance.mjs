@@ -14,7 +14,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const IGNORED_DIRS = new Set([".git", "node_modules", ".wrangler", ".mf", "screenshots", "dist"]);
 const MEDIA_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v", ".png", ".jpg", ".jpeg", ".webp", ".gif"]);
-const TEXT_EXTS = new Set([".html", ".js", ".mjs", ".ts", ".css", ".md", ".json", ".jsonc", ".sql"]);
+const TEXT_EXTS = new Set([".html", ".js", ".mjs", ".ts", ".css", ".md", ".mdx", ".json", ".jsonc", ".sql"]);
 
 const BANNED_PHRASES = [
   // Never pitched against Open UI. Comparing with Mobbin is the owner's own wording.
@@ -60,8 +60,11 @@ async function main() {
     const ext = extname(file).toLowerCase();
 
     if (MEDIA_EXTS.has(ext)) {
-      // Allow only Flick's own art: README screenshots and the link preview card.
-      if (!rel.startsWith("docs/screenshots/") && rel !== "public/og.png") {
+      // Allow only Flick's own art (README screenshots and the link preview card),
+      // plus the app logos in public/logos/apps/. Those are the owners' own icons,
+      // listed one by one in public/logos/apps/manifest.json. See docs/LOGOS.md.
+      const isAppLogo = dirname(rel) === "public/logos/apps" && ext === ".png";
+      if (!rel.startsWith("docs/screenshots/") && rel !== "public/og.png" && !isAppLogo) {
         errors.push(`Forbidden media file present in repo: ${rel}`);
       }
       continue;

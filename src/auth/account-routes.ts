@@ -155,6 +155,9 @@ async function routeAccountRequest(request: Request, deps: AccountDeps): Promise
   }
 
   const user = token ? await deps.repo.findSessionUser(await hashToken(token), deps.now()) : null;
+  // The account page asks this on every visit to find out who is there. "Nobody" is a normal
+  // answer, so it gets an empty 204: a 401 would show up as an error in the browser console.
+  if (!user && method === "GET" && pathname === "/api/me") return reply(204, null);
   if (!user) return fail(401, "signed_out", "Sign in with GitHub first.");
 
   if (method === "GET" && pathname === "/api/me") return describeAccount(user, deps);

@@ -174,7 +174,7 @@ describe("App kit files", () => {
       const at = markdown.indexOf(heading);
       assert.ok(at > last, heading);
       last = at;
-      assert.ok(markdown.includes(`reference \`${recording.code}\``));
+      assert.ok(markdown.includes(`code \`${recording.code}\``));
       assert.ok(markdown.includes(`Notes: \`${notesFile(recording.code)}\``));
       assert.ok(markdown.includes(`Poster: \`${posterFile(recording.code)}\``));
       const video = `https://github.com/21ar/open-ui/blob/${catalog.meta.source_commit}/library/${recording.video.split("/").map(encodeURIComponent).join("/")}`;
@@ -187,7 +187,7 @@ describe("App kit files", () => {
     assert.ok(!bare.includes("`DESIGN.md`"));
 
     const empty = buildKitMarkdown({ app: { name: "Empty App", about: "" }, groups: [], meta: catalog.meta });
-    assert.ok(empty.includes("No recordings are listed for this app yet."));
+    assert.ok(empty.includes("No references are listed for this app yet."));
     assert.ok(empty.includes("https://openui.lol/"));
     assert.equal(kitFileName(app), "bevel-kit.zip");
   });

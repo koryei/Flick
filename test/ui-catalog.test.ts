@@ -34,6 +34,14 @@ test("search ranks an exact app name first and understands everyday words", () =
   assert.equal(query(catalog, { q: "qqqzzz" }).items.length, 0);
 });
 
+test("a search that matches nothing still offers every filter, counted as if the search were cleared", () => {
+  const missed = query(catalog, { q: "qqqzzz" });
+  assert.equal(missed.items.length, 0);
+  assert.equal(missed.searchMissed, true);
+  assert.deepEqual(missed.counts, query(catalog, {}).counts);
+  assert.equal(query(catalog, { q: "duolingo" }).searchMissed, false);
+});
+
 test("groups supplied by the data win over the built-in tag list", () => {
   const groups = groupTags({ tags: ["Button", "Splash"], flows: ["Checkout"] });
   assert.deepEqual(groups.flow, ["Checkout"]);
@@ -87,4 +95,8 @@ test("suggested order starts with clear gesture recordings and keeps one app fro
 test("titles drop the app name only when something useful is left", () => {
   assert.equal(shortTitle("Cobot Toast Expand", "Cobot"), "Toast Expand");
   assert.equal(shortTitle("QSAM by M-N Associates", "QSAM"), "QSAM by M-N Associates");
+});
+
+test("every app has a picture for its icon, so none is shown as a letter", () => {
+  assert.deepEqual([...catalog.apps.values()].filter((app: any) => !app.icon).map((app: any) => app.slug), []);
 });

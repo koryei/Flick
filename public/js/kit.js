@@ -98,8 +98,8 @@ function drawSheetHeader(ctx, app, count, meta, layout) {
   ctx.fillStyle = style.soft;
   ctx.font = `400 13px ${style.font}`;
   const website = meta.source_website || "https://openui.lol/";
-  const recordings = count === 1 ? "1 recording" : `${count} recordings`;
-  ctx.fillText(`${recordings} · Recordings from Open UI (${website})`, style.padding, style.padding + 44);
+  const recordings = count === 1 ? "1 reference" : `${count} references`;
+  ctx.fillText(`${recordings} · From Open UI (${website})`, style.padding, style.padding + 44);
 }
 
 async function buildKit({ app, groups, meta, onStart, onProgress, onPacking, cancelled }) {
@@ -200,7 +200,7 @@ export function downloadKit({ app, groups, meta }) {
   const label = el("span", {}, "Download kit");
   const button = el(
     "button.button.is-primary.kit-download",
-    { type: "button", title: "Zip of notes, posters and KIT.md" },
+    { type: "button", title: "A zip of notes and preview images" },
     el("span.button-icon", {}, icon("download")),
     label
   );
@@ -243,7 +243,7 @@ export function downloadKit({ app, groups, meta }) {
       downloadBlob(new Blob([zip], { type: "application/zip" }), kitFileName(app));
       if (result.failures.length) {
         const count = result.failures.length;
-        const message = `Kit saved. ${count === 1 ? "1 file" : `${count} files`} didn’t load; listed in KIT.md.`;
+        const message = `Kit saved. ${count === 1 ? "1 file is" : `${count} files are`} missing. See KIT.md.`;
         say(message);
         toast(message);
       } else {
@@ -251,7 +251,7 @@ export function downloadKit({ app, groups, meta }) {
       }
     } catch (error) {
       console.error(error);
-      const message = "Couldn’t build the kit. Check your connection and try again.";
+      const message = "The kit didn’t save. Check your internet and try again.";
       say(message, true);
       toast(message);
     } finally {

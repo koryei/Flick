@@ -1,4 +1,6 @@
 /** Small helpers for building page elements. Text is always set as text, never parsed as HTML. */
+export { seconds } from "./duration.js";
+
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5",
@@ -45,7 +47,6 @@ export function el(selector, props = {}, ...children) {
 
 export const number = (n) => n.toLocaleString("en-US");
 export const plural = (n, one, many = `${one}s`) => `${number(n)} ${n === 1 ? one : many}`;
-export const seconds = (s) => (s == null ? "" : s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
 /** A button that copies text and confirms on itself. `getText` may load the text first. */
 export function copyButton(label, getText, { className = "button", iconName = "copy", done = "Copied", iconOnly = false } = {}) {

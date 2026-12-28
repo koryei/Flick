@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flick-docs",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // The documentation is plain files: no code, database or secrets.
+  // Build them first (see docs-site/README.md); the folder is not committed.
+  "assets": {
+    "directory": "./docs-site/dist/site",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "docs.design.koryei.tech", "custom_domain": true },
+    { "pattern": "docs.design.aarav.wtf", "custom_domain": true }
+  ]
+}
