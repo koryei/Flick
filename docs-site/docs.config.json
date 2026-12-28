@@ -1,0 +1,20 @@
+{
+  "name": "Flick",
+  "description": "Real app interactions for you and your AI tool.",
+  "url": "https://docs.design.koryei.tech",
+  "logo": { "light": "brand/wordmark-light.svg", "dark": "brand/wordmark-dark.svg" },
+  "favicon": "brand/favicon.svg",
+  "css": ["extra.css"],
+  "navbar": {
+    "links": [{ "label": "Browse", "href": "https://design.koryei.tech" }],
+    "primary": { "label": "Get a key", "href": "https://design.koryei.tech/account" }
+  },
+  "footer": {
+    "text": "References come from Open UI by 21ar, used with permission.",
+    "links": [
+      { "label": "Open UI", "href": "https://openui.lol/" },
+      { "label": "Source", "href": "https://github.com/koryei/Flick" },
+      { "label": "Removals", "href": "https://github.com/koryei/Flick/blob/main/REMOVALS.txt" }
+    ]
+  }
+}

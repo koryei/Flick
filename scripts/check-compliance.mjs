@@ -14,7 +14,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const IGNORED_DIRS = new Set([".git", "node_modules", ".wrangler", ".mf", "screenshots", "dist"]);
 const MEDIA_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v", ".png", ".jpg", ".jpeg", ".webp", ".gif"]);
-const TEXT_EXTS = new Set([".html", ".js", ".mjs", ".ts", ".css", ".md", ".json", ".jsonc", ".sql"]);
+const TEXT_EXTS = new Set([".html", ".js", ".mjs", ".ts", ".css", ".md", ".mdx", ".json", ".jsonc", ".sql"]);
 
 const BANNED_PHRASES = [
   // Never pitched against Open UI. Comparing with Mobbin is the owner's own wording.

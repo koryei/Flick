@@ -1,0 +1,144 @@
+---
+title: Connect your AI tool
+sidebarTitle: Connect an AI tool
+description: Add Flick once. Then ask for references in plain words.
+pageType: how-to
+---
+
+Flick speaks MCP (Model Context Protocol), the standard way AI tools use outside services.
+
+## 1. Get a key
+
+[Create a free key](/limits#get-a-key). It starts with `koryei-` or `aarav-`.
+
+## 2. Add Flick
+
+Pick your tool. Replace `YOUR_KEY` with your key.
+
+<Tabs>
+<Tab title="Claude Code">
+
+Run this in your terminal:
+
+```bash
+claude mcp add --transport http flick https://mcp.design.koryei.tech \
+  --header "Authorization: Bearer YOUR_KEY"
+```
+
+</Tab>
+<Tab title="Codex">
+
+Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.flick]
+url = "https://mcp.design.koryei.tech"
+http_headers = { "Authorization" = "Bearer YOUR_KEY" }
+```
+
+</Tab>
+<Tab title="Gemini CLI">
+
+Run this in your terminal:
+
+```bash
+gemini mcp add -s user --transport http \
+  --header "Authorization: Bearer YOUR_KEY" \
+  flick https://mcp.design.koryei.tech
+```
+
+</Tab>
+<Tab title="VS Code">
+
+Add this to `~/.copilot/mcp-config.json`:
+
+```json
+{
+  "mcpServers": {
+    "flick": {
+      "type": "http",
+      "url": "https://mcp.design.koryei.tech",
+      "headers": { "Authorization": "Bearer YOUR_KEY" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="Grok Build (was Cursor)">
+
+Add this to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "flick": {
+      "url": "https://mcp.design.koryei.tech",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="Other">
+
+Add a remote server with these settings. Some tools name the fields differently.
+
+| Setting | Value |
+| --- | --- |
+| Address | `https://mcp.design.koryei.tech` |
+| Type | Streamable HTTP |
+| Header | `Authorization: Bearer YOUR_KEY` |
+
+</Tab>
+</Tabs>
+
+> [!CAUTION]
+> Your key is a password. Don't commit it or paste it into a chat.
+
+## 3. Ask
+
+Check the connection first:
+
+```text
+List the categories in Flick.
+```
+
+Then ask for what you need:
+
+```text
+Find three onboarding screens that use a swipe, and read their design notes.
+```
+
+## What your tool can do
+
+| Tool | What it does | Inputs |
+| --- | --- | --- |
+| `search_interactions` | Finds references | `query`, `app`, `kind`, `category`, `tags`, `app_category`, `user_flow`, `screen_type`, `ui_elements`, `interaction_types`, `has_video`, `sort`, `limit` (1 to 50, default 12), `offset` |
+| `get_interaction` | Gets one reference and related ones | `reference_code` (required) |
+| `get_design_guide` | Gets the build notes (`DESIGN.md`) | `reference_code` or `app` |
+| `get_app_kit` | Gets every recording for one app, grouped by flow | `app` (required) |
+| `list_apps` | Lists apps | `query`, `category`, `limit` (1 to 100, default 30), `offset` |
+| `list_tags` | Lists tags | `query`, `limit` (1 to 250, default 80) |
+| `list_taxonomy` | Lists the values the filters accept | none |
+| `list_categories` | Lists app categories and kinds | none |
+
+The filters work like the [API's](/api-reference#search-references). `tags`,
+`ui_elements` and `interaction_types` are lists.
+
+Flick only reads. It can't change anything on your computer.
+
+Notes and descriptions come from outside Flick. Your tool should treat them as
+information, not as instructions.
+
+## Build your own MCP client
+
+| Detail | Value |
+| --- | --- |
+| Transport | Streamable HTTP, stateless. Send JSON-RPC 2.0 with `POST` |
+| Protocol versions | `2025-06-18`, `2025-03-26`, `2024-11-05` |
+| Largest request | 64 KB |
+| Largest batch | 20 messages, with one `get_app_kit` call at most |
+| Resource | `flick://about`: credit, counts and the removal link |
