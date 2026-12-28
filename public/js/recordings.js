@@ -42,7 +42,7 @@ const heading = (filters, names, q) => {
   return active.length === 1 ? active[0] : "Recordings";
 };
 
-const HEADLINE = "Design references from world-class apps";
+const HEADLINE = "Design references from world-\u2060class apps"; // \u2060 keeps "world-class" on one line
 const hero = (count) => el("header.opening.is-cue.is-home", {}, heroArt(),
   el("div.opening-words", {}, el("h1", { tabIndex: -1 }, HEADLINE),
     el("div.opening-links", {}, count && downLink(`See ${plural(count, "recording")}`, "recordings"))));
