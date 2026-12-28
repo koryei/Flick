@@ -7,11 +7,32 @@
   "page": "https://855-how-to-quit.org/"
  },
  {
+  "slug": "agentic-ui",
+  "name": "Agentic UI",
+  "kind": "website",
+  "source": "https://agenticui.in/favicon.png",
+  "page": "https://agenticui.in/"
+ },
+ {
   "slug": "agentmail",
   "name": "AgentMail",
   "kind": "website",
   "source": "https://www.agentmail.to/apple-icon.png?apple-icon.339ywur483nab.png",
   "page": "https://www.agentmail.to/"
+ },
+ {
+  "slug": "air",
+  "name": "Air",
+  "kind": "website",
+  "source": "https://air.inc/web-app-manifest-512x512.png",
+  "page": "https://air.inc/"
+ },
+ {
+  "slug": "air-up",
+  "name": "air up",
+  "kind": "website",
+  "source": "https://web.archive.org/web/2_0/https://shop.air-up.com/apple-icon.png",
+  "page": "https://www.air-up.com/"
  },
  {
   "slug": "alipay",
@@ -28,6 +49,34 @@
   "page": "https://www.alpha.gr/"
  },
  {
+  "slug": "alter",
+  "name": "Alter",
+  "kind": "website",
+  "source": "https://altermag.com/favicon/apple-touch-icon.png",
+  "page": "https://altermag.com/"
+ },
+ {
+  "slug": "amazon",
+  "name": "Amazon",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/13/8d/03/138d03ef-29a4-12f2-8ecb-02b84466b6cf/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/amazon-shopping/id297606951"
+ },
+ {
+  "slug": "ample",
+  "name": "Ample",
+  "kind": "website",
+  "source": "https://framerusercontent.com/images/c2ZTxuR8rN9C0A110yxj5uorew.png",
+  "page": "https://www.backedbyample.com/"
+ },
+ {
+  "slug": "anthropic",
+  "name": "Anthropic",
+  "kind": "website",
+  "source": "https://www.anthropic.com/images/icons/apple-touch-icon.png",
+  "page": "https://www.anthropic.com/"
+ },
+ {
   "slug": "antimetal",
   "name": "Antimetal",
   "kind": "website",
@@ -42,6 +91,27 @@
   "page": "https://aptoslabs.com/"
  },
  {
+  "slug": "arrive",
+  "name": "Arrive",
+  "kind": "website",
+  "source": "https://a.storyblok.com/f/333594/109x31/6532cf8b92/logo_main_menu.svg",
+  "page": "https://arrive.com/en"
+ },
+ {
+  "slug": "atlas-card",
+  "name": "Atlas Card",
+  "kind": "website",
+  "source": "https://atlascard.com/favicon.svg",
+  "page": "https://atlascard.com/"
+ },
+ {
+  "slug": "avara",
+  "name": "Avara",
+  "kind": "website",
+  "source": "https://avara.xyz/favicon-black.png",
+  "page": "https://avara.xyz/"
+ },
+ {
   "slug": "avenga",
   "name": "Avenga",
   "kind": "website",
@@ -49,11 +119,32 @@
   "page": "https://www.avenga.com/"
  },
  {
+  "slug": "avril-supermarche",
+  "name": "Avril Supermarché",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2e/cb/c4/2ecbc434-abf6-a999-2243-ed2290a76da8/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/marguerite-by-avril/id6476014967"
+ },
+ {
+  "slug": "banam",
+  "name": "Banam",
+  "kind": "website",
+  "source": "https://cdn.shopify.com/s/files/1/0949/2548/8509/files/Group.png?v=1782197385",
+  "page": "https://www.drinkbanam.com/"
+ },
+ {
   "slug": "barq",
   "name": "Barq",
   "kind": "website",
   "source": "https://barq.dev/apple-touch-icon.png",
   "page": "https://barq.dev/"
+ },
+ {
+  "slug": "bellevue-noel",
+  "name": "Bellevue Noël",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/6abfe19b40a641cf68c0365f/6ac4cb5ab67e28b43200d615_BellevueNoel_Bildmarke_Noe_Punsch_RGB.png",
+  "page": "https://bellevuenoel.ch/"
  },
  {
   "slug": "benifex",
@@ -77,11 +168,46 @@
   "page": "https://bixi.com/fr/"
  },
  {
+  "slug": "blank-street",
+  "name": "Blank Street",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/56/c7/30/56c730d5-6c43-453c-bc60-c4a59cfd46cc/AppIcon-0-0-1x_U007ephone-0-11-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/blank-street/id1525240321"
+ },
+ {
   "slug": "bluejay",
   "name": "Bluejay",
   "kind": "website",
   "source": "https://bluejay.io/images/favicons/apple-touch-icon.png",
   "page": "https://bluejay.io/"
+ },
+ {
+  "slug": "bmg",
+  "name": "BMG",
+  "kind": "website",
+  "source": "https://www.bmg.com/pwa/icon-512x512.png",
+  "page": "https://www.bmg.com/"
+ },
+ {
+  "slug": "bolulu-hasan-usta",
+  "name": "Bolulu Hasan Usta",
+  "kind": "website",
+  "source": "https://bhu.tsoftstatic.com/Data/EditorFiles/Tema/svg/bhu-logo.svg",
+  "page": "https://www.bhu.com.tr/"
+ },
+ {
+  "slug": "bread",
+  "name": "Bread",
+  "kind": "website",
+  "source": "https://www.generalbread.co/logo/bread-512.png",
+  "page": "https://www.generalbread.co/"
+ },
+ {
+  "slug": "brex",
+  "name": "Brex",
+  "kind": "website",
+  "source": "https://www.brex.com/apple-touch-icon.png",
+  "page": "https://www.brex.com/"
  },
  {
   "slug": "brightfield",
@@ -91,11 +217,32 @@
   "page": "https://www.brightfield.com/"
  },
  {
+  "slug": "browserbase",
+  "name": "Browserbase",
+  "kind": "website",
+  "source": "https://www.browserbase.com/favicon.svg",
+  "page": "https://www.browserbase.com/"
+ },
+ {
+  "slug": "byron",
+  "name": "Byron",
+  "kind": "website",
+  "source": "https://www.byron.co.uk/img/apple-touch-icon.png",
+  "page": "https://www.byron.co.uk/"
+ },
+ {
   "slug": "cadmus",
   "name": "Cadmus",
   "kind": "website",
   "source": "https://cadmus.io/icons/icon-512x512.png?v=e5feca92ebbb9bc6e0e882e2844cf455",
   "page": "https://cadmus.io/"
+ },
+ {
+  "slug": "caixa",
+  "name": "Caixa",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5e/d1/fa/5ed1fac7-393b-4654-3cc7-1725f511043e/AppIcon-0-1x_U007emarketing-0-11-0-85-220-0.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/caixa/id490813624"
  },
  {
   "slug": "calendly",
@@ -119,11 +266,39 @@
   "page": "https://carnilove.com/en"
  },
  {
+  "slug": "charmin-kumar-vemula",
+  "name": "Charmin Kumar Vemula",
+  "kind": "website",
+  "source": "https://vemula.me/apple-touch-icon.png",
+  "page": "https://vemula.me/"
+ },
+ {
+  "slug": "chimira",
+  "name": "CHIMiRA",
+  "kind": "website",
+  "source": "https://chimira.co.uk/icons/icon-512x512.png?v=0863cb5e7fe9231b42f96fcc1bac7826",
+  "page": "https://chimira.co.uk/"
+ },
+ {
+  "slug": "circuit",
+  "name": "Circuit",
+  "kind": "website",
+  "source": "https://www.ridecircuit.com/hubfs/Logo_Only_Dark.png",
+  "page": "https://www.ridecircuit.com/"
+ },
+ {
   "slug": "clusia",
   "name": "Clusia",
   "kind": "website",
   "source": "https://www.clusia.com/apple-icon.png?apple-icon.3iip6zwonj-g6.png",
   "page": "https://www.clusia.com/"
+ },
+ {
+  "slug": "cob",
+  "name": "Cob",
+  "kind": "website",
+  "source": "https://cobfoods.com/cdn/shop/files/FAVICON_COB.png?v=1715712561",
+  "page": "https://cobfoods.com/"
  },
  {
   "slug": "coda",
@@ -147,6 +322,13 @@
   "page": "https://apps.apple.com/us/app/coinbase-buy-crypto-stocks/id886427730?uo=4"
  },
  {
+  "slug": "collins",
+  "name": "Collins",
+  "kind": "website",
+  "source": "https://wearecollins.com/icons/apple-touch-icon.png",
+  "page": "https://wearecollins.com/"
+ },
+ {
   "slug": "composio",
   "name": "Composio",
   "kind": "website",
@@ -159,6 +341,13 @@
   "kind": "website",
   "source": "https://www.conduit.ai/apple-icon.png?apple-icon.1ewyiqiovsuxw.png",
   "page": "https://www.conduit.ai/"
+ },
+ {
+  "slug": "copilot",
+  "name": "Copilot",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/54/62/9b546240-d94f-f6e6-e79e-033179604e99/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/microsoft-copilot/id541164041"
  },
  {
   "slug": "cora-computer",
@@ -180,6 +369,13 @@
   "kind": "website",
   "source": "https://cdn.cms.thesubscriptioncompany.nl/wp-content/uploads/sites/5/2026/08/06114807/de_koffiejongens_favicon_512x512.png",
   "page": "https://dekoffiejongens.nl/"
+ },
+ {
+  "slug": "desktop-fm",
+  "name": "Desktop FM",
+  "kind": "website",
+  "source": "https://desktop.fm/favicon.png",
+  "page": "https://desktop.fm/"
  },
  {
   "slug": "dessn",
@@ -210,6 +406,27 @@
   "page": "https://digs.com/"
  },
  {
+  "slug": "dough-eyes",
+  "name": "Dough Eyes",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Dough%20Eyes/motion/098-dough-eyes-by-loveandmoney/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/dough-eyes-1fa49011/DESIGN.md"
+ },
+ {
+  "slug": "dropbox-brand-guidelines",
+  "name": "Dropbox Brand Guidelines",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e1/9d/6d/e19d6d33-1136-9099-83b5-671a270a9bf2/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/dropbox-cloud-storage-backup/id327630330?uo=4"
+ },
+ {
+  "slug": "dropbox-dash",
+  "name": "Dropbox Dash",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e1/9d/6d/e19d6d33-1136-9099-83b5-671a270a9bf2/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/dropbox-cloud-storage-backup/id327630330"
+ },
+ {
   "slug": "dub",
   "name": "Dub",
   "kind": "website",
@@ -222,6 +439,34 @@
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/88/5d/77/885d77b9-c714-ee2a-8127-0881fd4bf42a/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/duffle/id6717603175?uo=4"
+ },
+ {
+  "slug": "eclipse-space",
+  "name": "Eclipse Space",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/6a4526c0f9942cb399aed7d3/6a60967142beb3b43bdce9b5_6a3bf879324ea9d760bedf0b_webclip.png",
+  "page": "https://www.eclipse.space/"
+ },
+ {
+  "slug": "eden",
+  "name": "Eden",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Eden/motion/101-eden-by-clay/image-1.png",
+  "page": "https://eden.homes/"
+ },
+ {
+  "slug": "elm",
+  "name": "Elm",
+  "kind": "website",
+  "source": "https://restaurantelm.fi/wp-content/themes/elm/assets/fav/apple-icon-180x180.png",
+  "page": "https://restaurantelm.fi/"
+ },
+ {
+  "slug": "enroute",
+  "name": "Enroute",
+  "kind": "website",
+  "source": "https://enroute.cc/apple-icon.png",
+  "page": "https://enroute.cc/"
  },
  {
   "slug": "etsy",
@@ -250,6 +495,13 @@
   "kind": "website",
   "source": "https://d2k5nsl2zxldvw.cloudfront.net/images/expensify__apple-touch-icon.png",
   "page": "https://www.expensify.com/"
+ },
+ {
+  "slug": "fatty15",
+  "name": "fatty15",
+  "kind": "website",
+  "source": "https://fatty15.com/cdn/shop/files/Fatty15.svg?v=1722509271",
+  "page": "https://fatty15.com/"
  },
  {
   "slug": "fauna-robotics",
@@ -308,11 +560,46 @@
   "page": "https://apps.apple.com/us/app/official-fulham-fc-app/id1479884451?uo=4"
  },
  {
+  "slug": "gaidelis",
+  "name": "Gaidelis",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Gaidelis/motion/102-gaidelis-by-sons-daughters-id/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/gaidelis-06ef01f5/DESIGN.md"
+ },
+ {
+  "slug": "gemini-3",
+  "name": "Gemini 3",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b8/46/ba/b846ba8e-5fec-0db3-290f-d779a78f016d/SuperG_ios26-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/google/id284815942?uo=4"
+ },
+ {
+  "slug": "globe-trotter",
+  "name": "Globe-Trotter",
+  "kind": "website",
+  "source": "https://www.globe-trotter.com/cdn/shop/files/Logo_SVG.svg?v=1773208394&width=250",
+  "page": "https://www.globe-trotter.com/"
+ },
+ {
+  "slug": "google-i-o",
+  "name": "Google I/O",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b8/46/ba/b846ba8e-5fec-0db3-290f-d779a78f016d/SuperG_ios26-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-0-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/google/id284815942?uo=4"
+ },
+ {
   "slug": "grafana",
   "name": "Grafana",
   "kind": "website",
   "source": "https://grafana.com/mw/icons/apple-icon.png",
   "page": "https://grafana.com/"
+ },
+ {
+  "slug": "graphical",
+  "name": "Graphical",
+  "kind": "website",
+  "source": "https://www.graphicalui.com/favicon-black-v3.png",
+  "page": "https://graphicalui.com"
  },
  {
   "slug": "gridscout",
@@ -357,11 +644,32 @@
   "page": "https://ignitr.io/"
  },
  {
+  "slug": "immersy",
+  "name": "Immersy",
+  "kind": "website",
+  "source": "https://www.immersy.com/assets/img/logo_immersy.png",
+  "page": "https://www.immersy.com/"
+ },
+ {
   "slug": "inbox-monster",
   "name": "Inbox Monster",
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/6819fa062750991b6c2e9557/681a06547a4610065686888f_Webclip.png",
   "page": "https://inboxmonster.com/"
+ },
+ {
+  "slug": "indicium-ai",
+  "name": "Indicium AI",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/695fda9a67d79f8741c387ba/6978ccd1491904d5dab1c1fd_webclip.png",
+  "page": "https://indicium.ai/"
+ },
+ {
+  "slug": "inkwell",
+  "name": "Inkwell",
+  "kind": "website",
+  "source": "https://inkwell.tech/static/favicon/favicon.svg",
+  "page": "https://inkwell.tech"
  },
  {
   "slug": "interface-craft",
@@ -371,11 +679,39 @@
   "page": "https://www.interfacecraft.dev/"
  },
  {
+  "slug": "ivo",
+  "name": "Ivo",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/65f4b30742f9be11e8959d5c/696fa63b7a99f2c019be0da3_Webclip.png",
+  "page": "https://www.ivo.ai/"
+ },
+ {
+  "slug": "jace",
+  "name": "Jace",
+  "kind": "website",
+  "source": "https://www.jace.com.au/wp-content/uploads/2020/06/log2.png",
+  "page": "https://www.jace.com.au/"
+ },
+ {
   "slug": "jesko-jets",
   "name": "Jesko Jets",
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/68b57ef5ef86011d9b251e8e/68d5b15bfb8f0cc62d1806d9_fav_256x256.png",
   "page": "https://jeskojets.com/"
+ },
+ {
+  "slug": "joby-aviation",
+  "name": "Joby Aviation",
+  "kind": "website",
+  "source": "https://www.jobyaviation.com/images/logo.png",
+  "page": "https://www.jobyaviation.com/"
+ },
+ {
+  "slug": "kester-black",
+  "name": "Kester Black",
+  "kind": "website",
+  "source": "https://kesterblack.com.au/cdn/shop/t/57/assets/kb-icon.png?v=130282777503669022831777872742",
+  "page": "https://kesterblack.com.au/"
  },
  {
   "slug": "kinetik",
@@ -385,11 +721,32 @@
   "page": "https://www.kinetik.com/"
  },
  {
+  "slug": "konum",
+  "name": "Konum",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Konum/motion/187-konum-by-velvele/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/konum-141e6696/DESIGN.md"
+ },
+ {
+  "slug": "l-artista",
+  "name": "L’Artista",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/L%E2%80%99Artista/motion/122-l-artista-by-hochburg/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/l-artista-5a2507cf/DESIGN.md"
+ },
+ {
   "slug": "la-balise",
   "name": "La Balise",
   "kind": "website",
   "source": "https://labalise.io/favicon.png",
   "page": "https://labalise.io/"
+ },
+ {
+  "slug": "lando-norris",
+  "name": "Lando Norris",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/67b5a02dc5d338960b17a7e9/67b5a098cbef46b41e40dfd2_ln-webclip.png",
+  "page": "https://www.landonorris.com/"
  },
  {
   "slug": "lebara",
@@ -411,6 +768,13 @@
   "kind": "website",
   "source": "https://www.lightspark.com/favicons/apple-touch-icon.png",
   "page": "https://www.lightspark.com/"
+ },
+ {
+  "slug": "likewei",
+  "name": "Likeweiß",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Likewei%C3%9F/motion/160-likeweiss-by-olsson-barbieri/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/likewei-52815883/DESIGN.md"
  },
  {
   "slug": "livekit",
@@ -448,11 +812,25 @@
   "page": "https://www.magnific.com/"
  },
  {
+  "slug": "maiella",
+  "name": "Maiella",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Maiella/motion/118-maiella-by-multiverse-studio/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/maiella-18bef0e9/DESIGN.md"
+ },
+ {
   "slug": "mailchimp",
   "name": "Mailchimp",
   "kind": "website",
   "source": "https://digitalasset.intuit.com/render/content/dam/intuit/mc-fe/en_us/images/mailchimp-favicons/apple-touch-icon.png",
   "page": "https://mailchimp.com/"
+ },
+ {
+  "slug": "maison-hertig",
+  "name": "Maison Hertig",
+  "kind": "website",
+  "source": "https://hertigfleurs.ch/favicons/apple-icon-180x180.png",
+  "page": "https://hertigfleurs.ch/"
  },
  {
   "slug": "masani-pizza",
@@ -462,11 +840,39 @@
   "page": "https://masanipizza.com/"
  },
  {
+  "slug": "meadowell",
+  "name": "Meadowell",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Meadowell/motion/157-tinywins/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/meadowell-b6cec698/DESIGN.md"
+ },
+ {
   "slug": "melius",
   "name": "Melius",
   "kind": "website",
   "source": "https://www.melius.com/icon.png?icon.1w6r-fknzpnk2.png",
   "page": "https://www.melius.com/"
+ },
+ {
+  "slug": "mews",
+  "name": "Mews",
+  "kind": "website",
+  "source": "https://www.mews.com/favicon.svg",
+  "page": "https://www.mews.com/en"
+ },
+ {
+  "slug": "mike-barton",
+  "name": "Mike Barton",
+  "kind": "website",
+  "source": "https://www.mikes.cv/favicon.svg",
+  "page": "https://www.mikes.cv/"
+ },
+ {
+  "slug": "mintlify",
+  "name": "Mintlify",
+  "kind": "website",
+  "source": "https://mintlify.com/",
+  "page": "https://mintlify.com/"
  },
  {
   "slug": "mlb",
@@ -476,11 +882,46 @@
   "page": "https://www.mlb.com/"
  },
  {
+  "slug": "modern-chemistry",
+  "name": "Modern Chemistry",
+  "kind": "website",
+  "source": "https://www.boots-uk.com/css/images/logo-color-horizontal.png",
+  "page": "https://www.boots-uk.com/"
+ },
+ {
+  "slug": "moonfire",
+  "name": "Moonfire",
+  "kind": "website",
+  "source": "https://www.moonfire.com/favicon/apple-icon-180x180.png",
+  "page": "https://www.moonfire.com/"
+ },
+ {
+  "slug": "munchie-stash",
+  "name": "Munchie Stash",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Munchie%20Stash/motion/198-munchie-stash-by-bandit-branding-design-project/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/munchie-stash-bc924cc0/DESIGN.md"
+ },
+ {
+  "slug": "net",
+  "name": "Net",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Net/appsites/032-net-contextual-elements-text-animation/image-0.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/net-9bb81c2e/DESIGN.md"
+ },
+ {
   "slug": "neveo",
   "name": "Neveo",
   "kind": "app-store",
   "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c8/0d/c1/c80dc1bb-5da4-8cf7-0207-d452aeec0e66/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
   "page": "https://apps.apple.com/us/app/neveo-family-photo-album/id1069846019?uo=4"
+ },
+ {
+  "slug": "northern-pasta-co",
+  "name": "Northern Pasta Co.",
+  "kind": "website",
+  "source": "https://www.northernpasta.co.uk/cdn/shop/files/NPC_Favicon.jpg?crop=center&height=512&width=512&v=1788866415",
+  "page": "https://www.northernpasta.co.uk/"
  },
  {
   "slug": "nubank",
@@ -497,11 +938,32 @@
   "page": "https://www.nurture.io/"
  },
  {
+  "slug": "ojala",
+  "name": "Ojala",
+  "kind": "website",
+  "source": "https://framerusercontent.com/images/YMOMelY91nhDEbIF2tisr95noi4.png",
+  "page": "https://ojalafoods.com/"
+ },
+ {
+  "slug": "olla",
+  "name": "Olla",
+  "kind": "website",
+  "source": "https://olla.finance/assets/favicon.svg",
+  "page": "https://olla.finance/"
+ },
+ {
   "slug": "omega-yeast",
   "name": "Omega Yeast",
   "kind": "website",
   "source": "https://omegayeast.com/cdn/shop/files/favicon.png?crop=center&height=180&v=1774415021&width=180&v=1774415021",
   "page": "https://omegayeast.com/"
+ },
+ {
+  "slug": "omnui",
+  "name": "Omnui",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Omnui/motion/108-omnui-by-velvele/image-0.png",
+  "page": "https://omnui.com/"
  },
  {
   "slug": "onest",
@@ -511,11 +973,32 @@
   "page": "https://www.onest.com/"
  },
  {
+  "slug": "openai",
+  "name": "OpenAI",
+  "kind": "website",
+  "source": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
+  "page": "https://openai.com/"
+ },
+ {
   "slug": "owner",
   "name": "Owner",
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/69b9330c8b70142e4e5f7d3c/69cfb253b5487b0fe93409bb_webclip.png",
   "page": "https://www.owner.com/"
+ },
+ {
+  "slug": "p-a-c",
+  "name": "P.A.C.",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/P.A.C/motion/106-p-a-c-by-polar/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/p-a-c-9bb0e345/DESIGN.md"
+ },
+ {
+  "slug": "paper",
+  "name": "Paper",
+  "kind": "website",
+  "source": "https://paper.design/apple-touch-icon.png",
+  "page": "https://paper.design/mono"
  },
  {
   "slug": "paul-smith",
@@ -532,11 +1015,74 @@
   "page": "https://apps.apple.com/us/app/paypal-pay-send-save/id283646709?uo=4"
  },
  {
+  "slug": "peaches",
+  "name": "Peaches",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fe/e1/bf/fee1bf15-0fab-9e1f-e8b0-6ce09c597dd9/AppIcon-1x_U007emarketing-0-8-0-0-0-85-220-0.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/peaches-pilates-studios/id1136922277"
+ },
+ {
+  "slug": "poncho",
+  "name": "Poncho",
+  "kind": "website",
+  "source": "https://www.ponchooutdoors.com/cdn/shop/t/99/assets/p-brand-mark.svg?v=104668399214081399481744909546",
+  "page": "https://ponchooutdoors.com/"
+ },
+ {
+  "slug": "powershop",
+  "name": "Powershop",
+  "kind": "website",
+  "source": "https://www.powershop.co.nz/_resources/themes/base/icons/favicon/apple-touch-icon.png?m=1795517825",
+  "page": "https://www.powershop.co.nz/"
+ },
+ {
   "slug": "premier-league",
   "name": "Premier League",
   "kind": "website",
   "source": "https://www.premierleague.com:443/resources/v1.60.4/i/favicon/apple-touch-icon-152x152.png",
   "page": "https://www.premierleague.com:443/"
+ },
+ {
+  "slug": "purple-garden",
+  "name": "Purple Garden",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Purple%20Garden/motion/139-purple-garden-by-mother-design/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/purple-garden-57d23c1a/DESIGN.md"
+ },
+ {
+  "slug": "qsam",
+  "name": "QSAM",
+  "kind": "website",
+  "source": "https://quangsan.museum/wp-content/uploads/2025/08/cropped-QSA_Favicon_Web-180x180.webp",
+  "page": "https://quangsan.museum/en/home/"
+ },
+ {
+  "slug": "qt-hotels",
+  "name": "QT Hotels",
+  "kind": "website",
+  "source": "https://www.qthotels.com/wp-content/themes/qt/dist/images/qt.svg",
+  "page": "https://qthotels.com/"
+ },
+ {
+  "slug": "raycash",
+  "name": "Raycash",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Raycash/motion/029-raycash-by-ashfall/image-0.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/raycash-34b5aa5e/DESIGN.md"
+ },
+ {
+  "slug": "real-food",
+  "name": "Real Food",
+  "kind": "website",
+  "source": "https://www.realfood.gov/apple-touch-icon.png",
+  "page": "https://www.realfood.gov/"
+ },
+ {
+  "slug": "reci",
+  "name": "Reci",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Reci/motion/088-reci-by-ob-studio/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/reci-dc9ba614/DESIGN.md"
  },
  {
   "slug": "replit",
@@ -546,11 +1092,67 @@
   "page": "https://replit.com/"
  },
  {
+  "slug": "reset",
+  "name": "Reset",
+  "kind": "website",
+  "source": "https://www.reset.app/_next/static/media/logo-light.d0d44686.svg",
+  "page": "https://www.reset.app/"
+ },
+ {
+  "slug": "ribbit",
+  "name": "Ribbit",
+  "kind": "website",
+  "source": "https://ribbit.dk/Assets/Grx/logo_light.svg",
+  "page": "https://ribbit.dk/"
+ },
+ {
+  "slug": "rivian",
+  "name": "Rivian",
+  "kind": "website",
+  "source": "https://rivian.com/apple-touch-icon.png",
+  "page": "https://rivian.com/"
+ },
+ {
+  "slug": "riya",
+  "name": "Riya",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Riya/motion/178-riya-by-bandit-branding-design-project/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/riya-854dc4aa/DESIGN.md"
+ },
+ {
+  "slug": "rovex",
+  "name": "Rovex",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Rovex/motion/171-rovex-by-red-antler/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/rovex-e6a584f9/DESIGN.md"
+ },
+ {
+  "slug": "rube",
+  "name": "Rube",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20260512052134im_/https://rube.app/favicon.ico",
+  "page": "https://rube.app/"
+ },
+ {
   "slug": "runnit",
   "name": "Runnit",
   "kind": "website",
   "source": "https://runnit.io/assets/vendor/runnitusercontent.com/images/26k1ToeiyaP8kJchlOzd3nMQ.png",
   "page": "https://runnit.io/"
+ },
+ {
+  "slug": "sage-space",
+  "name": "Sage Space",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Sage%20Space/motion/188-sage-space-by-bandit-branding-design-project/image-0.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/sage-space-cd174a41/DESIGN.md"
+ },
+ {
+  "slug": "salesforce",
+  "name": "Salesforce",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0d/ef/ad/0defadf8-b89e-0923-79f0-f428e820c5c2/SalesforceAppIcon-0-0-1x_U007epad-0-1-0-0-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/salesforce/id404249815"
  },
  {
   "slug": "sanamekan",
@@ -567,6 +1169,20 @@
   "page": "https://www.sanity.io/"
  },
  {
+  "slug": "sequence",
+  "name": "Sequence",
+  "kind": "website",
+  "source": "https://www.sequencehq.com/apple-touch-icon.png",
+  "page": "https://www.sequencehq.com/"
+ },
+ {
+  "slug": "shader",
+  "name": "Shader",
+  "kind": "website",
+  "source": "https://www.shader.se/apple-icon.png?apple-icon.0qrwnikg8loku.png?dpl=dpl_DwNy8o2GUzWa6qKnAUgqF7svqHYT",
+  "page": "https://www.shader.se/"
+ },
+ {
   "slug": "shareman",
   "name": "Shareman",
   "kind": "website",
@@ -581,11 +1197,46 @@
   "page": "https://www.shoefinder.ai/"
  },
  {
+  "slug": "shopify-winter-26",
+  "name": "Shopify Winter 26",
+  "kind": "website",
+  "source": "https://www.shopify.com/apple-touch-icon.png",
+  "page": "https://www.shopify.com/"
+ },
+ {
   "slug": "shuffle",
   "name": "Shuffle",
   "kind": "website",
   "source": "https://shuffle.com/apple-touch-icon.png",
   "page": "https://shuffle.com/"
+ },
+ {
+  "slug": "signor-fox",
+  "name": "Signor Fox",
+  "kind": "website",
+  "source": "https://images.squarespace-cdn.com/content/v1/686b3a3c3fcac277e516c2f9/ed46ea5a-4017-4178-958c-1a13c7b52e32/Full+Logo+-+RGB+-+Bosco.png?format=1500w",
+  "page": "https://www.signorfox.com.au/"
+ },
+ {
+  "slug": "silo",
+  "name": "Silo",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/55/c4/ce/55c4ce32-1fb0-a576-b1ba-36fb7f886295/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/silo-kitchen/id6742797957"
+ },
+ {
+  "slug": "skiper-ui",
+  "name": "Skiper UI",
+  "kind": "website",
+  "source": "https://cdn.skiper-ui.com/logos/logo.svg",
+  "page": "https://skiper-ui.com/"
+ },
+ {
+  "slug": "sky-money",
+  "name": "Sky Money",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/69a087b704bd54891a523a0f/69b4979474d803500cff8206_webclip%20(1).png",
+  "page": "https://sky.money/"
  },
  {
   "slug": "smithy",
@@ -595,6 +1246,13 @@
   "page": "https://smithy.io/"
  },
  {
+  "slug": "som",
+  "name": "SŌM",
+  "kind": "website",
+  "source": "https://www.drinksom.eu/",
+  "page": "https://www.drinksom.eu/"
+ },
+ {
   "slug": "sprint-valley",
   "name": "Sprint Valley",
   "kind": "website",
@@ -602,8 +1260,29 @@
   "page": "https://www.sprintvalley.com/"
  },
  {
+  "slug": "stack-overflow",
+  "name": "Stack Overflow",
+  "kind": "website",
+  "source": "https://cdn.sstatic.net/Sites/stackoverflow/Img/apple-touch-icon.png",
+  "page": "https://stackoverflow.com/"
+ },
+ {
   "slug": "stripe",
   "name": "Stripe",
+  "kind": "website",
+  "source": "https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180",
+  "page": "https://stripe.com/"
+ },
+ {
+  "slug": "stripe-press",
+  "name": "Stripe Press",
+  "kind": "website",
+  "source": "https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180",
+  "page": "https://stripe.com/"
+ },
+ {
+  "slug": "stripe-sessions",
+  "name": "Stripe Sessions",
   "kind": "website",
   "source": "https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180",
   "page": "https://stripe.com/"
@@ -630,6 +1309,13 @@
   "page": "https://www.sunday.ai/"
  },
  {
+  "slug": "super-random-studio",
+  "name": "Super Random Studio",
+  "kind": "website",
+  "source": "https://www.superrandom.studio/assets/logo.svg",
+  "page": "https://www.superrandom.studio/"
+ },
+ {
   "slug": "superhuman",
   "name": "Superhuman",
   "kind": "website",
@@ -642,6 +1328,13 @@
   "kind": "website",
   "source": "https://superlocal.com/apple-touch-icon.png",
   "page": "https://superlocal.com/"
+ },
+ {
+  "slug": "system",
+  "name": "System",
+  "kind": "website",
+  "source": "https://system.studio/favicon-light.png",
+  "page": "https://system.studio/"
  },
  {
   "slug": "tabbbb",
@@ -672,11 +1365,25 @@
   "page": "https://www.teamtailor.com/en/"
  },
  {
+  "slug": "tendril",
+  "name": "Tendril",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Tendril/motion/145-tendril-by-red-antler/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/tendril-a839f547/DESIGN.md"
+ },
+ {
   "slug": "terreno-barrio-hotel",
   "name": "Terreno Barrio Hotel",
   "kind": "website",
   "source": "https://www.terrenohotel.com/content/thumbs/192_192/content/imgsxml/config/favicon-ios-3a0235b9e158e0432cb3da76df5eedd7.png",
   "page": "https://www.terrenohotel.com/es/"
+ },
+ {
+  "slug": "the-o2-arena",
+  "name": "THE O2 ARENA",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/18/58/b3/1858b3da-c4eb-30c4-43e1-1b8a125d9f40/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/the-o2-venue-app/id1272123607"
  },
  {
   "slug": "the-rampant-club",
@@ -693,6 +1400,41 @@
   "page": "https://stevejobsarchive.com/"
  },
  {
+  "slug": "the-whisky-exchange",
+  "name": "The Whisky Exchange",
+  "kind": "website",
+  "source": "https://web.archive.org/web/20261215020653im_/https://www.thewhiskyexchange.com/media/rtwe/assets/application-v2/images/logos/twe-logo-word.svg",
+  "page": "https://www.thewhiskyexchange.com/"
+ },
+ {
+  "slug": "thecookies",
+  "name": "TheCookies",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/TheCookies/motion/095-thecookies-by-reliquia-studio/image-0.svg",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/thecookies-ec71ff0b/DESIGN.md"
+ },
+ {
+  "slug": "thesis",
+  "name": "Thesis",
+  "kind": "website",
+  "source": "https://thesis.co/icon",
+  "page": "https://thesis.co/"
+ },
+ {
+  "slug": "todd-hamilton",
+  "name": "Todd Hamilton",
+  "kind": "website",
+  "source": "https://www.toddhamilton.com/favicon.svg",
+  "page": "https://www.toddhamilton.com/"
+ },
+ {
+  "slug": "tony-robbins",
+  "name": "Tony Robbins",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/b4/c0/f3b4c0b3-d9d1-9107-fa91-0bbf922268bb/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/tony-robbins/id6740523783"
+ },
+ {
   "slug": "twelvelabs",
   "name": "TwelveLabs",
   "kind": "website",
@@ -707,11 +1449,32 @@
   "page": "https://twinnin.ai/"
  },
  {
+  "slug": "twitch",
+  "name": "Twitch",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e2/40/86/e240866a-fb12-4db6-770e-eb401d107294/TwitchAppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/twitch-live-streaming/id460177396"
+ },
+ {
+  "slug": "two-blocks",
+  "name": "Two Blocks",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Two%20Blocks/motion/086-two-blocks-by-thinking-room-inc/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/two-blocks-55275793/DESIGN.md"
+ },
+ {
   "slug": "ui-sh",
   "name": "ui.sh",
   "kind": "website",
   "source": "https://ui.sh/apple-touch-icon.png",
   "page": "https://ui.sh/"
+ },
+ {
+  "slug": "uncommon",
+  "name": "Uncommon",
+  "kind": "website",
+  "source": "https://www.unc.mn/web-app-manifest-512x512.png",
+  "page": "https://www.unc.mn/"
  },
  {
   "slug": "univers",
@@ -721,6 +1484,27 @@
   "page": "https://univers.com/"
  },
  {
+  "slug": "universal-music-publishing-group",
+  "name": "Universal Music Publishing Group",
+  "kind": "website",
+  "source": "https://cdn.sanity.io/images/kbyc4i2b/production/dfd9ac544f6c8ccbfa75b4d252c533e9935117e7-1533x480.svg",
+  "page": "https://www.umusicpub.com/us"
+ },
+ {
+  "slug": "unravel",
+  "name": "Unravel",
+  "kind": "website",
+  "source": "https://cdn.prod.website-files.com/6936ea9b54f0633ebb43835b/694417192ad48bb045a785ae_Unravel_Webclip.png",
+  "page": "https://unravelapp.com/"
+ },
+ {
+  "slug": "uturn",
+  "name": "UTURN",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/UTURN/motion/189-uturn-by-nick-zoutendijk/image-0.svg",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/uturn-a99b32d2/DESIGN.md"
+ },
+ {
   "slug": "vercel",
   "name": "Vercel",
   "kind": "website",
@@ -728,11 +1512,60 @@
   "page": "https://vercel.com/"
  },
  {
+  "slug": "verston",
+  "name": "Verston",
+  "kind": "website",
+  "source": "https://verston.ee/wp-content/uploads/2024/10/verston_logo_icon.svg",
+  "page": "https://verston.ee/"
+ },
+ {
+  "slug": "visitors",
+  "name": "Visitors",
+  "kind": "website",
+  "source": "https://visitors.now/favicon-black.png",
+  "page": "https://visitors.now/"
+ },
+ {
+  "slug": "wana",
+  "name": "Wana",
+  "kind": "website",
+  "source": "https://www.wanabrands.com/wp-content/uploads/2026/08/cropped-wana-favicon-180x180.png",
+  "page": "https://www.wanabrands.com/"
+ },
+ {
+  "slug": "webhaptics",
+  "name": "WebHaptics",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/WebHaptics/appsites/066-webhaptics-emoji-burst-interaction/image-1.png",
+  "page": "https://haptics.lochie.me/"
+ },
+ {
   "slug": "weekend",
   "name": "Weekend",
   "kind": "website",
   "source": "https://cdn.prod.website-files.com/6981392de64e70346e35c327/699fbfac574b0a6fb33ce9a5_favicon-512x512.png",
   "page": "https://www.weekend.com/"
+ },
+ {
+  "slug": "west",
+  "name": "West",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/West/motion/113-west-by-saint-urbain/image-1.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/west-dd322f2d/DESIGN.md"
+ },
+ {
+  "slug": "wildy-riftian",
+  "name": "Wildy Riftian",
+  "kind": "website",
+  "source": "https://framerusercontent.com/images/5Z0eyuIw6rbLU7H5qL3OCuh7MC8.png",
+  "page": "https://www.wildyriftian.com/"
+ },
+ {
+  "slug": "wiwa",
+  "name": "Wiwa",
+  "kind": "website",
+  "source": "https://wiwaquito.org/wp-content/uploads/2026/06/logo-white-Wiwa.svg",
+  "page": "https://wiwaquito.org/"
  },
  {
   "slug": "work-with-island",
@@ -749,10 +1582,38 @@
   "page": "https://www.wyllow.co/"
  },
  {
+  "slug": "x-money",
+  "name": "X Money",
+  "kind": "app-store",
+  "source": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/48/49/d3484936-afa9-2221-710e-468a8ce83cc0/ProductionAppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+  "page": "https://apps.apple.com/us/app/x/id333903271"
+ },
+ {
+  "slug": "yes",
+  "name": "YES",
+  "kind": "website",
+  "source": "https://framerusercontent.com/images/H9ocVHGtPaYZhzMvuep1yqSnGDs.png",
+  "page": "https://www.youngearlystarters.com/"
+ },
+ {
+  "slug": "youtube-drive-thru",
+  "name": "Youtube Drive-Thru",
+  "kind": "website",
+  "source": "https://www.youtube.com/s/desktop/10f48ce7/img/favicon_96x96.png",
+  "page": "https://www.youtube.com/"
+ },
+ {
   "slug": "zap-energy",
   "name": "Zap Energy",
   "kind": "website",
   "source": "https://zapenergy.com/favicon/apple-touch-icon.png",
   "page": "https://zapenergy.com/"
+ },
+ {
+  "slug": "zellerfeld",
+  "name": "Zellerfeld",
+  "kind": "recording-frame",
+  "source": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/library/by-app/Zellerfeld/motion/147-zellerfeld-by-dumbar/image-2.png",
+  "page": "https://raw.githubusercontent.com/21ar/open-ui/9cb21bdeb84792eefdb07a08a99145890113c048/guides/apps/zellerfeld-85377d87/DESIGN.md"
  }
 ]
