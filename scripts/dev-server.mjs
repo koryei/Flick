@@ -36,7 +36,8 @@ const MIME = {
 };
 
 const indexPayload = JSON.parse(await readFile(join(PUBLIC_DIR, "data", "index.json"), "utf8"));
-const repo = new MemoryRepository(indexPayload.entries);
+const taxonomy = JSON.parse(await readFile(join(ROOT, "public", "data", "taxonomy.json"), "utf8"));
+const repo = new MemoryRepository(indexPayload.entries, taxonomy.entries);
 const config = createConfig({
   SITE_URL: `http://${HOST}:${PORT}`,
   API_URL: `http://${HOST}:${PORT}/api`,

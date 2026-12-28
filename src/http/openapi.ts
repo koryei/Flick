@@ -33,6 +33,12 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
             { name: "category", in: "query", schema: { type: "string" }, description: "Filter by app category (for example, Productivity)." },
             { name: "tag", in: "query", schema: { type: "string" }, description: "Comma-separated interaction tags (all must match)." },
             { name: "has_video", in: "query", schema: { type: "boolean" } },
+            ...["app_category", "user_flow", "screen_type", "ui_element", "interaction_type"].map((name) => ({
+              name,
+              in: "query",
+              schema: { type: "string" },
+              description: `Taxonomy filter; values are listed by /v1/taxonomy.`,
+            })),
             { name: "sort", in: "query", schema: { type: "string", enum: ["newest", "title", "app", "duration"] } },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 24 } },
             { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
@@ -101,6 +107,12 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 300, default: 100 } },
           ],
           responses: { "200": { description: "Tag list sorted by count." } },
+        },
+      },
+      "/v1/taxonomy": {
+        get: {
+          summary: "Taxonomy filter values with counts",
+          responses: { "200": { description: "Vocabulary per filter" } },
         },
       },
       "/v1/categories": {

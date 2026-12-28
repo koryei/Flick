@@ -1,4 +1,11 @@
 import { buildGithubBlobUrl, buildLibraryMediaPath, buildRawGithubUrl } from "../lib/safe-url.ts";
+import {
+  TAXONOMY_SCHEMA_VERSION,
+  TAXONOMY_VOCABULARIES,
+  resolveTaxonomySlug,
+  taxonomySlugify,
+  type TaxonomyDimension,
+} from "../lib/taxonomy-vocab.ts";
 import type { IndexRepository } from "../repositories/interface.ts";
 import type {
   AppConfig,
@@ -22,6 +29,23 @@ export function clampInt(value: unknown, fallback: number, min: number, max: num
   const num = Number(value);
   if (!Number.isFinite(num)) return fallback;
   return Math.max(min, Math.min(max, Math.floor(num)));
+}
+
+const TAXONOMY_FACETS: Record<TaxonomyDimension, string> = {
+  app_categories: "app_category",
+  user_flows: "user_flow",
+  screen_types: "screen_type",
+  ui_elements: "ui_element",
+  interaction_types: "interaction_type",
+};
+
+function splitList(value: string | string[] | null | undefined): string[] {
+  return [value ?? []].flat().flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean).slice(0, 6);
+}
+
+/** Accepts a slug, label or alias. Unknown words are kept so they match nothing. */
+function toSlug(dimension: TaxonomyDimension, value: string): string {
+  return resolveTaxonomySlug(dimension, value) ?? taxonomySlugify(value);
 }
 
 export class LibraryService {
@@ -71,6 +95,11 @@ export class LibraryService {
     sort?: string | null;
     limit?: string | number | null;
     offset?: string | number | null;
+    app_category?: string | null;
+    user_flow?: string | null;
+    screen_type?: string | null;
+    ui_element?: string | string[] | null;
+    interaction_type?: string | string[] | null;
   }): Promise<PagedResult<PublicEntry>> {
     const kind = raw.kind && VALID_KINDS.has(raw.kind.toLowerCase()) ? raw.kind.toLowerCase() : undefined;
     const sort: SortOrder =
@@ -98,6 +127,11 @@ export class LibraryService {
       kind,
       category: raw.category?.trim().slice(0, 80) || undefined,
       tags: tags.slice(0, 6),
+      app_category: raw.app_category?.trim() ? toSlug("app_categories", raw.app_category) : undefined,
+      user_flow: raw.user_flow?.trim() ? toSlug("user_flows", raw.user_flow) : undefined,
+      screen_type: raw.screen_type?.trim() ? toSlug("screen_types", raw.screen_type) : undefined,
+      ui_elements: splitList(raw.ui_element).map((v) => toSlug("ui_elements", v)),
+      interaction_types: splitList(raw.interaction_type).map((v) => toSlug("interaction_types", v)),
       has_video: hasVideo,
       sort,
       limit: clampInt(raw.limit, 24, 1, 100),
@@ -175,6 +209,19 @@ export class LibraryService {
 
   async listCategories(): Promise<{ categories: CategoryCount[]; kinds: KindCount[] }> {
     return this.repo.listCategories();
+  }
+
+  /** The controlled vocabulary for each filter, with how many entries use each term. */
+  async listTaxonomy() {
+    const rows = await this.repo.listTaxonomyCounts();
+    const counts = new Map(rows.map((r) => [`${r.facet}:${r.value}`, r.count]));
+    const dimensions = Object.entries(TAXONOMY_FACETS).map(([dimension, facet]) => [
+      facet,
+      TAXONOMY_VOCABULARIES[dimension as TaxonomyDimension]
+        .map(({ slug, label }) => ({ slug, label, count: counts.get(`${facet}:${slug}`) ?? 0 }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+    ]);
+    return { schema_version: TAXONOMY_SCHEMA_VERSION, filters: Object.fromEntries(dimensions) };
   }
 
   async getStats(): Promise<StatsSummary> {

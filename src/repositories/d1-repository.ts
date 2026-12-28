@@ -1,3 +1,4 @@
+import { toFacetFilters, type FacetFilter } from "../lib/entry-filters.ts";
 import type {
   AppRecord,
   CategoryCount,
@@ -9,6 +10,7 @@ import type {
   PagedResult,
   StatsSummary,
   TagCount,
+  TaxonomyCount,
 } from "../types.ts";
 import type { IndexRepository } from "./interface.ts";
 
@@ -29,7 +31,45 @@ interface EntryRow {
   duration_seconds: number | null;
   date_ms: number | null;
   has_video: number;
+  app_category: string | null;
+  user_flow: string | null;
+  screen_type: string | null;
+  ui_elements_json: string;
+  interaction_types_json: string;
 }
+
+interface Candidate {
+  reference_code: string;
+  title: string;
+  app: string;
+  duration_seconds: number | null;
+  sort_key: number;
+  rank: number;
+}
+
+/** Most matches counted and ranked for one search, to bound database reads. */
+export const MATCH_CAP = 500;
+
+const ENTRY_COLUMNS = [
+  "reference_code", "kind", "app", "app_slug", "title", "category", "description", "tags_json",
+  "poster_path", "video_path", "guide_path", "width", "height", "duration_seconds", "date_ms",
+  "has_video", "app_category", "user_flow", "screen_type", "ui_elements_json", "interaction_types_json",
+].map((column) => `e.${column}`).join(", ");
+
+const SORT_SQL = {
+  newest: "e.sort_key, e.reference_code",
+  title: "e.title",
+  app: "e.app, e.title",
+  duration: "e.duration_seconds DESC",
+} as const;
+
+const SORTERS: Record<keyof typeof SORT_SQL | "relevance", (a: Candidate, b: Candidate) => number> = {
+  newest: (a, b) => a.sort_key - b.sort_key || a.reference_code.localeCompare(b.reference_code),
+  title: (a, b) => a.title.localeCompare(b.title),
+  app: (a, b) => a.app.localeCompare(b.app) || a.title.localeCompare(b.title),
+  duration: (a, b) => (b.duration_seconds ?? 0) - (a.duration_seconds ?? 0),
+  relevance: (a, b) => a.rank - b.rank || a.sort_key - b.sort_key,
+};
 
 interface AppRow {
   slug: string;
@@ -79,6 +119,11 @@ function mapEntryRow(row: EntryRow): EntryRecord {
     duration_seconds: row.duration_seconds,
     date_ms: row.date_ms,
     has_video: row.has_video === 1,
+    app_category: row.app_category,
+    user_flow: row.user_flow,
+    screen_type: row.screen_type,
+    ui_elements: safeJsonArray(row.ui_elements_json),
+    interaction_types: safeJsonArray(row.interaction_types_json),
   };
 }
 
@@ -116,131 +161,144 @@ export class D1Repository implements IndexRepository {
   }
 
   async searchEntries(query: EntryQuery): Promise<PagedResult<EntryRecord>> {
-    const where: string[] = [];
-    const params: unknown[] = [];
-    let fromClause = "entries e";
+    const filters = toFacetFilters(query);
+    const match = query.q ? buildFtsMatchQuery(query.q) : null;
+    const sort = query.sort ?? "newest";
+    const page = { limit: query.limit, offset: query.offset };
 
-    const ftsQuery = query.q ? buildFtsMatchQuery(query.q) : null;
-    if (ftsQuery) {
-      fromClause = "entries e INNER JOIN entries_fts f ON f.reference_code = e.reference_code";
-      where.push("entries_fts MATCH ?");
-      params.push(ftsQuery);
+    // Nothing to filter: walk the sort index and read only this page.
+    if (!match && filters.length === 0) {
+      const rows = await this.db
+        .prepare(`SELECT ${ENTRY_COLUMNS} FROM entries e ORDER BY ${SORT_SQL[sort]} LIMIT ? OFFSET ?`)
+        .bind(query.limit, query.offset)
+        .all<EntryRow>();
+      return { items: rows.results.map(mapEntryRow), total: await this.count("stat", "entries"), ...page };
     }
 
-    if (query.kind) {
-      where.push("e.kind = ?");
-      params.push(query.kind.toLowerCase().trim());
+    const ordered = await this.smallestFirst(filters);
+    if (!ordered) return { items: [], total: 0, ...page };
+
+    // One filter, newest first: the total is precomputed and the index is already in order.
+    if (!match && ordered.length === 1 && sort === "newest") {
+      const [facet, value] = ordered[0].filter;
+      const rows = await this.db
+        .prepare(
+          `SELECT ${ENTRY_COLUMNS} FROM entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code ` +
+            `WHERE d.facet = ? AND d.value = ? ORDER BY d.sort_key, d.reference_code LIMIT ? OFFSET ?`
+        )
+        .bind(facet, value, query.limit, query.offset)
+        .all<EntryRow>();
+      return { items: rows.results.map(mapEntryRow), total: ordered[0].count, ...page };
     }
 
-    if (query.app) {
-      const slug = slugify(query.app);
-      where.push("(e.app_slug = ? OR LOWER(e.app) = LOWER(?))");
-      params.push(slug, query.app.trim());
-    }
-
-    if (query.category) {
-      where.push("LOWER(e.category) = LOWER(?)");
-      params.push(query.category.trim());
-    }
-
-    if (typeof query.has_video === "boolean") {
-      where.push("e.has_video = ?");
-      params.push(query.has_video ? 1 : 0);
-    }
-
-    const tags = (query.tags || []).map((t) => t.trim()).filter(Boolean).slice(0, 6);
-    for (const tag of tags) {
-      where.push(
-        "EXISTS (SELECT 1 FROM entry_tags et WHERE et.reference_code = e.reference_code AND LOWER(et.tag) = LOWER(?))"
-      );
-      params.push(tag);
-    }
-
-    const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-    const orderSql =
-      query.sort === "title"
-        ? "ORDER BY e.title ASC"
-        : query.sort === "app"
-          ? "ORDER BY e.app ASC, e.title ASC"
-          : query.sort === "duration"
-            ? "ORDER BY COALESCE(e.duration_seconds, 0) DESC"
-            : ftsQuery
-              ? "ORDER BY bm25(entries_fts), COALESCE(e.date_ms, 0) DESC"
-              : "ORDER BY COALESCE(e.date_ms, 0) DESC, e.reference_code ASC";
-
-    const countRow = await this.db
-      .prepare(`SELECT COUNT(*) AS total FROM ${fromClause} ${whereSql}`)
-      .bind(...params)
-      .first<{ total: number }>();
-
-    const rows = await this.db
-      .prepare(
-        `SELECT e.reference_code, e.kind, e.app, e.app_slug, e.title, e.category, e.description, ` +
-          `e.tags_json, e.poster_path, e.video_path, e.guide_path, e.width, e.height, ` +
-          `e.duration_seconds, e.date_ms, e.has_video ` +
-          `FROM ${fromClause} ${whereSql} ${orderSql} LIMIT ? OFFSET ?`
-      )
-      .bind(...params, query.limit, query.offset)
-      .all<EntryRow>();
+    // Everything else: list matching ids once, then load only the requested page.
+    // Title, app and duration sorts need every match, so only the other orders are capped.
+    const capped = sort === "newest";
+    const cap = capped ? Math.max(MATCH_CAP, query.offset + query.limit) + 1 : -1;
+    const candidates = await this.findCandidates(match, ordered.map((o) => o.filter), cap);
+    candidates.sort(SORTERS[match && sort === "newest" ? "relevance" : sort]);
+    const total = capped ? Math.min(candidates.length, MATCH_CAP) : candidates.length;
+    const codes = candidates.slice(query.offset, query.offset + query.limit).map((c) => c.reference_code);
 
     return {
-      items: rows.results.map(mapEntryRow),
-      total: Number(countRow?.total || 0),
-      limit: query.limit,
-      offset: query.offset,
+      items: await this.getEntriesByCodes(codes),
+      total,
+      ...page,
+      ...(candidates.length > total ? { total_capped: true } : {}),
     };
   }
 
-  async getEntryByCode(code: string): Promise<EntryRecord | null> {
+  private async count(facet: string, value: string): Promise<number> {
     const row = await this.db
-      .prepare(
-        `SELECT reference_code, kind, app, app_slug, title, category, description, tags_json, ` +
-          `poster_path, video_path, guide_path, width, height, duration_seconds, date_ms, has_video ` +
-          `FROM entries WHERE reference_code = ?`
-      )
-      .bind(code)
-      .first<EntryRow>();
-    return row ? mapEntryRow(row) : null;
+      .prepare(`SELECT entry_count FROM facet_counts WHERE facet = ? AND value = ?`)
+      .bind(facet, value)
+      .first<{ entry_count: number }>();
+    return row?.entry_count ?? 0;
   }
 
+  /** Orders filters rarest first; null means one of them matches nothing. */
+  private async smallestFirst(filters: FacetFilter[]) {
+    const counted = await Promise.all(
+      filters.map(async (filter) => ({ filter, count: await this.count(...filter) }))
+    );
+    if (counted.some((c) => c.count === 0)) return null;
+    return counted.sort((a, b) => a.count - b.count);
+  }
+
+  private async findCandidates(match: string | null, filters: FacetFilter[], cap: number): Promise<Candidate[]> {
+    // With text search FTS drives; otherwise the rarest filter does.
+    const [driver, ...rest] = match ? [undefined, ...filters] : filters;
+    const where: string[] = [];
+    const params: unknown[] = [];
+    let from: string;
+
+    if (match) {
+      from = "entries_fts CROSS JOIN entries e ON e.reference_code = entries_fts.reference_code";
+      where.push("entries_fts MATCH ?");
+      params.push(match);
+    } else {
+      from = "entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code";
+      where.push("d.facet = ?", "d.value = ?");
+      params.push(...(driver as FacetFilter));
+    }
+
+    for (const filter of rest as FacetFilter[]) {
+      where.push(
+        "EXISTS (SELECT 1 FROM entry_facets x WHERE x.facet = ? AND x.value = ? " +
+          "AND x.sort_key = e.sort_key AND x.reference_code = e.reference_code)"
+      );
+      params.push(...filter);
+    }
+
+    const rows = await this.db
+      .prepare(
+        `SELECT e.reference_code, e.title, e.app, e.duration_seconds, e.sort_key, ` +
+          `${match ? "bm25(entries_fts)" : "0"} AS rank FROM ${from} WHERE ${where.join(" AND ")} ` +
+          (match ? "" : "ORDER BY d.sort_key, d.reference_code ") +
+          `LIMIT ?`
+      )
+      .bind(...params, cap)
+      .all<Candidate>();
+    return rows.results;
+  }
+
+  private async getEntriesByCodes(codes: string[]): Promise<EntryRecord[]> {
+    if (codes.length === 0) return [];
+    const rows = await this.db
+      .prepare(`SELECT ${ENTRY_COLUMNS} FROM entries e WHERE e.reference_code IN (${codes.map(() => "?").join(",")})`)
+      .bind(...codes)
+      .all<EntryRow>();
+    const byCode = new Map(rows.results.map((row) => [row.reference_code, mapEntryRow(row)]));
+    return codes.flatMap((code) => byCode.get(code) ?? []);
+  }
+
+  async getEntryByCode(code: string): Promise<EntryRecord | null> {
+    const [entry] = await this.getEntriesByCodes([code]);
+    return entry ?? null;
+  }
+
+  /** Newest from the same app, topped up with newest sharing the first tag. */
   async getRelatedEntries(entry: EntryRecord, limit: number): Promise<EntryRecord[]> {
-    const sameApp = await this.db
-      .prepare(
-        `SELECT reference_code, kind, app, app_slug, title, category, description, tags_json, ` +
-          `poster_path, video_path, guide_path, width, height, duration_seconds, date_ms, has_video ` +
-          `FROM entries WHERE app_slug = ? AND reference_code != ? ` +
-          `ORDER BY has_video DESC, COALESCE(date_ms, 0) DESC LIMIT ?`
-      )
-      .bind(entry.app_slug, entry.reference_code, limit)
-      .all<EntryRow>();
+    const codes: string[] = [];
+    const sources: FacetFilter[] = [["app", entry.app_slug]];
+    if (entry.tags.length > 0) sources.push(["tag", slugify(entry.tags[0])]);
 
-    const results = sameApp.results.map(mapEntryRow);
-    if (results.length >= limit || entry.tags.length === 0) {
-      return results.slice(0, limit);
+    for (const [facet, value] of sources) {
+      if (codes.length >= limit) break;
+      const rows = await this.db
+        .prepare(
+          `SELECT reference_code FROM entry_facets WHERE facet = ? AND value = ? ` +
+            `ORDER BY sort_key, reference_code LIMIT ?`
+        )
+        .bind(facet, value, limit + codes.length + 1)
+        .all<{ reference_code: string }>();
+      for (const { reference_code } of rows.results) {
+        if (codes.length >= limit) break;
+        if (reference_code !== entry.reference_code && !codes.includes(reference_code)) codes.push(reference_code);
+      }
     }
 
-    const exclude = new Set([entry.reference_code, ...results.map((r) => r.reference_code)]);
-    const topTag = entry.tags[0];
-    const remaining = limit - results.length;
-    const byTag = await this.db
-      .prepare(
-        `SELECT e.reference_code, e.kind, e.app, e.app_slug, e.title, e.category, e.description, e.tags_json, ` +
-          `e.poster_path, e.video_path, e.guide_path, e.width, e.height, e.duration_seconds, e.date_ms, e.has_video ` +
-          `FROM entries e INNER JOIN entry_tags et ON et.reference_code = e.reference_code ` +
-          `WHERE LOWER(et.tag) = LOWER(?) AND e.reference_code != ? ` +
-          `ORDER BY e.has_video DESC, COALESCE(e.date_ms, 0) DESC LIMIT ?`
-      )
-      .bind(topTag, entry.reference_code, remaining + exclude.size)
-      .all<EntryRow>();
-
-    for (const row of byTag.results) {
-      if (results.length >= limit) break;
-      if (exclude.has(row.reference_code)) continue;
-      exclude.add(row.reference_code);
-      results.push(mapEntryRow(row));
-    }
-
-    return results;
+    return this.getEntriesByCodes(codes);
   }
 
   async listApps(params: { q?: string; category?: string; limit: number; offset: number }): Promise<PagedResult<AppRecord>> {
@@ -253,27 +311,25 @@ export class D1Repository implements IndexRepository {
       sqlParams.push(pattern, pattern);
     }
     if (params.category?.trim()) {
-      where.push("LOWER(categories_json) LIKE ?");
-      sqlParams.push(`%"${params.category.trim().toLowerCase()}"%`);
+      // Accepts either the source category name or the canonical app_category.
+      where.push("(LOWER(categories_json) LIKE ? OR app_category = ?)");
+      sqlParams.push(`%"${params.category.trim().toLowerCase()}"%`, slugify(params.category));
     }
 
     const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-    const countRow = await this.db
-      .prepare(`SELECT COUNT(*) AS total FROM apps ${whereSql}`)
-      .bind(...sqlParams)
-      .first<{ total: number }>();
-
+    // Filtered: count in the same pass. Unfiltered: use the precomputed total.
     const rows = await this.db
       .prepare(
-        `SELECT slug, name, entry_count, video_count, categories_json, guide_path, featured ` +
+        `SELECT slug, name, entry_count, video_count, categories_json, guide_path, featured` +
+          `${whereSql ? ", COUNT(*) OVER () AS total" : ""} ` +
           `FROM apps ${whereSql} ORDER BY entry_count DESC, name ASC LIMIT ? OFFSET ?`
       )
       .bind(...sqlParams, params.limit, params.offset)
-      .all<AppRow>();
+      .all<AppRow & { total?: number }>();
 
     return {
       items: rows.results.map(mapAppRow),
-      total: Number(countRow?.total || 0),
+      total: whereSql ? Number(rows.results[0]?.total ?? 0) : await this.count("stat", "apps"),
       limit: params.limit,
       offset: params.offset,
     };
@@ -300,63 +356,56 @@ export class D1Repository implements IndexRepository {
       ? [`%${params.q.trim().toLowerCase()}%`, `%${params.q.trim().toLowerCase()}%`]
       : [];
 
-    const countRow = await this.db
-      .prepare(`SELECT COUNT(*) AS total FROM tags ${whereSql}`)
-      .bind(...sqlParams)
-      .first<{ total: number }>();
-
     const rows = await this.db
       .prepare(
-        `SELECT name, slug, entry_count AS count FROM tags ${whereSql} ` +
-          `ORDER BY entry_count DESC, name ASC LIMIT ?`
+        `SELECT name, slug, entry_count AS count${whereSql ? ", COUNT(*) OVER () AS total" : ""} ` +
+          `FROM tags ${whereSql} ORDER BY entry_count DESC, name ASC LIMIT ?`
       )
       .bind(...sqlParams, params.limit)
-      .all<TagCount>();
+      .all<TagCount & { total?: number }>();
 
     return {
-      items: rows.results,
-      total: Number(countRow?.total || 0),
+      items: rows.results.map(({ name, slug, count }) => ({ name, slug, count })),
+      total: whereSql ? Number(rows.results[0]?.total ?? 0) : await this.count("stat", "tags"),
     };
   }
 
   async listCategories(): Promise<{ categories: CategoryCount[]; kinds: KindCount[] }> {
-    const [catRows, kindRows] = await Promise.all([
-      this.db
-        .prepare(
-          `SELECT category AS name, COUNT(*) AS count FROM entries ` +
-            `WHERE category IS NOT NULL AND category != '' ` +
-            `GROUP BY category ORDER BY count DESC, name ASC`
-        )
-        .all<{ name: string; count: number }>(),
-      this.db
-        .prepare(`SELECT kind AS name, COUNT(*) AS count FROM entries GROUP BY kind ORDER BY count DESC`)
-        .all<{ name: string; count: number }>(),
-    ]);
+    const rows = await this.db
+      .prepare(`SELECT facet, value, label, entry_count AS count FROM facet_counts WHERE facet IN ('category', 'kind')`)
+      .all<{ facet: string; value: string; label: string; count: number }>();
+    const sorted = rows.results.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 
     return {
-      categories: catRows.results.map((r) => ({ name: r.name, slug: slugify(r.name), count: r.count })),
-      kinds: kindRows.results,
+      categories: sorted
+        .filter((r) => r.facet === "category")
+        .map((r) => ({ name: r.label, slug: r.value, count: r.count })),
+      kinds: sorted.filter((r) => r.facet === "kind").map((r) => ({ name: r.value, count: r.count })),
     };
   }
 
   async getStats(): Promise<StatsSummary> {
-    const [entryStats, appCount, tagCount, catCount] = await Promise.all([
-      this.db
-        .prepare(`SELECT COUNT(*) AS entries, SUM(has_video) AS videos FROM entries`)
-        .first<{ entries: number; videos: number }>(),
-      this.db.prepare(`SELECT COUNT(*) AS count FROM apps`).first<{ count: number }>(),
-      this.db.prepare(`SELECT COUNT(*) AS count FROM tags`).first<{ count: number }>(),
-      this.db
-        .prepare(`SELECT COUNT(DISTINCT category) AS count FROM entries WHERE category IS NOT NULL AND category != ''`)
-        .first<{ count: number }>(),
-    ]);
+    const rows = await this.db
+      .prepare(`SELECT value, entry_count FROM facet_counts WHERE facet = 'stat'`)
+      .all<{ value: string; entry_count: number }>();
+    const stats = new Map(rows.results.map((r) => [r.value, r.entry_count]));
 
     return {
-      entries: Number(entryStats?.entries || 0),
-      videos: Number(entryStats?.videos || 0),
-      apps: Number(appCount?.count || 0),
-      tags: Number(tagCount?.count || 0),
-      categories: Number(catCount?.count || 0),
+      entries: stats.get("entries") ?? 0,
+      videos: stats.get("videos") ?? 0,
+      apps: stats.get("apps") ?? 0,
+      tags: stats.get("tags") ?? 0,
+      categories: stats.get("categories") ?? 0,
     };
+  }
+
+  async listTaxonomyCounts(): Promise<TaxonomyCount[]> {
+    const rows = await this.db
+      .prepare(
+        `SELECT facet, value, entry_count AS count FROM facet_counts ` +
+          `WHERE facet IN ('app_category', 'user_flow', 'screen_type', 'ui_element', 'interaction_type')`
+      )
+      .all<TaxonomyCount>();
+    return rows.results;
   }
 }

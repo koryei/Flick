@@ -19,4 +19,3 @@ screenshots/
 # Large generated D1 seed (regenerate with npm run sync)
 # Keep public/data/index.json and db/schema.sql committed; seed.sql is optional to regenerate
 db/seed.sql
-db/taxonomy-seed.sql
