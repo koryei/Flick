@@ -170,7 +170,8 @@ describe("App kits", () => {
     );
     const mcpJson = await mcpRes.json();
     assert.equal(mcpJson.result.isError, false);
-    assert.deepEqual(mcpJson.result.structuredContent, apiBody);
+    assert.equal(mcpJson.result.structuredContent, undefined);
+    assert.deepEqual(JSON.parse(mcpJson.result.content[0].text), apiBody);
 
     const badCall = async (args: Record<string, unknown>) => {
       const response = await handleMcpRequest(
@@ -199,6 +200,41 @@ describe("App kits", () => {
     assert.equal(unknown.isError, true);
     const unknownBody = JSON.parse(unknown.content[0].text);
     assert.match(unknownBody.error, /No app found/);
+  });
+
+  it("allows only one get_app_kit call per MCP batch", async () => {
+    const { library, guides } = setupMemory();
+    const deps = {
+      config: createConfig(CONFIG_ENV),
+      library,
+      guides,
+      rateLimiter: createMemoryRateLimiter(60, 60),
+    };
+    const batch = Array.from({ length: 20 }, (_, i) => ({
+      jsonrpc: "2.0",
+      id: i + 1,
+      method: "tools/call",
+      params: { name: "get_app_kit", arguments: { app: "Bevel" } },
+    }));
+    const res = await handleMcpRequest(
+      new Request("https://mcp.design.aarav.wtf/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+        body: JSON.stringify(batch),
+      }),
+      deps
+    );
+    assert.equal(res.status, 200);
+    const responses = await res.json();
+    assert.equal(responses.length, 20);
+    assert.equal(responses[0].result.isError, false);
+    assert.equal(JSON.parse(responses[0].result.content[0].text).app.slug, "bevel");
+    for (const response of responses.slice(1)) {
+      assert.equal(response.result.isError, true);
+      const body = JSON.parse(response.result.content[0].text);
+      assert.match(body.error, /Only one get_app_kit call is allowed per batch/);
+      assert.equal(body.credit.source, "Open UI");
+    }
   });
 
   it("counts one kit request against the daily quota through the Worker route", async () => {

@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { handleApiRequest } from "../src/http/api-router.ts";
 import { BadRequestError, toFacetFilters } from "../src/lib/entry-filters.ts";
 import { getClientKey } from "../src/lib/rate-limit.ts";
 import { D1Repository, FTS_SCAN_CAP, MATCH_CAP } from "../src/repositories/d1-repository.ts";
+import { MAX_OFFSET } from "../src/services/library-service.ts";
+import { createTestContext } from "./fixtures.ts";
 import { bearer, createApp, signIn } from "./helpers.ts";
 
 function seedSearchRows(
@@ -166,7 +169,42 @@ test("addresses in one IPv6 /64 share a per-minute limit", () => {
 });
 
 test("leaving out limit uses the default page size", async () => {
-  const { library } = (await import("./fixtures.ts")).createTestContext();
+  const { library } = createTestContext();
   const page = await library.searchEntries({ limit: null, offset: null });
   assert.equal(page.limit, 24);
+});
+
+test("offsets are capped at MAX_OFFSET and still reach the last full page of the index", async () => {
+  const ctx = createTestContext();
+  const deps = { config: ctx.config, library: ctx.library, guides: ctx.guides, rateLimiter: ctx.apiLimiter };
+  const get = async (path: string) =>
+    (await handleApiRequest(new Request(`https://api.design.aarav.wtf${path}`), deps)).json();
+
+  const entries = await get("/v1/entries?limit=24&offset=999999");
+  assert.equal(entries.offset, MAX_OFFSET);
+  const lastPage = await get("/v1/entries?limit=24&offset=2976");
+  assert.equal(lastPage.offset, 2976);
+  const apps = await get("/v1/apps?limit=50&offset=999999");
+  assert.equal(apps.offset, MAX_OFFSET);
+  const app = await get("/v1/apps/bevel?limit=24&offset=999999");
+  assert.equal(app.entries.offset, MAX_OFFSET);
+
+  const openapi = await get("/openapi.json");
+  for (const path of ["/v1/entries", "/v1/apps", "/v1/apps/{slug}"]) {
+    const offset = openapi.paths[path].get.parameters.find((p: { name: string }) => p.name === "offset");
+    assert.equal(offset.schema.maximum, MAX_OFFSET, path);
+  }
+});
+
+test("single-filter newest pages keep their order from D1", async () => {
+  const app = createApp();
+  seedSearchRows(app.sqlite, 5, { tag: "fade" });
+  const repo = new D1Repository(app.env.DB!);
+  const page = await repo.searchEntries({ tags: ["fade"], sort: "newest", limit: 2, offset: 2 });
+  assert.equal(page.total, 5);
+  assert.equal(page.offset, 2);
+  assert.deepEqual(
+    page.items.map((item) => item.reference_code),
+    ["1000000002", "1000000003"]
+  );
 });

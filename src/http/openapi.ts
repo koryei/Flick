@@ -1,4 +1,5 @@
 import { APP_NAME, APP_VERSION, buildCredit } from "../config.ts";
+import { MAX_OFFSET } from "../services/library-service.ts";
 import type { AppConfig } from "../types.ts";
 
 export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
@@ -43,7 +44,7 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
             })),
             { name: "sort", in: "query", description: "title, app and duration order the newest 500 matches.", schema: { type: "string", enum: ["newest", "title", "app", "duration"] } },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 24 } },
-            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, maximum: MAX_OFFSET, default: 0 } },
           ],
           responses: {
             "200": { description: "Paged interaction entries with GitHub media links and Open UI credit." },
@@ -82,7 +83,7 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
             { name: "q", in: "query", schema: { type: "string" } },
             { name: "category", in: "query", schema: { type: "string" } },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 200, default: 50 } },
-            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, maximum: MAX_OFFSET, default: 0 } },
           ],
           responses: { "200": { description: "Paged app list." } },
         },
@@ -93,7 +94,7 @@ export function buildOpenApiSpec(config: AppConfig): Record<string, unknown> {
           parameters: [
             { name: "slug", in: "path", required: true, schema: { type: "string" } },
             { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 24 } },
-            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+            { name: "offset", in: "query", schema: { type: "integer", minimum: 0, maximum: MAX_OFFSET, default: 0 } },
           ],
           responses: {
             "200": { description: "App metadata and entries." },

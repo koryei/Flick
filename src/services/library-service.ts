@@ -33,6 +33,9 @@ const VALID_SORTS = new Set<SortOrder>(["newest", "title", "app", "duration"]);
 /** Most recordings any app has today is well below this, so one bounded read covers a kit. */
 export const KIT_ENTRY_LIMIT = 200;
 
+/** Deep enough to page the whole current index at the default page size (last offset 2,976). */
+export const MAX_OFFSET = 3000;
+
 export function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   // A missing value means "use the default"; Number(null) would read it as 0.
   if (value === null || value === undefined || value === "") return fallback;
@@ -147,7 +150,7 @@ export class LibraryService {
       has_video: hasVideo,
       sort,
       limit: clampInt(raw.limit, 24, 1, 100),
-      offset: clampInt(raw.offset, 0, 0, 10000),
+      offset: clampInt(raw.offset, 0, 0, MAX_OFFSET),
     };
 
     const result = await this.repo.searchEntries(query);
@@ -179,7 +182,7 @@ export class LibraryService {
       q: raw.q?.trim().slice(0, 80) || undefined,
       category: raw.category?.trim().slice(0, 80) || undefined,
       limit: clampInt(raw.limit, 50, 1, 200),
-      offset: clampInt(raw.offset, 0, 0, 10000),
+      offset: clampInt(raw.offset, 0, 0, MAX_OFFSET),
     });
     return {
       ...result,
@@ -198,7 +201,7 @@ export class LibraryService {
     const entries = await this.repo.getEntriesByAppSlug(
       app.slug,
       clampInt(raw.limit, 24, 1, 100),
-      clampInt(raw.offset, 0, 0, 10000)
+      clampInt(raw.offset, 0, 0, MAX_OFFSET)
     );
     return {
       app: this.toPublicApp(app),

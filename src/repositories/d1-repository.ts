@@ -243,10 +243,16 @@ export class D1Repository implements IndexRepository {
     // One filter, newest first: the total is precomputed and the index is already in order.
     if (!match && ordered.length === 1 && sort === "newest") {
       const [facet, value] = ordered[0].filter;
+      // Pick the page of ids from the facet index first, so skipped rows never
+      // join to entries; then load only the page's entry details.
       const rows = await this.db
         .prepare(
-          `SELECT ${ENTRY_COLUMNS} FROM entry_facets d CROSS JOIN entries e ON e.reference_code = d.reference_code ` +
-            `WHERE d.facet = ? AND d.value = ? ORDER BY d.sort_key, d.reference_code LIMIT ? OFFSET ?`
+          `WITH page AS MATERIALIZED (` +
+            `SELECT sort_key, reference_code FROM entry_facets WHERE facet = ? AND value = ? ` +
+            `ORDER BY sort_key, reference_code LIMIT ? OFFSET ?` +
+          `) ` +
+          `SELECT ${ENTRY_COLUMNS} FROM page CROSS JOIN entries e ON e.reference_code = page.reference_code ` +
+          `ORDER BY page.sort_key, page.reference_code`
         )
         .bind(facet, value, query.limit, query.offset)
         .all<EntryRow>();
