@@ -65,7 +65,7 @@ Is your app or reference here, and you want it gone? Open a pull request on [`gi
 
 ## Credits
 
-Full credit to **[Open UI](https://openui.lol/)** for every reference here. The references, descriptions and `DESIGN.md` notes are by **[21ar](https://github.com/21ar/open-ui)**. Flick claims no rights or license over Open UI's data, videos, images, or notes, and does not copy or re-host any media. App interfaces belong to their respective owners.
+Full credit to **[Open UI](https://openui.lol/)** for every reference here. The references, descriptions and `DESIGN.md` notes are by **[21ar](https://github.com/21ar/open-ui)**. Flick claims no rights or license over Open UI's data, videos, images, or notes, and does not copy or re-host any media. App interfaces belong to their respective owners. Open UI is MIT licensed; its copyright line and license text are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Privacy
 
