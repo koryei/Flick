@@ -439,6 +439,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .requests-table { border-top: 1px solid var(--line); }
 .request-head, .request-row { display: grid; grid-template-columns: minmax(120px, 140px) minmax(120px, 160px) minmax(0, 1fr) minmax(120px, 190px); gap: 8px 18px; align-items: baseline; }
 .request-head { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+.request-head > :last-child { justify-self: end; text-align: right; }
 .request-row { padding: 13px 0; border-bottom: 1px solid var(--line); }
 .request-row:last-child { border-bottom: 0; }
 .request-when { color: var(--ink-soft); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -49,16 +49,16 @@ test("REST requests are summarised without keys, IPs or full text, and clear wor
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
   const body = (await response.json()) as any;
   const source = `aarav-…${key.slice(-4)}`;
-  const longAction = `GET /v1/entries · “${"x".repeat(59)}…”`;
+  const longAction = `Searched “${"x".repeat(59)}…”`;
   assert.equal(body.requests.length, 5);
   assert.deepEqual(
     body.requests.map((r: any) => [r.source, r.action, r.outcome]),
     [
-      [source, "GET /v1/entries/9999999999", "Error: 404 not_found"],
+      [source, "Opened reference 9999999999", "Error: 404 not_found"],
       [source, longAction, "0 results"],
-      [source, "GET /v1/apps/bevel", "0 results"],
-      [source, "GET /v1/entries · “swipe” in Bevel", "0 results"],
-      [source, "GET /v1/apps · “bev”", "1 result"],
+      [source, "Opened the Bevel app", "0 results"],
+      [source, "Searched “swipe” in Bevel", "0 results"],
+      [source, "Searched apps for “bev”", "1 result"],
     ]
   );
   assert.equal(body.requests[1].at, "2026-12-27T12:00:03.000Z");
@@ -168,9 +168,9 @@ test("MCP tool calls log the tool, its search words and result count; set-up mes
   assert.deepEqual(
     body.requests.map((r: any) => [r.source, r.action]),
     [
-      [keySource, "tools/call · get_interaction · code: 1641945550"],
-      [keySource, "tools/call · search_interactions · “paywall” in Bevel"],
-      [keySource, "tools/call · list_apps · “bev”"],
+      [keySource, "Opened reference 1641945550"],
+      [keySource, "Searched “paywall” in Bevel"],
+      [keySource, "Searched apps for “bev”"],
     ]
   );
   assert.match(body.requests[2].outcome, /result/);
@@ -192,7 +192,7 @@ test("MCP tool calls log the tool, its search words and result count; set-up mes
   );
   const updated = (await (await getRequests(app, user)).json()) as any;
   assert.equal(updated.requests[0].source, "Claude Code");
-  assert.equal(updated.requests[0].action, "tools/call · list_categories");
+  assert.equal(updated.requests[0].action, "Listed categories");
   assert.ok(!JSON.stringify(updated).includes(token));
   assert.ok(!JSON.stringify(logRows(app)).includes(token));
 });
@@ -237,12 +237,134 @@ test("request summaries stay bounded and skip set-up messages", async () => {
         { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_app_kit", arguments: { app: "Bevel" } } },
       ]),
     }),
-    new URL(`${MCP}/`),
     64 * 1024
   );
   assert.equal(batch.cost, 2);
   assert.equal(batch.entries.length, 2);
   assert.ok(batch.entries[0].action.length <= ACTION_MAX);
-  assert.match(batch.entries[0].action, /^tools\/call · search_interactions · “swipe/);
-  assert.equal(batch.entries[1].action, "tools/call · get_app_kit · app: Bevel");
+  assert.match(batch.entries[0].action, /^Searched “swipe/);
+  assert.equal(batch.entries[1].action, "Opened the Bevel app kit");
+});
+
+test("plain wording covers every API endpoint and MCP tool, with a fallback for unknown ones", async () => {
+  const api = (path: string) => planApiRequest(new URL(`${API}${path}`)).entries[0].action;
+  assert.deepEqual(
+    [
+      api("/"),
+      api("/v1"),
+      api("/openapi.json"),
+      api("/v1/health"),
+      api("/health"),
+      api("/v1/entries"),
+      api("/v1/entries?q=segmented%20control"),
+      api("/v1/entries?q=checkout&app=Shopify"),
+      api("/v1/entries?app=bevel"),
+      api("/v1/entries/1641945550"),
+      api("/v1/entries/1641945550/guide"),
+      api("/v1/apps"),
+      api("/v1/apps?q=fintech"),
+      api("/v1/apps/duolingo"),
+      api("/v1/apps/duolingo/kit"),
+      api("/v1/tags"),
+      api("/v1/tags?q=spring"),
+      api("/v1/taxonomy"),
+      api("/v1/categories"),
+      api("/api/v1/apps"),
+      api("/v1/not-a-real-endpoint"),
+    ],
+    [
+      "Checked the API",
+      "Checked the API",
+      "Read the API schema",
+      "Checked API health",
+      "Checked API health",
+      "Listed references",
+      "Searched “segmented control”",
+      "Searched “checkout” in Shopify",
+      "Searched in Bevel",
+      "Opened reference 1641945550",
+      "Read the design guide for reference 1641945550",
+      "Listed apps",
+      "Searched apps for “fintech”",
+      "Opened the Duolingo app",
+      "Opened the Duolingo app kit",
+      "Listed tags",
+      "Searched tags for “spring”",
+      "Listed filters",
+      "Listed categories",
+      "Listed apps",
+      "Made an API request",
+    ]
+  );
+
+  const mcp = async (message: unknown) => {
+    const plan = await planMcpRequest(
+      new Request(`${MCP}/`, { method: "POST", body: JSON.stringify(message) }),
+      64 * 1024
+    );
+    return plan.entries[0]?.action;
+  };
+  const tool = (name: string, args: Record<string, unknown> = {}) =>
+    mcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } });
+
+  assert.deepEqual(
+    await Promise.all([
+      tool("search_interactions", { query: "checkout", app: "Shopify" }),
+      tool("search_interactions", { query: "segmented control" }),
+      tool("search_interactions", { app: "bevel" }),
+      tool("search_interactions"),
+      tool("get_interaction", { reference_code: "1641945550" }),
+      tool("get_interaction"),
+      tool("get_design_guide", { reference_code: "1641945550" }),
+      tool("get_design_guide", { app: "linear" }),
+      tool("get_design_guide"),
+      tool("get_app_kit", { app: "duolingo" }),
+      tool("get_app_kit"),
+      tool("list_apps"),
+      tool("list_apps", { query: "fintech" }),
+      tool("list_tags"),
+      tool("list_tags", { query: "spring" }),
+      tool("list_taxonomy"),
+      tool("list_categories"),
+      tool("made_up_tool", { query: "x" }),
+      mcp({ jsonrpc: "2.0", id: 1, method: "resources/list" }),
+      mcp({ jsonrpc: "2.0", id: 1, method: "resources/read", params: { uri: "flick://about" } }),
+      mcp({ jsonrpc: "2.0", id: 1, method: "resources/read", params: { uri: "flick://other" } }),
+      mcp({ jsonrpc: "2.0", id: 1, method: "unknown/method" }),
+      mcp({ jsonrpc: "2.0", id: 1 }),
+    ]),
+    [
+      "Searched “checkout” in Shopify",
+      "Searched “segmented control”",
+      "Searched in Bevel",
+      "Listed references",
+      "Opened reference 1641945550",
+      "Opened a reference",
+      "Read the design guide for reference 1641945550",
+      "Read the design guide for Linear",
+      "Read a design guide",
+      "Opened the Duolingo app kit",
+      "Opened an app kit",
+      "Listed apps",
+      "Searched apps for “fintech”",
+      "Listed tags",
+      "Searched tags for “spring”",
+      "Listed filters",
+      "Listed categories",
+      "Used an unknown tool",
+      "Listed resources",
+      "Read the attribution policy",
+      "Read a resource",
+      "Made an MCP request",
+      "Sent an invalid MCP request",
+    ]
+  );
+
+  const getInfo = await planMcpRequest(new Request(`${MCP}/`), 64 * 1024);
+  assert.equal(getInfo.entries[0].action, "Opened the MCP server info");
+  const malformed = await planMcpRequest(
+    new Request(`${MCP}/`, { method: "POST", body: "{" }),
+    64 * 1024
+  );
+  assert.equal(malformed.entries[0].action, "Made an MCP request");
 });

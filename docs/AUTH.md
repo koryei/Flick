@@ -35,8 +35,8 @@ extra calls return a tool error and still count. Going over returns HTTP 429 wit
 
 **Request history.** Each account keeps its last 200 counted requests, newest first, as a ring
 buffer in one row per request (`db/requests.sql`). A row records the time, which connected app
-(client name) or API key (prefix and last 4) made the request, what it did (tool or endpoint plus
-search words, app or reference code, truncated) and the outcome (result count or error). Keys,
+(client name) or API key (prefix and last 4) made the request, what it did in plain words
+(including search words, app or reference code, truncated) and the outcome (result count or error). Keys,
 tokens, IP addresses and full request bodies are never stored there. Rows are visible only to
 the signed-in account on its account page, and can be cleared there. Set-up messages,
 unauthenticated requests and refused 429s are never logged; a failed log write does not fail the

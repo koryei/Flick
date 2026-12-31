@@ -82,6 +82,6 @@ Answers are marked `Cache-Control: private`, so shared caches don’t keep them.
 - Videos, images and notes load from GitHub, so GitHub can see those requests.
 - GitHub sign-in requests zero OAuth scopes and stores only your GitHub numeric ID, login, display name, and avatar URL.
 - Flick counts how many requests you make each day.
-- Flick also keeps your last 200 counted requests so you can see what your keys and connected apps were used for. Each entry stores the time, which key (prefix and last 4) or connected app (client name) made it, what was asked (tool or endpoint plus search words, app or reference code, truncated) and the result count or error. You can view and clear them on your [account page](https://design.koryei.tech/account). API keys, tokens, IP addresses and full request bodies are never stored in this history.
+- Flick also keeps your last 200 counted requests so you can see what your keys and connected apps were used for. Each entry stores the time, which key (prefix and last 4) or connected app (client name) made it, what it did in plain words (including search words, app or reference code, truncated) and the result count or error. You can view and clear them on your [account page](https://design.koryei.tech/account). API keys, tokens, IP addresses and full request bodies are never stored in this history.
 - Session tokens, API keys, and connected apps' codes and tokens are stored only as SHA-256 hashes.
 - Indexed descriptions and `DESIGN.md` guides are treated strictly as untrusted reference data in both the UI and MCP responses.

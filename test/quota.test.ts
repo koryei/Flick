@@ -140,7 +140,7 @@ test("a mixed MCP batch charges only its counted calls and skips set-up messages
   assert.equal(((await (await user.get()).json()) as any).usage.used, 2);
   const logs = await app.sqlite.prepare("SELECT action, outcome FROM request_log ORDER BY slot").all() as any[];
   assert.equal(logs.length, 2);
-  assert.ok(logs.every((row) => row.action === "tools/call · list_tags · “swipe”"));
+  assert.ok(logs.every((row) => row.action === "Searched tags for “swipe”"));
 });
 
 test("the bonus raises the limit to 1000 for 7 UTC days, then drops back", async () => {

@@ -134,7 +134,7 @@ export async function withApiKey(
     credential = accessToken
       ? await accessTokenCredential(deps.repo, accessToken, login!.resource)
       : await keyCredential(deps.repo, key!);
-    plan = isMcp ? await planMcpRequest(request, url, MAX_BODY_BYTES) : planApiRequest(url);
+    plan = isMcp ? await planMcpRequest(request, MAX_BODY_BYTES) : planApiRequest(url);
     result = await chargeRequest(credential, plan.cost, now);
   } catch (err) {
     // If usage cannot be counted (for example the free database allowance ran

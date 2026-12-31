@@ -104,22 +104,69 @@ function normalizedPath(pathname: string): string {
   return cleanText(path.replace(/\/+$/, "") || "/", 120);
 }
 
-function searchDetail(query: unknown, app: unknown): string {
+/** Turns an app name or slug into a readable label without changing deliberate capitals. */
+function displayName(value: unknown, max = 60): string {
+  const text = cleanText(value, max);
+  if (!text) return "";
+  return text
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .map((word) => (/[A-Z]/.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(" ");
+}
+
+function searchAction(query: unknown, app: unknown): string {
   const term = cleanText(query, 60);
-  const appName = cleanText(app, 40);
-  if (term && appName) return `“${term}” in ${appName}`;
-  if (term) return `“${term}”`;
-  if (appName) return `app: ${appName}`;
-  return "";
+  const appName = displayName(app, 40);
+  if (term && appName) return `Searched “${term}” in ${appName}`;
+  if (term) return `Searched “${term}”`;
+  if (appName) return `Searched in ${appName}`;
+  return "Listed references";
+}
+
+function apiActionFor(path: string, params: URLSearchParams): string {
+  if (path === "/" || path === "/v1") return "Checked the API";
+  if (path === "/openapi.json") return "Read the API schema";
+  if (path === "/v1/health" || path === "/health") return "Checked API health";
+  if (path === "/v1/entries") return searchAction(params.get("q"), params.get("app"));
+
+  const guide = path.match(/^\/v1\/entries\/([^/]+)\/guide$/);
+  if (guide) {
+    const code = cleanText(guide[1], 40);
+    return code ? `Read the design guide for reference ${code}` : "Read a design guide";
+  }
+  const entry = path.match(/^\/v1\/entries\/([^/]+)$/);
+  if (entry) {
+    const code = cleanText(entry[1], 40);
+    return code ? `Opened reference ${code}` : "Opened a reference";
+  }
+  if (path === "/v1/apps") {
+    const term = cleanText(params.get("q"), 60);
+    return term ? `Searched apps for “${term}”` : "Listed apps";
+  }
+  const kit = path.match(/^\/v1\/apps\/([^/]+)\/kit$/);
+  if (kit) {
+    const appName = displayName(kit[1], 60);
+    return appName ? `Opened the ${appName} app kit` : "Opened an app kit";
+  }
+  const app = path.match(/^\/v1\/apps\/([^/]+)$/);
+  if (app) {
+    const appName = displayName(app[1], 60);
+    return appName ? `Opened the ${appName} app` : "Opened an app";
+  }
+  if (path === "/v1/tags") {
+    const term = cleanText(params.get("q"), 60);
+    return term ? `Searched tags for “${term}”` : "Listed tags";
+  }
+  if (path === "/v1/taxonomy") return "Listed filters";
+  if (path === "/v1/categories") return "Listed categories";
+  return "Made an API request";
 }
 
 export function apiAction(url: URL): string {
-  const path = normalizedPath(url.pathname);
-  const params = url.searchParams;
-  let detail = "";
-  if (path === "/v1/entries") detail = searchDetail(params.get("q"), params.get("app"));
-  else if (path === "/v1/apps" || path === "/v1/tags") detail = searchDetail(params.get("q"), null);
-  return truncate(`GET ${path}${detail ? ` · ${detail}` : ""}`, ACTION_MAX);
+  return truncate(apiActionFor(normalizedPath(url.pathname), url.searchParams), ACTION_MAX);
 }
 
 const MCP_SETUP_METHODS = new Set(["initialize", "tools/list", "ping"]);
@@ -131,50 +178,60 @@ export function isMcpSetupMessage(message: unknown): boolean {
   return MCP_SETUP_METHODS.has(msg.method) || msg.method.startsWith("notifications/");
 }
 
-function toolDetail(name: string, args: JsonObject): string {
+function toolAction(name: string, args: JsonObject): string {
   switch (name) {
     case "search_interactions":
-      return searchDetail(args.query, args.app);
+      return searchAction(args.query, args.app);
     case "get_interaction": {
       const code = cleanText(args.reference_code, 40);
-      return code ? `code: ${code}` : "";
+      return code ? `Opened reference ${code}` : "Opened a reference";
     }
     case "get_design_guide": {
       const code = cleanText(args.reference_code, 40);
-      if (code) return `code: ${code}`;
-      const app = cleanText(args.app, 40);
-      return app ? `app: ${app}` : "";
+      if (code) return `Read the design guide for reference ${code}`;
+      const appName = displayName(args.app, 40);
+      return appName ? `Read the design guide for ${appName}` : "Read a design guide";
     }
     case "get_app_kit": {
-      const app = cleanText(args.app, 40);
-      return app ? `app: ${app}` : "";
+      const appName = displayName(args.app, 60);
+      return appName ? `Opened the ${appName} app kit` : "Opened an app kit";
     }
-    case "list_apps":
+    case "list_apps": {
+      const query = cleanText(args.query, 60);
+      return query ? `Searched apps for “${query}”` : "Listed apps";
+    }
     case "list_tags": {
       const query = cleanText(args.query, 60);
-      return query ? `“${query}”` : "";
+      return query ? `Searched tags for “${query}”` : "Listed tags";
     }
+    case "list_taxonomy":
+      return "Listed filters";
+    case "list_categories":
+      return "Listed categories";
     default:
-      return "";
+      return "Used an unknown tool";
   }
 }
 
 function mcpAction(message: unknown): string {
   const msg = asObject(message);
-  if (!msg) return "invalid message";
-  const method = typeof msg.method === "string" ? cleanText(msg.method, 60) : "";
-  if (msg.jsonrpc !== "2.0" || !method) {
-    return truncate(method ? `invalid request · ${method}` : "invalid request", ACTION_MAX);
+  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
+    return "Sent an invalid MCP request";
   }
+  const method = cleanText(msg.method, 60);
+  if (!method) return "Sent an invalid MCP request";
   if (method === "tools/call") {
     const params = asObject(msg.params) ?? {};
     const name = typeof params.name === "string" ? cleanText(params.name, 60) : "";
     const args = asObject(params.arguments) ?? {};
-    const detail = name ? toolDetail(name, args) : "";
-    const base = name ? `tools/call · ${name}` : "tools/call";
-    return truncate(`${base}${detail ? ` · ${detail}` : ""}`, ACTION_MAX);
+    return truncate(toolAction(name, args), ACTION_MAX);
   }
-  return truncate(method, ACTION_MAX);
+  if (method === "resources/list") return "Listed resources";
+  if (method === "resources/read") {
+    const uri = cleanText(asObject(msg.params)?.uri, 80);
+    return uri === "flick://about" ? "Read the attribution policy" : "Read a resource";
+  }
+  return "Made an MCP request";
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -295,9 +352,8 @@ export function planApiRequest(url: URL): RequestPlan {
   };
 }
 
-export async function planMcpRequest(request: Request, url: URL, maxBodyBytes: number): Promise<RequestPlan> {
-  const path = normalizedPath(url.pathname);
-  const fallbackAction = truncate(`${request.method} ${path}`, ACTION_MAX);
+export async function planMcpRequest(request: Request, maxBodyBytes: number): Promise<RequestPlan> {
+  const fallbackAction = request.method === "GET" ? "Opened the MCP server info" : "Made an MCP request";
   if (request.method !== "POST") {
     return singleResponsePlan({ action: fallbackAction }, false);
   }
