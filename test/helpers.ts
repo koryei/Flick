@@ -6,7 +6,7 @@ import type { D1Database, D1PreparedStatement, Env } from "../src/types.ts";
 /** A stand-in for Cloudflare D1 that runs the real SQL on in-memory SQLite. */
 export function createTestDatabase() {
   const sqlite = new DatabaseSync(":memory:");
-  for (const file of ["schema.sql", "oauth.sql"]) sqlite.exec(readFileSync(new URL(`../db/${file}`, import.meta.url), "utf8"));
+  for (const file of ["schema.sql", "oauth.sql", "requests.sql"]) sqlite.exec(readFileSync(new URL(`../db/${file}`, import.meta.url), "utf8"));
   const prepare = (query: string, values: any[] = []): D1PreparedStatement => ({
     bind: (...next) => prepare(query, next),
     first: async <T>() => (sqlite.prepare(query).all(...values)[0] ?? null) as T | null,

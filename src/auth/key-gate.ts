@@ -6,7 +6,9 @@ import { issuerFor, requestResource, resourceMetadataUrl } from "../oauth/addres
 import { ACCESS_PATTERN, ACCESS_PREFIX } from "../oauth/service.ts";
 import type { AppConfig } from "../types.ts";
 import { siteUrlFor } from "./domains.ts";
-import { accessTokenCredential, chargeRequest, KEY_PATTERN, keyCredential, readApiKey, readBearer } from "./keys.ts";
+import { accessTokenCredential, chargeRequest, KEY_PATTERN, keyCredential, readApiKey, readBearer, type ChargeResult, type Credential } from "./keys.ts";
+import { REQUEST_LOG_SIZE } from "./quota.ts";
+import { normalizeSource, planApiRequest, planMcpRequest, type RequestPlan } from "./request-log.ts";
 import type { AuthRepository } from "./repository.ts";
 
 export interface GateDeps {
@@ -25,21 +27,6 @@ function isPublic(request: Request, isMcp: boolean): boolean {
   if (isMcp || (request.method !== "GET" && request.method !== "HEAD")) return false;
   const path = new URL(request.url).pathname.replace(/\/+$/, "");
   return path === "/openapi.json" || path === "/api/openapi.json";
-}
-
-/** A JSON-RPC batch carries many calls in one request, so each one is counted. */
-async function requestCost(request: Request, isMcp: boolean): Promise<number> {
-  if (!isMcp || request.method !== "POST") return 1;
-  try {
-    const text = await request.clone().text();
-    // The MCP server rejects an oversized body without running anything.
-    if (text.length > MAX_BODY_BYTES) return 1;
-    const body: unknown = JSON.parse(text);
-    // The MCP server rejects batches over 20, so there is no need to charge more.
-    return Array.isArray(body) ? Math.min(Math.max(body.length, 1), 20) : 1;
-  } catch {
-    return 1;
-  }
 }
 
 function refuse(
@@ -84,6 +71,27 @@ function challenge(login: McpLogin | null, error?: "invalid_token"): Record<stri
   return { "WWW-Authenticate": details.length ? `Bearer ${details.join(", ")}` : "Bearer" };
 }
 
+/** One row per counted request in the account's ring buffer. A failed write never fails the request. */
+async function recordRequestLog(
+  repo: AuthRepository,
+  plan: RequestPlan,
+  result: Extract<ChargeResult, { status: "ok" }>,
+  source: string,
+  now: number,
+  outcomes: string[]
+): Promise<void> {
+  if (plan.entries.length === 0) return;
+  const start = (((result.slotCursor - plan.cost) % REQUEST_LOG_SIZE) + REQUEST_LOG_SIZE) % REQUEST_LOG_SIZE;
+  try {
+    for (let i = 0; i < plan.entries.length; i++) {
+      const slot = (start + i) % REQUEST_LOG_SIZE;
+      await repo.logRequest(result.userId, slot, now, source, plan.entries[i].action, outcomes[i] ?? "OK");
+    }
+  } catch (err) {
+    console.error("Request log write failed", err);
+  }
+}
+
 export async function withApiKey(
   request: Request,
   isMcp: boolean,
@@ -119,12 +127,15 @@ export async function withApiKey(
   if (!wellFormed) return invalid();
 
   const now = deps.now();
-  let result;
+  let credential: Credential | null = null;
+  let plan: RequestPlan;
+  let result: ChargeResult;
   try {
-    const credential = accessToken
+    credential = accessToken
       ? await accessTokenCredential(deps.repo, accessToken, login!.resource)
       : await keyCredential(deps.repo, key!);
-    result = await chargeRequest(credential, await requestCost(request, isMcp), now);
+    plan = isMcp ? await planMcpRequest(request, MAX_BODY_BYTES) : planApiRequest(url);
+    result = await chargeRequest(credential, plan.cost, now);
   } catch (err) {
     // If usage cannot be counted (for example the free database allowance ran
     // out), refuse rather than serve uncounted traffic.
@@ -141,6 +152,7 @@ export async function withApiKey(
     "X-Quota-Reset": resetsAt,
   };
   if (result.status === "over_quota") {
+    // Refused requests are not charged and never enter the request log.
     return refuse(
       isMcp,
       deps,
@@ -151,5 +163,32 @@ export async function withApiKey(
     );
   }
 
-  return makePrivate(await handler(request, checked), quotaHeaders);
+  // Free MCP set-up messages are neither logged nor charged.
+  if (plan.cost <= 0) {
+    return makePrivate(await handler(request, checked), quotaHeaders);
+  }
+
+  let source = "Unknown";
+  try {
+    source = normalizeSource(await credential!.describe(now));
+  } catch (err) {
+    console.error("Request source lookup failed", err);
+  }
+
+  let response: Response;
+  try {
+    response = await handler(request, checked);
+  } catch (err) {
+    await recordRequestLog(deps.repo, plan, result, source, now, plan.entries.map(() => "Error: internal_error"));
+    throw err;
+  }
+
+  let outcomes: string[] = [];
+  try {
+    outcomes = await plan.summarize(response);
+  } catch (err) {
+    console.error("Request summary failed", err);
+  }
+  await recordRequestLog(deps.repo, plan, result, source, now, outcomes);
+  return makePrivate(response, quotaHeaders);
 }

@@ -4,6 +4,7 @@ export const DAILY_LIMIT = 500;
 export const BONUS_LIMIT = 1000;
 export const BONUS_DAYS = 7;
 export const MAX_KEYS_PER_USER = 10;
+export const REQUEST_LOG_SIZE = 200;
 
 const DAY_MS = 86_400_000;
 

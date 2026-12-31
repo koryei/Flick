@@ -1,7 +1,7 @@
 /** Every database query for accounts, sessions, keys and quotas. No rules here. */
 import type { D1Database } from "../types.ts";
 import type { Domain } from "./domains.ts";
-import { BONUS_LIMIT, DAILY_LIMIT, MAX_KEYS_PER_USER } from "./quota.ts";
+import { BONUS_LIMIT, DAILY_LIMIT, MAX_KEYS_PER_USER, REQUEST_LOG_SIZE } from "./quota.ts";
 
 export interface User {
   id: number;
@@ -34,8 +34,18 @@ export interface NewKey extends KeySummary {
 }
 
 export interface Charge {
+  user_id: number;
   usage_count: number;
   bonus_until: number;
+  /** The next slot to write in the account's 200-entry request log ring. */
+  request_slot: number;
+}
+
+export interface RequestLogRow {
+  created_at: number;
+  source: string;
+  action: string;
+  outcome: string;
 }
 
 const USER_COLUMNS =
@@ -124,15 +134,17 @@ export class AuthRepository {
    */
   private async charge(owner: string, ownerValues: unknown[], cost: number, day: string, now: number): Promise<Charge | null> {
     // A later stored day wins, so a slightly-behind clock cannot reset the counter.
+    // The request-log slot advances in the same row update, so it costs no extra write.
     return this.db
       .prepare(
         `UPDATE users SET
            usage_count = CASE WHEN usage_day >= ?1 THEN usage_count + ?2 ELSE ?2 END,
-           usage_day = MAX(usage_day, ?1)
+           usage_day = MAX(usage_day, ?1),
+           request_slot = (request_slot + ?2) % ${REQUEST_LOG_SIZE}
          WHERE id = (${owner})
            AND (CASE WHEN usage_day >= ?1 THEN usage_count ELSE 0 END) + ?2
                <= (CASE WHEN bonus_until > ?3 THEN ${BONUS_LIMIT} ELSE ${DAILY_LIMIT} END)
-         RETURNING usage_count, bonus_until`
+         RETURNING id AS user_id, usage_count, bonus_until, request_slot`
       )
       .bind(day, cost, now, ...ownerValues)
       .first<Charge>();
@@ -177,5 +189,58 @@ export class AuthRepository {
       .bind(userId, month, until)
       .first<{ id: number }>();
     return row !== null;
+  }
+
+  async findAccessTokenClientName(tokenHash: string, resource: string, now: number): Promise<string | null> {
+    const row = await this.db
+      .prepare(
+        `SELECT client_name FROM oauth_grants
+         WHERE access_hash = ?1 AND resource = ?2 AND access_expires_at > ?3`
+      )
+      .bind(tokenHash, resource, now)
+      .first<{ client_name: string }>();
+    return row?.client_name ?? null;
+  }
+
+  /** One upsert into the account's ring buffer, overwriting that slot's previous request. */
+  async logRequest(
+    userId: number,
+    slot: number,
+    createdAt: number,
+    source: string,
+    action: string,
+    outcome: string
+  ): Promise<void> {
+    await this.db
+      .prepare(
+        `INSERT INTO request_log (user_id, slot, created_at, source, action, outcome)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT (user_id, slot) DO UPDATE SET
+           created_at = excluded.created_at,
+           source = excluded.source,
+           action = excluded.action,
+           outcome = excluded.outcome`
+      )
+      .bind(userId, slot, createdAt, source, action, outcome)
+      .all();
+  }
+
+  /** Newest first, always limited to the owner's own rows. */
+  async listRequests(userId: number): Promise<RequestLogRow[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT created_at, source, action, outcome FROM request_log
+         WHERE user_id = ?1
+         ORDER BY created_at DESC, slot DESC
+         LIMIT ${REQUEST_LOG_SIZE}`
+      )
+      .bind(userId)
+      .all<RequestLogRow>();
+    return results;
+  }
+
+  /** Scoped to the owner, so one user can never clear another's history. */
+  async clearRequests(userId: number): Promise<void> {
+    await this.db.prepare(`DELETE FROM request_log WHERE user_id = ?1`).bind(userId).all();
   }
 }

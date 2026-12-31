@@ -85,20 +85,62 @@ test("parallel requests cannot go over the limit", async () => {
   assert.equal(statuses.filter((s) => s === 429).length, 15);
 });
 
-test("each call in an MCP batch is counted, and MCP refusals are JSON-RPC errors", async () => {
+test("each counted call in an MCP batch is counted, and MCP refusals are JSON-RPC errors", async () => {
   const { app, user, key } = await setup();
   const rpc = (body: unknown) =>
     app.call(`${SITE}/mcp`, { method: "POST", headers: bearer(key), body: JSON.stringify(body) });
-  const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
+  const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_categories", arguments: {} } };
 
-  assert.equal((await rpc([ping, ping, ping])).status, 200);
+  assert.equal((await rpc([call, call, call])).status, 200);
   assert.equal(((await (await user.get()).json()) as any).usage.used, 3);
 
   use(app, 498);
-  const refused = await rpc([ping, ping, ping]);
+  const refused = await rpc([call, call, call]);
   assert.equal(refused.status, 429);
   assert.equal(((await refused.json()) as any).error.data.error, "daily_quota_exceeded");
-  assert.equal((await rpc([ping, ping])).status, 200);
+  assert.equal((await rpc([call, call])).status, 200);
+});
+
+test("MCP set-up messages are free, not logged, but still need a valid sign-in and rate limit", async () => {
+  const { app, user, key } = await setup();
+  const rpc = (body: unknown, headers: Record<string, string> = bearer(key)) =>
+    app.call(`${SITE}/mcp`, { method: "POST", headers, body: JSON.stringify(body) });
+  const setupMessages = [
+    { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
+    { jsonrpc: "2.0", id: 2, method: "tools/list" },
+    { jsonrpc: "2.0", id: 3, method: "ping" },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+  ];
+  app.sqlite.prepare("UPDATE users SET usage_day = ?, usage_count = 500").run(new Date().toISOString().slice(0, 10));
+
+  // Even at the daily limit, connection set-up still works.
+  for (const message of setupMessages) {
+    const status = (await rpc(message)).status;
+    assert.ok(status === 200 || status === 202, `${message.method} returned ${status}`);
+  }
+  assert.equal((await rpc(setupMessages)).status, 200);
+  assert.equal(((await (await user.get()).json()) as any).usage.used, 500);
+  assert.equal((await app.sqlite.prepare("SELECT COUNT(*) AS n FROM request_log").get() as any).n, 0);
+
+  // Without a sign-in it is still refused, and the per-minute limit still applies.
+  assert.equal((await rpc(setupMessages[1], {})).status, 401);
+  app.env.MCP_RATE_LIMITER = { limit: async () => ({ success: false }) };
+  const limited = await rpc(setupMessages[2]);
+  assert.equal(limited.status, 429);
+  assert.equal((app.sqlite.prepare("SELECT COUNT(*) AS n FROM request_log").get() as { n: number }).n, 0);
+});
+
+test("a mixed MCP batch charges only its counted calls and skips set-up messages", async () => {
+  const { app, user, key } = await setup();
+  const rpc = (body: unknown) =>
+    app.call(`${SITE}/mcp`, { method: "POST", headers: bearer(key), body: JSON.stringify(body) });
+  const call = { jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "list_tags", arguments: { query: "swipe" } } };
+  const body = [{ jsonrpc: "2.0", id: 1, method: "ping" }, call, { jsonrpc: "2.0", method: "notifications/initialized" }, call];
+  assert.equal((await rpc(body)).status, 200);
+  assert.equal(((await (await user.get()).json()) as any).usage.used, 2);
+  const logs = await app.sqlite.prepare("SELECT action, outcome FROM request_log ORDER BY slot").all() as any[];
+  assert.equal(logs.length, 2);
+  assert.ok(logs.every((row) => row.action === "Searched tags for “swipe”"));
 });
 
 test("the bonus raises the limit to 1000 for 7 UTC days, then drops back", async () => {

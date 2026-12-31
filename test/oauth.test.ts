@@ -95,7 +95,13 @@ async function connect(app: App = createApp(), githubId = 1) {
 }
 
 const listTools = { jsonrpc: "2.0", id: 1, method: "tools/list" };
-const callMcp = (app: App, token: string, url = MCP, body: unknown = listTools) =>
+const countedCall = {
+  jsonrpc: "2.0",
+  id: 1,
+  method: "tools/call",
+  params: { name: "list_categories", arguments: {} },
+};
+const callMcp = (app: App, token: string, url = MCP, body: unknown = countedCall) =>
   app.call(url, { method: "POST", headers: bearer(token), body: JSON.stringify(body) });
 
 const refresh = (app: App, clientId: string, refreshToken: string, extra: Record<string, string> = {}) =>

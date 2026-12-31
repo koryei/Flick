@@ -23,12 +23,24 @@ account is one user across domains, with one shared quota.
 | Connected apps per user | 20 |
 | App sign-ins and token refreshes per user per UTC day | 200 |
 | Burst limit per IP address (unchanged) | 60 a minute for REST, 30 for MCP |
+| Requests kept in each account's history | 200 (ring buffer) |
 
-Every request with a valid key or app login counts, including ones that end in an error. MCP
-set-up messages (`initialize`, `tools/list`) count too, and each message in a
-batch counts separately. An MCP batch may include at most one `get_app_kit` call;
+Every request with a valid key or app login counts, including ones that end in an error, except
+MCP connection set-up messages: `initialize`, `tools/list`, `ping`, and notifications
+(`notifications/*`) are free and are not logged. They still need a valid key or app login and
+still pass the per-IP rate limit. Each counted message in a batch counts separately; set-up
+messages in the same batch do not. An MCP batch may include at most one `get_app_kit` call;
 extra calls return a tool error and still count. Going over returns HTTP 429 with
-`Retry-After` and `X-Quota-Reset`. A refused request is not counted.
+`Retry-After` and `X-Quota-Reset`. A refused request is not counted and is not logged.
+
+**Request history.** Each account keeps its last 200 counted requests, newest first, as a ring
+buffer in one row per request (`db/requests.sql`). A row records the time, which connected app
+(client name) or API key (prefix and last 4) made the request, what it did in plain words
+(including search words, app or reference code, truncated) and the outcome (result count or error). Keys,
+tokens, IP addresses and full request bodies are never stored there. Rows are visible only to
+the signed-in account on its account page, and can be cleared there. Set-up messages,
+unauthenticated requests and refused 429s are never logged; a failed log write does not fail the
+request.
 
 ## Browser login for AI tools
 
@@ -123,6 +135,18 @@ run `cf:d1:remote` for this, because it also rebuilds the whole index.
 npx wrangler d1 execute flick --remote --file=db/oauth.sql
 ```
 
+**Adding request history to a database that is already live:** run only
+`db/requests.sql`, once. It adds one column to `users` (`request_slot`, default
+0) and one table (`request_log`), and changes nothing that exists. Do not run
+`cf:d1:remote` for this, because it also rebuilds the whole index.
+
+```bash
+npx wrangler d1 execute flick --remote --file=db/requests.sql
+```
+
+Fresh local or remote setups run `db/schema.sql`, `db/oauth.sql`,
+`db/requests.sql`, then the seed.
+
 ### Trying sign-in locally
 
 Make an OAuth app with callback `http://localhost:8787/auth/github/callback`,
@@ -152,11 +176,15 @@ Cloudflare redirect rules for `koryei.tech` or `aarav.wtf`.
 
 ## Free tier capacity
 
-Counting one request costs one Worker request, about 3 D1 row reads and 1 D1
-row write for the key lookup and daily counter. The 100,000 Worker requests and
-100,000 row writes daily caps both allow about **100,000 requests a day**, which
-is 200 people using their full 500. Sign-ins, key changes and re-seeding the
-index come out of the same allowance.
+Counting one request costs one Worker request, about 3 D1 row reads and 2 D1
+row writes: the daily counter on the user row (which also advances the request
+log slot) plus at most one row in the 200-entry request log. The 100,000 Worker
+requests cap allows 100,000 requests a day, but the 100,000 row writes daily cap
+allows about **50,000 counted requests a day**, which is 100 people using their
+full 500. MCP set-up messages, unauthenticated requests and refused 429s add no
+row writes. Sign-ins, key changes, clearing a request history (up to 200 row
+deletes at once) and re-seeding the index come out of the same allowance. The
+account page's Requests tab reads at most 200 rows per visit.
 
 Search reads are bounded. Measured with Wrangler's local D1 loaded from
 `db/schema.sql` and `db/seed.sql`:

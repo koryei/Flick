@@ -32,7 +32,10 @@ addresses.
 
 Browsing needs no account, and the website has no ads or analytics. If you sign in, Flick
 stores your public GitHub profile, the apps you connected, a fingerprint of each key and
-app login (never the real thing) and how many requests you make each day.
+app login (never the real thing) and how many requests you make each day. It also keeps your
+last 200 requests, including search words, so you can see what they were used for on your
+account page, and you can clear them there. Keys, tokens and IP addresses are never stored in
+that history.
 
 ## Ask for a removal
 

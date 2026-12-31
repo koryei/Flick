@@ -2,6 +2,7 @@
 import { hashToken, randomToken } from "./crypto.ts";
 import type { Domain } from "./domains.ts";
 import { dailyLimit, nextUtcMidnight, utcDay } from "./quota.ts";
+import { appSource, keySource } from "./request-log.ts";
 import type { AuthRepository, Charge, User } from "./repository.ts";
 
 export const KEY_PATTERN = /^(aarav|koryei)-[A-Za-z0-9_-]{43}$/;
@@ -29,7 +30,7 @@ export function readApiKey(request: Request): string | null {
 }
 
 export type ChargeResult =
-  | { status: "ok"; limit: number; used: number; resetAt: number }
+  | { status: "ok"; limit: number; used: number; resetAt: number; userId: number; slotCursor: number }
   | { status: "over_quota"; limit: number; used: number; resetAt: number }
   | { status: "invalid_key" };
 
@@ -37,13 +38,17 @@ export type ChargeResult =
 export interface Credential {
   charge(cost: number, day: string, now: number): Promise<Charge | null>;
   owner(now: number): Promise<User | null>;
+  /** How the request log should name this caller: connected app name, or key prefix + last 4. */
+  describe(now: number): Promise<string>;
 }
 
 export async function keyCredential(repo: AuthRepository, key: string): Promise<Credential> {
   const hash = await hashToken(key);
+  const source = keySource(key);
   return {
     charge: (cost, day, now) => repo.chargeKey(hash, cost, day, now),
     owner: () => repo.findKeyUser(hash),
+    describe: async () => source,
   };
 }
 
@@ -52,15 +57,32 @@ export async function accessTokenCredential(repo: AuthRepository, token: string,
   return {
     charge: (cost, day, now) => repo.chargeAccessToken(hash, resource, cost, day, now),
     owner: (now) => repo.findAccessTokenUser(hash, resource, now),
+    describe: async (now) => appSource(await repo.findAccessTokenClientName(hash, resource, now)),
   };
 }
 
 export async function chargeRequest(credential: Credential, cost: number, now: number): Promise<ChargeResult> {
   const day = utcDay(now);
   const resetAt = nextUtcMidnight(now);
+
+  // MCP set-up messages are free, but still need a valid sign-in and a quota reading.
+  if (cost <= 0) {
+    const user = await credential.owner(now);
+    if (!user) return { status: "invalid_key" };
+    const used = user.usage_day >= day ? user.usage_count : 0;
+    return { status: "ok", used, limit: dailyLimit(user.bonus_until, now), resetAt, userId: user.id, slotCursor: 0 };
+  }
+
   const charged = await credential.charge(cost, day, now);
   if (charged) {
-    return { status: "ok", used: charged.usage_count, limit: dailyLimit(charged.bonus_until, now), resetAt };
+    return {
+      status: "ok",
+      used: charged.usage_count,
+      limit: dailyLimit(charged.bonus_until, now),
+      resetAt,
+      userId: charged.user_id,
+      slotCursor: charged.request_slot,
+    };
   }
 
   // Refused: find out whether the credential is unknown or the day's allowance is spent.

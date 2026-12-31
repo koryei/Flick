@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "cf:dev": "wrangler dev --local",
     "cf:dev:api": "wrangler dev --local --config wrangler.api.jsonc",
-    "cf:d1:local": "wrangler d1 execute flick --local --file=db/schema.sql && wrangler d1 execute flick --local --file=db/oauth.sql && wrangler d1 execute flick --local --file=db/seed.sql",
+    "cf:d1:local": "wrangler d1 execute flick --local --file=db/schema.sql && wrangler d1 execute flick --local --file=db/oauth.sql && (wrangler d1 execute flick --local --file=db/requests.sql || true) && wrangler d1 execute flick --local --file=db/seed.sql",
     "cf:d1:remote": "wrangler d1 execute flick --remote --file=db/schema.sql && wrangler d1 execute flick --remote --file=db/oauth.sql && wrangler d1 execute flick --remote --file=db/seed.sql",
     "cf:deploy": "wrangler deploy && wrangler deploy --config wrangler.api.jsonc"
   },
