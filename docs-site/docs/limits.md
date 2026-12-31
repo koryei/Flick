@@ -30,9 +30,12 @@ Keep it secret. If it leaks, click **Delete** next to it and create another. You
 
 ## What counts
 
-Every signed-in request counts, even one that ends in an error. Your AI tool also uses
-a few requests to connect. Each message in a batch counts. Requests refused for going over a
-limit don't count.
+Every signed-in request counts, even one that ends in an error, except MCP connection set-up
+(`initialize`, `tools/list`, `ping` and notifications), which is free and not logged. Each
+other message in a batch counts. Requests refused for going over a limit don't count.
+
+Your account page's **Requests** tab shows your last 200 counted requests, including search
+words, and you can clear them there. Keys, tokens and IP addresses are never kept there.
 
 ## Speed limit
 

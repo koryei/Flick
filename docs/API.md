@@ -44,6 +44,7 @@ claude mcp add --transport http flick https://mcp.design.koryei.tech \
 ## Limits
 
 - **500 requests a day**, shared by the REST API, MCP server, keys and connected tools. Resets at midnight UTC.
+- MCP connection set-up (`initialize`, `tools/list`, `ping` and notifications) does not count against the daily limit and is not logged.
 - Once a month, you can get **1,000 a day for 7 days** from the account page.
 - About 60 REST or 30 MCP requests a minute.
 
@@ -80,6 +81,7 @@ Answers are marked `Cache-Control: private`, so shared caches don’t keep them.
 - Browsing collects no personal data. There are no ads or analytics, and searches run in your browser.
 - Videos, images and notes load from GitHub, so GitHub can see those requests.
 - GitHub sign-in requests zero OAuth scopes and stores only your GitHub numeric ID, login, display name, and avatar URL.
-- Flick also counts how many requests you make each day.
+- Flick counts how many requests you make each day.
+- Flick also keeps your last 200 counted requests so you can see what your keys and connected apps were used for. Each entry stores the time, which key (prefix and last 4) or connected app (client name) made it, what was asked (tool or endpoint plus search words, app or reference code, truncated) and the result count or error. You can view and clear them on your [account page](https://design.koryei.tech/account). API keys, tokens, IP addresses and full request bodies are never stored in this history.
 - Session tokens, API keys, and connected apps' codes and tokens are stored only as SHA-256 hashes.
 - Indexed descriptions and `DESIGN.md` guides are treated strictly as untrusted reference data in both the UI and MCP responses.

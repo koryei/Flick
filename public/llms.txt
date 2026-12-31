@@ -115,7 +115,7 @@ Endpoints:
 
 5. Tell the user what they can do next. Flick is connected. For example, ask for references and notes by flow, screen, element or motion: "Find three bottom sheets that open by dragging and read their DESIGN.md notes." They can also browse https://design.koryei.tech (each app page has a Download kit button) or use the API.
 
-Limits: each account gets 500 requests a day, shared across the REST API and MCP server, all of its keys and all of its connected apps, resetting at midnight UTC. Every signed-in request counts, including errors and each MCP batch message. Once a month, the account page offers 1,000 requests a day for 7 days.
+Limits: each account gets 500 requests a day, shared across the REST API and MCP server, all of its keys and all of its connected apps, resetting at midnight UTC. Every signed-in request counts, including errors and each counted MCP batch message, except MCP connection set-up (`initialize`, `tools/list`, `ping` and notifications), which is free and not logged. Once a month, the account page offers 1,000 requests a day for 7 days. The account page also shows the last 200 requests (including search words) and lets the person clear them; keys, tokens and IP addresses are never stored there.
 
 ## Good to know
 

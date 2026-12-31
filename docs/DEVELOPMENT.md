@@ -13,7 +13,7 @@ Flick runs on two Cloudflare Workers sharing one D1 database:
 1. **`flick-site`** (`wrangler.jsonc`) serves `design.koryei.tech` via Workers Static Assets. Only `/api`, `/api/*`, `/auth/*`, `/oauth/*`, `/.well-known/*`, `/v1/*`, `/mcp`, `/mcp/*`, `/openapi.json`, and `/docs` run the Worker (`run_worker_first`).
 2. **`flick-api`** (`wrangler.api.jsonc`) serves `api.design.koryei.tech` and `mcp.design.koryei.tech` with no static assets binding, so root `/` always hits the API or MCP handler.
 
-Account tables (`users`, `sessions`, `api_keys`) live in the same `db/schema.sql` using `CREATE TABLE IF NOT EXISTS` so re-syncing the index never wipes accounts or keys. Browser login's tables are in `db/oauth.sql`, which only ever adds.
+Account tables (`users`, `sessions`, `api_keys`) live in the same `db/schema.sql` using `CREATE TABLE IF NOT EXISTS` so re-syncing the index never wipes accounts or keys. Browser login's tables are in `db/oauth.sql`, which only ever adds. Request history's column and table are in `db/requests.sql`, which only ever adds and is run once on an existing database.
 
 Measured against the current index (`9cb21bdeb84792eefdb07a08a99145890113c048`):
 
@@ -57,8 +57,10 @@ npm run cf:dev
    ```sh
    npx wrangler d1 execute flick --remote --file=db/schema.sql
    npx wrangler d1 execute flick --remote --file=db/oauth.sql
+   npx wrangler d1 execute flick --remote --file=db/requests.sql
    npx wrangler d1 execute flick --remote --file=db/seed.sql
    ```
+   On a database that is already live, run only `db/requests.sql` once (see [`AUTH.md`](AUTH.md)); do not rerun `schema.sql` just for this change.
 3. Create a GitHub OAuth App (no scopes requested):
    - Homepage URL: `https://design.koryei.tech`
    - Authorization callback URL: `https://design.koryei.tech/auth/github/callback`

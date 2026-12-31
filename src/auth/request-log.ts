@@ -1,0 +1,368 @@
+/** Summarising API and MCP requests for the account's 200-entry request log. */
+
+export const ACTION_MAX = 160;
+export const OUTCOME_MAX = 120;
+
+export interface LogEntry {
+  action: string;
+}
+
+export interface RequestPlan {
+  /** How many messages count against the daily limit (and get logged). */
+  cost: number;
+  entries: LogEntry[];
+  /** Outcome text per entry, aligned with entries. Never throws. */
+  summarize(response: Response): Promise<string[]>;
+}
+
+type JsonObject = Record<string, unknown>;
+
+const asObject = (value: unknown): JsonObject | null =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as JsonObject) : null;
+const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** Makes untrusted text safe for one stored line: no control characters, bounded length. */
+export function cleanText(value: unknown, max: number): string {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  const text = String(value).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, Math.max(0, max - 1))}…`;
+}
+
+function truncate(value: string, max: number): string {
+  return value.length > max ? `${value.slice(0, Math.max(0, max - 1))}…` : value;
+}
+
+export function keySource(key: string): string {
+  const dash = key.indexOf("-");
+  const prefix = dash >= 0 ? key.slice(0, dash + 1) : "";
+  return cleanText(`${prefix}…${key.slice(-4)}`, 80) || "API key";
+}
+
+export function appSource(clientName: unknown): string {
+  return cleanText(clientName, 80) || "Connected app";
+}
+
+export function normalizeSource(source: string): string {
+  return cleanText(source, 80) || "Unknown";
+}
+
+function pluralResults(count: number): string {
+  return `${count} result${count === 1 ? "" : "s"}`;
+}
+
+function errorOutcome(message: string): string {
+  const detail = cleanText(message, OUTCOME_MAX - 7) || "request failed";
+  return truncate(`Error: ${detail}`, OUTCOME_MAX);
+}
+
+function countFromPayload(payload: unknown): number | null {
+  if (Array.isArray(payload)) return payload.length;
+  const obj = asObject(payload);
+  if (!obj) return null;
+  if (typeof obj.recording_count === "number") return obj.recording_count;
+  if (Array.isArray(obj.items)) return obj.items.length;
+  const entries = asObject(obj.entries);
+  if (entries && Array.isArray(entries.items)) return entries.items.length;
+  if (entries && typeof entries.total === "number") return entries.total;
+  if (Array.isArray(obj.resources)) return obj.resources.length;
+  if (Array.isArray(obj.contents)) return obj.contents.length;
+  if (Array.isArray(obj.categories)) {
+    return obj.categories.length + (Array.isArray(obj.kinds) ? obj.kinds.length : 0);
+  }
+  const filters = asObject(obj.filters);
+  if (filters) {
+    let count = 0;
+    let any = false;
+    for (const value of Object.values(filters)) {
+      if (Array.isArray(value)) {
+        count += value.length;
+        any = true;
+      }
+    }
+    if (any) return count;
+  }
+  if (Array.isArray(obj.tools)) return obj.tools.length;
+  if (obj.entry || obj.reference_code || obj.markdown || obj.categories || obj.app) return 1;
+  return null;
+}
+
+function outcomeForPayload(payload: unknown): string {
+  const count = countFromPayload(payload);
+  return count === null ? "OK" : pluralResults(count);
+}
+
+function normalizedPath(pathname: string): string {
+  let path = pathname || "/";
+  if (path === "/api") path = "/";
+  else if (path.startsWith("/api/")) path = path.slice(4);
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // Keep the encoded path if it cannot be decoded.
+  }
+  return cleanText(path.replace(/\/+$/, "") || "/", 120);
+}
+
+function searchDetail(query: unknown, app: unknown): string {
+  const term = cleanText(query, 60);
+  const appName = cleanText(app, 40);
+  if (term && appName) return `“${term}” in ${appName}`;
+  if (term) return `“${term}”`;
+  if (appName) return `app: ${appName}`;
+  return "";
+}
+
+export function apiAction(url: URL): string {
+  const path = normalizedPath(url.pathname);
+  const params = url.searchParams;
+  let detail = "";
+  if (path === "/v1/entries") detail = searchDetail(params.get("q"), params.get("app"));
+  else if (path === "/v1/apps" || path === "/v1/tags") detail = searchDetail(params.get("q"), null);
+  return truncate(`GET ${path}${detail ? ` · ${detail}` : ""}`, ACTION_MAX);
+}
+
+const MCP_SETUP_METHODS = new Set(["initialize", "tools/list", "ping"]);
+
+/** initialize, tools/list, ping and any notification are free and not logged. */
+export function isMcpSetupMessage(message: unknown): boolean {
+  const msg = asObject(message);
+  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return false;
+  return MCP_SETUP_METHODS.has(msg.method) || msg.method.startsWith("notifications/");
+}
+
+function toolDetail(name: string, args: JsonObject): string {
+  switch (name) {
+    case "search_interactions":
+      return searchDetail(args.query, args.app);
+    case "get_interaction": {
+      const code = cleanText(args.reference_code, 40);
+      return code ? `code: ${code}` : "";
+    }
+    case "get_design_guide": {
+      const code = cleanText(args.reference_code, 40);
+      if (code) return `code: ${code}`;
+      const app = cleanText(args.app, 40);
+      return app ? `app: ${app}` : "";
+    }
+    case "get_app_kit": {
+      const app = cleanText(args.app, 40);
+      return app ? `app: ${app}` : "";
+    }
+    case "list_apps":
+    case "list_tags": {
+      const query = cleanText(args.query, 60);
+      return query ? `“${query}”` : "";
+    }
+    default:
+      return "";
+  }
+}
+
+function mcpAction(message: unknown): string {
+  const msg = asObject(message);
+  if (!msg) return "invalid message";
+  const method = typeof msg.method === "string" ? cleanText(msg.method, 60) : "";
+  if (msg.jsonrpc !== "2.0" || !method) {
+    return truncate(method ? `invalid request · ${method}` : "invalid request", ACTION_MAX);
+  }
+  if (method === "tools/call") {
+    const params = asObject(msg.params) ?? {};
+    const name = typeof params.name === "string" ? cleanText(params.name, 60) : "";
+    const args = asObject(params.arguments) ?? {};
+    const detail = name ? toolDetail(name, args) : "";
+    const base = name ? `tools/call · ${name}` : "tools/call";
+    return truncate(`${base}${detail ? ` · ${detail}` : ""}`, ACTION_MAX);
+  }
+  return truncate(method, ACTION_MAX);
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    const text = await response.clone().text();
+    return text ? JSON.parse(text) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function rpcErrorOutcome(errorValue: unknown): string {
+  const err = asObject(errorValue);
+  if (!err) return errorOutcome("request failed");
+  if (typeof err.message === "string" && err.message.trim()) return errorOutcome(err.message);
+  if (typeof err.code === "number") return errorOutcome(`code ${err.code}`);
+  return errorOutcome("request failed");
+}
+
+function responseErrorOutcome(status: number, body: unknown): string {
+  const obj = asObject(body);
+  if (obj) {
+    const error = asObject(obj.error);
+    if (error) return rpcErrorOutcome(error);
+    if (typeof obj.error === "string" && obj.error.trim()) return errorOutcome(`${status} ${obj.error}`);
+  }
+  return errorOutcome(`HTTP ${status}`);
+}
+
+function outcomeFromRpcResponse(value: unknown): string {
+  const response = asObject(value);
+  if (!response) return "OK";
+  if (response.error !== undefined) return rpcErrorOutcome(response.error);
+  const result = asObject(response.result);
+  if (!result) return "OK";
+  if (result.isError === true) {
+    let detail = "tool error";
+    const first = asObject(asArray(result.content)[0]);
+    if (first && typeof first.text === "string") {
+      try {
+        const payload = asObject(JSON.parse(first.text));
+        if (payload && typeof payload.error === "string") detail = payload.error;
+      } catch {
+        // Keep the generic tool error.
+      }
+    }
+    return errorOutcome(detail);
+  }
+  if (result.structuredContent !== undefined) return outcomeForPayload(result.structuredContent);
+  const first = asObject(asArray(result.content)[0]);
+  if (first && typeof first.text === "string") {
+    try {
+      return outcomeForPayload(JSON.parse(first.text));
+    } catch {
+      return "OK";
+    }
+  }
+  return outcomeForPayload(result);
+}
+
+/** Mirrors the MCP handler: notifications that return no body do not consume a response slot. */
+function yieldsRpcResponse(message: unknown): boolean {
+  const msg = asObject(message);
+  if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return true;
+  const isNotification = msg.id === undefined;
+  switch (msg.method) {
+    case "notifications/initialized":
+    case "notifications/cancelled":
+      return false;
+    case "ping":
+      return !isNotification;
+    case "initialize":
+    case "tools/list":
+    case "tools/call":
+    case "resources/list":
+    case "resources/read":
+      return true;
+    default:
+      return !isNotification;
+  }
+}
+
+function singleResponsePlan(entry: LogEntry, asJsonRpc: boolean): RequestPlan {
+  return {
+    cost: 1,
+    entries: [entry],
+    summarize: async (response) => {
+      try {
+        const body = await readJson(response);
+        if (response.status >= 400) return [responseErrorOutcome(response.status, body)];
+        return [asJsonRpc ? outcomeFromRpcResponse(body) : outcomeForPayload(body)];
+      } catch {
+        return ["OK"];
+      }
+    },
+  };
+}
+
+export function planApiRequest(url: URL): RequestPlan {
+  const entry = { action: apiAction(url) };
+  return {
+    cost: 1,
+    entries: [entry],
+    summarize: async (response) => {
+      try {
+        if (response.status >= 400) {
+          const body = await readJson(response);
+          return [responseErrorOutcome(response.status, body)];
+        }
+        const contentType = response.headers.get("Content-Type") ?? "";
+        if (!contentType.includes("json")) return [pluralResults(1)];
+        const body = await readJson(response);
+        return [body === undefined ? "OK" : outcomeForPayload(body)];
+      } catch {
+        return ["OK"];
+      }
+    },
+  };
+}
+
+export async function planMcpRequest(request: Request, url: URL, maxBodyBytes: number): Promise<RequestPlan> {
+  const path = normalizedPath(url.pathname);
+  const fallbackAction = truncate(`${request.method} ${path}`, ACTION_MAX);
+  if (request.method !== "POST") {
+    return singleResponsePlan({ action: fallbackAction }, false);
+  }
+
+  let text = "";
+  try {
+    text = await request.clone().text();
+  } catch {
+    return singleResponsePlan({ action: fallbackAction }, true);
+  }
+  if (text.length > maxBodyBytes) {
+    return singleResponsePlan({ action: fallbackAction }, true);
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return singleResponsePlan({ action: fallbackAction }, true);
+  }
+
+  if (Array.isArray(parsed)) {
+    if (parsed.length === 0 || parsed.length > 20) {
+      return singleResponsePlan({ action: fallbackAction }, true);
+    }
+    const entries: LogEntry[] = [];
+    for (const message of parsed) {
+      if (!isMcpSetupMessage(message)) entries.push({ action: mcpAction(message) });
+    }
+    if (entries.length === 0) {
+      return { cost: 0, entries: [], summarize: async () => [] };
+    }
+    return {
+      cost: entries.length,
+      entries,
+      summarize: async (response) => {
+        const fallback = entries.map(() => "OK");
+        try {
+          const body = await readJson(response);
+          if (response.status >= 400) {
+            const outcome = responseErrorOutcome(response.status, body);
+            return entries.map(() => outcome);
+          }
+          if (!Array.isArray(body)) {
+            const outcome = responseErrorOutcome(response.status, body);
+            return entries.map(() => outcome);
+          }
+          let responseIndex = 0;
+          let entryIndex = 0;
+          for (const message of parsed) {
+            const yielded = yieldsRpcResponse(message);
+            const rpc = yielded ? body[responseIndex++] : null;
+            if (isMcpSetupMessage(message)) continue;
+            fallback[entryIndex++] = yielded ? outcomeFromRpcResponse(rpc) : "OK";
+          }
+          return fallback;
+        } catch {
+          return fallback;
+        }
+      },
+    };
+  }
+
+  if (isMcpSetupMessage(parsed)) {
+    return { cost: 0, entries: [], summarize: async () => [] };
+  }
+  return singleResponsePlan({ action: mcpAction(parsed) }, true);
+}

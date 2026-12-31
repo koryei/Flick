@@ -189,6 +189,23 @@ async function routeAccountRequest(request: Request, deps: AccountDeps): Promise
 
   if (method === "GET" && pathname === "/api/me") return describeAccount(user, deps);
 
+  if (method === "GET" && pathname === "/api/me/requests") {
+    const requests = await deps.repo.listRequests(user.id);
+    return reply(200, {
+      requests: requests.map((entry) => ({
+        at: new Date(entry.created_at).toISOString(),
+        source: entry.source,
+        action: entry.action,
+        outcome: entry.outcome,
+      })),
+    });
+  }
+
+  if (method === "DELETE" && pathname === "/api/me/requests") {
+    await deps.repo.clearRequests(user.id);
+    return reply(204, null);
+  }
+
   if (method === "POST" && pathname === "/api/me/keys") {
     const key = await createApiKey(deps.repo, user, deps.now());
     return key

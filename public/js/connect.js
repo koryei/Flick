@@ -103,7 +103,7 @@ const limits = () => el("aside.document-side", { "aria-labelledby": "limits" }, 
   el("div.limit-cards", {},
     el("section.limit-card.is-cream", {}, el("h3", {}, "Each day"), dotMeter(100, 50), el("p.limit-number", {}, "500"), el("p", {}, "requests, shared by the API and MCP server. Resets at midnight UTC.")),
     el("section.limit-card.is-night", {}, el("h3", {}, "Need more?"), dotMeter(100, 100), el("p.limit-number", {}, "1,000"), el("p", {}, "a day for 7 days. Ask on your account page, once a month."))),
-  el("p", {}, "Each dot is 10 requests. Speed limit: about 60 API or 30 MCP requests a minute."));
+  el("p", {}, "Each dot is 10 requests. Connecting and listing tools is free. Speed limit: about 60 API or 30 MCP requests a minute."));
 
 export function connectPage({ whenCatalog }) {
   const api = mcpUrlFor().replace("//mcp.", "//api.");
